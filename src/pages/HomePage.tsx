@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom';
 import { CategoryGrid } from '../components/CategoryGrid';
 
 const features = [
-  { icon: '📖', title: 'Capitole scurte', text: 'Informație clară, pe înțelesul tuturor, în câteva minute.' },
-  { icon: '📌', title: '„Reține”', text: 'Ideile-cheie la finalul fiecărui capitol, ușor de memorat.' },
-  { icon: '🧠', title: 'Quiz-uri', text: 'Verifici imediat ce ai învățat, cu explicații pentru fiecare răspuns.' },
-  { icon: '🏛️', title: 'Surse oficiale', text: 'Conținut bazat pe recomandările DSU, IGSU și ale altor instituții.' },
+  { icon: '🎯', title: 'Scenarii reale', text: 'Te pui în situație și alegi ce faci, în loc să citești varianta ideală.' },
+  { icon: '⏱️', title: 'Contra cronometru', text: 'Exersezi decizii sub presiune — ezitarea are și ea o consecință.' },
+  { icon: '💡', title: 'Consecințe și explicații', text: 'Vezi imediat ce s-ar fi întâmplat după fiecare alegere și de ce.' },
+  { icon: '🏛️', title: 'Surse oficiale', text: 'Bazat pe ghidurile Fii Pregătit (DSU), IGSU și ale altor instituții.' },
 ];
 
 export function HomePage() {
@@ -21,12 +21,13 @@ export function HomePage() {
               Știi ce să faci când <span className="text-accent-400">contează</span>?
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-navy-100">
-              „Eu știu” te învață, prin lecții scurte și interactive, cum să reacționezi corect în situații reale:
-              incendii, cutremure, înșelătorii online sau accidente rutiere.
+              Ghidurile îți spun ce să faci. <strong className="font-semibold text-white">„Eu știu” te pregătește să reacționezi:</strong>{' '}
+              treci prin scenarii inspirate din viața reală, alegi ce ai face și vezi imediat consecințele —
+              incendii, cutremure, înșelătorii online, accidente rutiere și nu numai.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/categorii" className="rounded-xl bg-accent-500 px-6 py-3 font-semibold text-navy-950 shadow hover:bg-accent-400">
-                Începe să înveți
+                Începe să exersezi
               </Link>
               <a
                 href="https://fiipregatit.ro/"
@@ -54,7 +55,7 @@ export function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <h2 id="categorii-titlu" className="text-3xl font-bold text-navy-900">Categorii</h2>
-            <p className="mt-2 text-navy-700">Alege un domeniu și începe cu prima lecție.</p>
+            <p className="mt-2 text-navy-700">Alege un domeniu și începe să exersezi.</p>
           </div>
         </div>
         <div className="mt-8">

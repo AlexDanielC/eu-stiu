@@ -16,19 +16,35 @@
     "order": 2
   },
   {
-    "id": "cat-digital",
-    "slug": "siguranta-digitala",
-    "title": "Siguranță digitală și financiară",
-    "description": "Cum recunoști înșelătoriile online, apelurile false și cum îți protejezi conturile.",
-    "icon": "🔒",
-    "order": 3
-  },
-  {
     "id": "cat-auto",
     "slug": "accidente-auto",
     "title": "Accidente auto",
     "description": "Pașii corecți la locul unui accident rutier: semnalizare, siguranță, apel la 112, constatare.",
     "icon": "🚗",
+    "order": 3
+  },
+  {
+    "id": "cat-digital",
+    "slug": "siguranta-digitala",
+    "title": "Siguranță digitală și financiară",
+    "description": "Cum recunoști înșelătoriile online, apelurile false și cum îți protejezi conturile.",
+    "icon": "🔒",
     "order": 4
+  },
+  {
+    "id": "cat-conflict",
+    "slug": "conflict-in-public",
+    "title": "Conflict în public",
+    "description": "Cum recunoști o situație tensionată, cum o detensionezi și când e mai sigur să te îndepărtezi și să suni la 112.",
+    "icon": "🗣️",
+    "order": 5
+  },
+  {
+    "id": "cat-social",
+    "slug": "situatii-sociale-dificile",
+    "title": "Situații sociale dificile",
+    "description": "Hărțuire, presiune de grup sau cineva care are nevoie de sprijin: cum intervii fără să te pui în pericol.",
+    "icon": "🤝",
+    "order": 6
   }
 ]
