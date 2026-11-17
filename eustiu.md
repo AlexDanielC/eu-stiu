@@ -1,4 +1,4 @@
-# Eu știu — specificație proiect
+# Eu Știu! — specificație proiect
 
 > Fișier de context pentru agentul AI (Claude Code / Copilot). Se pune în rădăcina folderului proiectului.
 > Proiect final — disciplina „Programare asistată de Inteligența Artificială" (UVT), autor: Alex Daniel Chișea.
@@ -6,9 +6,9 @@
 ## SYSTEM
 Platformă web gratuită, în limba română, care **pregătește** oamenii pentru situații de urgență și situații dificile: incendii, cutremur,
 accidente auto, siguranță digitală și financiară, conflict în public, situații sociale dificile.
-„Eu știu” NU este o bibliotecă de ghiduri: oamenii exersează luând decizii în scenarii ipotetice, inspirate din
+„Eu Știu!” NU este o bibliotecă de ghiduri: oamenii exersează luând decizii în scenarii ipotetice, inspirate din
 viața reală („Ce ai face dacă…?”), în loc să citească varianta ideală. Exercițiul este teoretic, nu o simulare fizică.
-**Ghidurile îți spun ce să faci; „Eu știu” te pregătește să reacționezi.**
+**Ghidurile îți spun ce să faci; „Eu Știu!” te pregătește să reacționezi.**
 
 **Funcția principală — Simulatorul de scenarii:** o situație ipotetică inspirată din viața reală, 3–4 variante de răspuns,
 cronometru, feedback cu consecința fiecărei alegeri și scor. Expirarea timpului contează ca răspuns greșit
@@ -102,6 +102,7 @@ Note      { id, userId, lessonId, text, createdAt }
 lecțiile terminate și completitudinea Planului de urgență. Formula se stabilește cu autorul în săpt. 5.
 
 ## CONVENȚII
+- Numele platformei se scrie mereu „Eu Știu!” (Ș mare, cu semnul exclamării), în interfață și în documentație.
 - Cod și nume în engleză; tot textul din interfață în română (cu diacritice).
 - Componente: PascalCase; hooks: `useX`; repositories: `[Entity]Repository.ts`.
 - Funcții scurte, fără `any`, fără `innerHTML` / `dangerouslySetInnerHTML` cu date de la utilizator.
@@ -126,6 +127,10 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 11. Scope v1: 6 teme, toate cu scenarii; diferențierea vine din format, nu din temă. Pe site: o singură listă, ordonată după importanță (fără grupare pe tipuri).
 12. Teoria e vizuală și interactivă unde se poate (imagini, ordonare pași, identifică pericolele). Structura exactă a blocurilor interactive se stabilește cu autorul când ajungem la lecții.
 13. Formulare în interfață: „te pregătește”, „exersezi”, „scenarii inspirate din viața reală” — NU „te antrenează” / „trăiești situații reale” (exercițiul e ipotetic, nu fizic).
+14. Contul NU e obligatoriu: lecțiile și scenariile sunt accesibile oricui; contul e necesar doar pentru salvare (progres, scor de pregătire, insigne, Plan de urgență).
+15. Admin = cont înregistrat cu un email din lista de admini. În cod se păstrează doar hash-ul SHA-256 al email-ului (`ADMIN_EMAIL_HASHES` în `services/authService.ts`), nu adresa — repo-ul e public.
+16. Înregistrare: nume, email, parolă (min. 6 caractere) + confirmare + bifă de acord cu disclaimerul. Fără date de localizare la înregistrare.
+17. Locațiile pentru Planul de urgență se aleg pe pagina Planului, din liste (județ → localitate), opțional — nu se cer la înregistrare.
 
 ## ROADMAP
 | Săpt. | Livrabil |
@@ -162,20 +167,43 @@ Realizat:
 - Quiz-ul per capitol ține starea doar local (fără salvare); scorul nu se păstrează încă.
 - `Readme.md`: instrucțiuni de pornire.
 
-### Următorul pas — Săptămâna 2: Auth + repositories
-De făcut (întrebări de clarificare înainte de start):
-- Register / login / logout, roluri `user` și `admin`, sesiune în localStorage; parole SHA-256 + salt (Web Crypto) în `utils/`.
-- `UserRepository`; `AuthContext` + `useAuth`; formulare cu validare (în română).
-- Mutare seed în localStorage la prima rulare (decizia 3): `LessonRepository` citește/scrie din localStorage, cu versiune de seed.
-- Header: linkuri Autentificare / Cont / Ieșire; rute protejate (pregătire pentru admin).
-- Întrebări deschise pentru autor: cum se creează primul admin? ce câmpuri la înregistrare? e nevoie de cont pentru a citi lecțiile / a încerca scenarii?
+### Săptămâna 2 — ✅ finalizată (18.11.2026): Auth + repositories
+Realizat:
+- Numele platformei unificat: „Eu Știu!” (logo, titlu, footer, Home, Readme, spec, descrierea repo-ului).
+- Publicare online: https://alexdanielc.github.io/eu-stiu/ (repo public AlexDanielC/eu-stiu, GitHub Actions + Pages;
+  actualizare: `git -c core.quotePath=false subtree push --prefix "Chișea Alex Daniel/Eu stiu" eustiu main`, din rădăcina repo-ului).
+- `utils/storage.ts` (singurul acces la localStorage, chei cu prefix `eustiu.`, protejat cu try/catch), `utils/crypto.ts`
+  (SHA-256 + salt, Web Crypto), `utils/validation.ts` (mesaje în română).
+- Repositories: `UserRepository`, `SessionRepository`, `LessonRepository` (seed copiat în localStorage, `SEED_VERSION = 2`).
+- `services/authService.ts` (register / login / logout / utilizator curent, rol admin după hash-ul email-ului),
+  `context/AuthContext.tsx`, `hooks/useAuth.ts`, `hooks/useLogout.ts`.
+- Pagini: `/autentificare`, `/inregistrare`, `/cont` (protejată; placeholder pentru scor, insigne, plan), `/admin` (doar admin; placeholder).
+- Header: Autentificare + „Creează cont” fără cont; „Contul meu”, „Admin” (doar admin) și „Ieși” cu cont. Funcționează și în meniul mobil.
+- Pagina 404 refăcută ca mini-scenariu („Ups! Pagina asta a fost evacuată.”): ilustrație SVG — „404” cu un colac de salvare
+  în loc de zero, pe valuri (animație oprită la `prefers-reduced-motion`); cronometru de 404 s; 4 variante cu consecințe
+  amuzante (112, panică, adăpost sub birou, punctul de întâlnire = pagina principală ✔); insigna-glumă „Evacuare reușită”
+  (nesalvată); linkuri directe spre Acasă / Categorii.
+- Testat end-to-end în Chrome (18 verificări: validări, înregistrare, parolă nesalvată în clar, sesiune după refresh,
+  ieșire, email duplicat, parolă greșită, protecția /cont și /admin, rol admin). Scriptul a rulat local, nu e încă în proiect (teste: săpt. 9).
+
+Întrebări deschise (de decis până la editorul admin):
+- **Datele stau doar în browserul curent** (fără backend). Lecțiile/scenariile adăugate de admin NU vor apărea pe alte
+  dispozitive sau la alți vizitatori. Variante: (a) editorul exportă JSON pe care îl adăugăm în `src/data` și publicăm;
+  (b) backend gratuit (Supabase / Firebase). Tot de aici: reîncărcarea seed-ului (`SEED_VERSION`) suprascrie editările locale.
+- Roadmap-ul trebuie replanificat pe ~7 săptămâni rămase.
+
+### Următorul pas — Săptămâna 3: Simulatorul de scenarii — Incendii și casă
+- Tipuri `Scenario` / `ScenarioAttempt`, `ScenarioRepository`, `AttemptRepository`, `scenarioService`, `useTimer`.
+- Pagina de scenariu: situație, 3–4 variante, cronometru (expirare = greșit), consecința fiecărei alegeri, scor.
+- Salvarea încercărilor doar pentru utilizatorii autentificați; fără cont — se poate exersa, dar fără salvare.
+- Întrebări pentru autor înainte de start: cum se calculează scorul (timp? corect/greșit?), câte scenarii per sesiune,
+  cum apar scenariile în pagina de categorie față de lecții, conținutul scenariilor de test.
 
 ### Schimbare de poziționare (18.11.2026, după săpt. 1)
 Platforma devine una de pregătire prin scenarii ipotetice, cu Simulatorul de scenarii ca funcție principală (vezi SYSTEM, SCOPE, DECIZII 8–12).
-Aplicat deja pe site: textele din Home (hero „Ghidurile îți spun ce să faci. «Eu știu» te pregătește să reacționezi”, buton „Începe să exersezi”, secțiunea
+Aplicat deja pe site: textele din Home (hero „Ghidurile îți spun ce să faci. «Eu Știu!» te pregătește să reacționezi”, buton „Începe să exersezi”, secțiunea
 „Cum funcționează”), cele 6 categorii în ordinea importanței (2 noi, fără conținut încă: Conflict în public, Situații
 sociale dificile), grilă pe 3 coloane; `Readme.md` actualizat.
 **Roadmap-ul de mai sus a fost gândit pentru începutul semestrului și nu mai poate fi respectat.** Autorul mai are
 ~7 săptămâni: la începutul sesiunii următoare îl replanificăm împreună (prioritate: auth → simulator → teorie interactivă →
 plan de urgență → dashboard → admin).
-

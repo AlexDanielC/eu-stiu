@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+import { useLogout } from '../hooks/useLogout';
 import { Logo } from './Logo';
 
-const navItems = [
-  { to: '/', label: 'Acasă', end: true },
-  { to: '/categorii', label: 'Categorii', end: false },
-];
+interface NavItem {
+  to: string;
+  label: string;
+  end?: boolean;
+}
 
 function navClass({ isActive }: { isActive: boolean }): string {
   const base = 'block rounded-lg px-3 py-2 font-medium transition-colors';
@@ -14,13 +17,60 @@ function navClass({ isActive }: { isActive: boolean }): string {
     : `${base} text-navy-100 hover:bg-navy-800 hover:text-white`;
 }
 
+const ctaClass = 'block rounded-lg bg-accent-500 px-4 py-2 text-center font-semibold text-navy-950 hover:bg-accent-400';
+const logoutClass = 'block w-full rounded-lg px-3 py-2 text-left font-medium text-navy-100 hover:bg-navy-800 hover:text-white';
+
 export function Header() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const { user, isAdmin } = useAuth();
+  const logout = useLogout();
 
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
+
+  const items: NavItem[] = [
+    { to: '/', label: 'Acasă', end: true },
+    { to: '/categorii', label: 'Categorii' },
+    ...(user ? [{ to: '/cont', label: 'Contul meu' }] : []),
+    ...(isAdmin ? [{ to: '/admin', label: 'Admin' }] : []),
+  ];
+
+  function handleLogout() {
+    setOpen(false);
+    logout();
+  }
+
+  function renderItems(listClass: string) {
+    return (
+      <ul className={listClass}>
+        {items.map((item) => (
+          <li key={item.to}>
+            <NavLink to={item.to} end={item.end} className={navClass}>
+              {item.label}
+            </NavLink>
+          </li>
+        ))}
+        {user ? (
+          <li>
+            <button type="button" onClick={handleLogout} className={logoutClass}>
+              Ieși
+            </button>
+          </li>
+        ) : (
+          <>
+            <li>
+              <NavLink to="/autentificare" className={navClass}>Autentificare</NavLink>
+            </li>
+            <li>
+              <NavLink to="/inregistrare" className={ctaClass}>Creează cont</NavLink>
+            </li>
+          </>
+        )}
+      </ul>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-30 bg-navy-900 shadow-md">
@@ -28,15 +78,7 @@ export function Header() {
         <Logo />
 
         <nav className="hidden md:block" aria-label="Meniu principal">
-          <ul className="flex items-center gap-1">
-            {navItems.map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} end={item.end} className={navClass}>
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+          {renderItems('flex items-center gap-1')}
         </nav>
 
         <button
@@ -55,15 +97,7 @@ export function Header() {
 
       {open && (
         <nav id="mobile-menu" className="border-t border-navy-800 md:hidden" aria-label="Meniu principal">
-          <ul className="mx-auto max-w-6xl space-y-1 px-4 py-3">
-            {navItems.map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} end={item.end} className={navClass}>
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
+          {renderItems('mx-auto max-w-6xl space-y-1 px-4 py-3')}
         </nav>
       )}
     </header>

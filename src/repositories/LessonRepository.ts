@@ -1,32 +1,58 @@
 import type { Category, Lesson } from '../types';
 import categoriesSeed from '../data/categories.json';
+import { readJson, writeJson } from '../utils/storage';
 
 /**
- * Sursa unică de date pentru categorii și lecții.
- * Săptămâna 1: citește datele seed (JSON) din src/data.
- * Ulterior: datele vor fi copiate în localStorage la prima rulare
- * și editate din interfața de admin, fără ca paginile să se schimbe.
+ * Sursa unică de date pentru categorii și lecții (decizia 3 din specificație):
+ * la prima rulare, datele seed din src/data sunt copiate în localStorage;
+ * de acolo le citește aplicația (și, din săpt. 6, le va edita adminul).
+ *
+ * SEED_VERSION: se mărește când se schimbă fișierele din src/data, ca browserele
+ * care au deja date vechi să primească noul seed.
+ * ATENȚIE (de rezolvat în săpt. 6): reîncărcarea seed-ului suprascrie editările locale.
  */
+const SEED_VERSION = 2;
+
+const KEYS = {
+  version: 'seedVersion',
+  categories: 'categories',
+  lessons: 'lessons',
+} as const;
 
 const lessonModules = import.meta.glob<Lesson>('../data/lessons/*.json', {
   eager: true,
   import: 'default',
 });
 
-const categories = [...(categoriesSeed as Category[])].sort((a, b) => a.order - b.order);
-const lessons = Object.values(lessonModules);
+function ensureSeeded(): void {
+  if (readJson<number>(KEYS.version, 0) === SEED_VERSION) return;
+  writeJson(KEYS.categories, categoriesSeed as Category[]);
+  writeJson(KEYS.lessons, Object.values(lessonModules));
+  writeJson(KEYS.version, SEED_VERSION);
+}
+
+function readCategories(): Category[] {
+  ensureSeeded();
+  const stored = readJson<Category[]>(KEYS.categories, categoriesSeed as Category[]);
+  return [...stored].sort((a, b) => a.order - b.order);
+}
+
+function readLessons(): Lesson[] {
+  ensureSeeded();
+  return readJson<Lesson[]>(KEYS.lessons, Object.values(lessonModules));
+}
 
 export const LessonRepository = {
   getCategories(): Category[] {
-    return categories;
+    return readCategories();
   },
 
   getCategoryBySlug(slug: string): Category | undefined {
-    return categories.find((category) => category.slug === slug);
+    return readCategories().find((category) => category.slug === slug);
   },
 
   getLessonsByCategory(categoryId: string): Lesson[] {
-    return lessons.filter((lesson) => lesson.categoryId === categoryId);
+    return readLessons().filter((lesson) => lesson.categoryId === categoryId);
   },
 
   countLessonsByCategory(categoryId: string): number {
@@ -34,6 +60,6 @@ export const LessonRepository = {
   },
 
   getLessonBySlug(slug: string): Lesson | undefined {
-    return lessons.find((lesson) => lesson.slug === slug);
+    return readLessons().find((lesson) => lesson.slug === slug);
   },
 };

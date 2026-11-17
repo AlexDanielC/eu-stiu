@@ -45,3 +45,23 @@ export interface Lesson {
   sources: Source[];
   updatedAt: string;
 }
+
+export type Role = 'user' | 'admin';
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+  salt: string;
+  role: Role;
+  createdAt: string;
+}
+
+/** Utilizatorul fără date sensibile — ce se expune în interfață. */
+export type PublicUser = Omit<User, 'passwordHash' | 'salt'>;
+
+export interface Session {
+  userId: string;
+  createdAt: string;
+}

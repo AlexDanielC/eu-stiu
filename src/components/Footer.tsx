@@ -6,7 +6,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 md:grid-cols-2">
         <div>
           <p className="text-lg font-bold text-white">
-            Eu <span className="text-accent-400">știu</span>
+            Eu <span className="text-accent-400">Știu!</span>
           </p>
           <p className="mt-2 text-sm leading-relaxed">{DISCLAIMER_TEXT}</p>
         </div>
@@ -23,7 +23,7 @@ export function Footer() {
             </a>{' '}
             a Departamentului pentru Situații de Urgență.
           </p>
-          <p className="mt-3 text-navy-300">© {new Date().getFullYear()} Eu știu · Proiect educațional UVT</p>
+          <p className="mt-3 text-navy-300">© {new Date().getFullYear()} Eu Știu! · Proiect educațional UVT</p>
         </div>
       </div>
     </footer>

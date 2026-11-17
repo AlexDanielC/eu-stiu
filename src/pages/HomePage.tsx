@@ -21,7 +21,7 @@ export function HomePage() {
               Știi ce să faci când <span className="text-accent-400">contează</span>?
             </h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-navy-100">
-              Ghidurile îți spun ce să faci. <strong className="font-semibold text-white">„Eu știu” te pregătește să reacționezi:</strong>{' '}
+              Ghidurile îți spun ce să faci. <strong className="font-semibold text-white">„Eu Știu!” te pregătește să reacționezi:</strong>{' '}
               treci prin scenarii inspirate din viața reală, alegi ce ai face și vezi imediat consecințele —
               incendii, cutremure, înșelătorii online, accidente rutiere și nu numai.
             </p>
