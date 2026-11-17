@@ -1,7 +1,7 @@
 # Eu știu — specificație proiect
 
 > Fișier de context pentru agentul AI (Claude Code / Copilot). Se pune în rădăcina folderului proiectului.
-> Proiect final — disciplina „Programare asistată de Inteligența Artificială" (UVT), autor: Alex Chișea.
+> Proiect final — disciplina „Programare asistată de Inteligența Artificială" (UVT), autor: Alex Daniel Chișea.
 
 ## SYSTEM
 Platformă web gratuită, în limba română, care învață populația abilități practice pentru situații reale:
@@ -59,9 +59,9 @@ User      { id, name, email, passwordHash, salt, role: 'user'|'admin', createdAt
 Category  { id, slug, title, description, icon, order }
 Lesson    { id, categoryId, slug, title, summary, difficulty: 'usor'|'mediu'|'avansat',
             durationMin, tags: string[],
-            chapters: { title, body, image?, imageAlt? }[],
-            keyPoints: string[],
-            quiz: { question, options: string[], correctIndex, explanation }[],
+            chapters: { title, body /* Markdown */, image?, imageAlt?,
+                        keyPoints: string[],
+                        quiz: { question, options: string[], correctIndex, explanation }[] }[],
             sources: { title, url, publisher }[],
             updatedAt }
 Progress  { userId, lessonId, completed, bestScore, attempts, lastAttemptAt }
@@ -89,6 +89,9 @@ Note      { id, userId, lessonId, text, createdAt }
 2. Fără conținut medical în v1.
 3. Conținutul lecțiilor = JSON seed, încărcat în localStorage la prima rulare; adminul îl editează din UI.
 4. Commit-uri săptămânale în branch-ul și folderul cu numele autorului.
+5. „Reține” și quiz-ul sunt per capitol (nu per lecție).
+6. Textul capitolelor este Markdown, randat cu `react-markdown` cu HTML brut dezactivat (`skipHtml`).
+7. Lecțiile se adaugă/editează din interfață (admin, săpt. 6); până atunci, conținutul vine din seed JSON prin `LessonRepository`.
 
 ## ROADMAP
 | Săpt. | Livrabil |
@@ -103,3 +106,33 @@ Note      { id, userId, lessonId, text, createdAt }
 | 8 | Accidente auto (nemedical) |
 | 9 | Teste, review de securitate, accesibilitate, README final |
 | 10+ | Categorii noi, publicare online |
+
+## STARE PROIECT (jurnal săptămânal)
+> Secțiune actualizată la finalul fiecărei săptămâni. Agentul o citește întâi, ca să știe ce s-a făcut și ce urmează.
+
+### Mod de lucru stabilit cu autorul
+- Înainte de orice modificare: întrebări de clarificare, apoi implementare. Consultanța contează mai mult decât viteza.
+- Commit doar după ce tot ce e planificat pentru săptămâna curentă e gata și confirmat de autor; pe branch-ul `Daniel-Chișea`, doar în folderul `Eu stiu`.
+- Lecțiile le scrie autorul, din interfață (editorul admin, săpt. 6). Agentul nu adaugă conținut de lecții din proprie inițiativă.
+- Publicare online pe GitHub Pages: mai târziu (ca la „Calculăm cu Danny”). Routerul folosește deja `basename={import.meta.env.BASE_URL}`.
+
+### Săptămâna 1 — ✅ finalizată (18.11.2026)
+Realizat:
+- Setup: React 18 + Vite 6 + TypeScript strict + Tailwind 4 (`@tailwindcss/vite`, `@tailwindcss/typography`) + React Router 6 + `react-markdown`.
+- Temă în `src/index.css` (`@theme`): culori `navy-*` (bază), `accent-*` (portocaliu), `surface` (fundal deschis). Butoanele cu text alb folosesc `accent-700` pentru contrast.
+- Rute (`src/App.tsx`): `/`, `/categorii`, `/categorii/:categorySlug`, `/categorii/:categorySlug/:lessonSlug`, `*` (404).
+- Componente (`src/components`): Layout, Header (meniu + hamburger), Footer (disclaimer + fiipregatit.ro), Logo, Breadcrumbs, CategoryGrid/CategoryCard, LessonCard, DifficultyBadge, ChapterStepper, ChapterView, MarkdownContent, KeyPoints („Reține”), ChapterQuiz, SourceList, Disclaimer (`DISCLAIMER_TEXT`).
+- Pagini (`src/pages`): HomePage, CategoriesPage, CategoryPage, LessonPage, NotFoundPage.
+- Date: `src/data/categories.json` (4 categorii v1) + `src/data/lessons/*.json` (încărcate automat cu `import.meta.glob`). O lecție de test: „Ce faci dacă ia foc uleiul în tigaie” (2 capitole) — conținut scris de agent, de verificat de autor; sursele indică deocamdată paginile principale fiipregatit.ro și igsu.ro.
+- `src/repositories/LessonRepository.ts`: singurul acces la categorii/lecții. Deocamdată citește din seed JSON, în memorie.
+- Quiz-ul per capitol ține starea doar local (fără salvare); scorul nu se păstrează încă.
+- `Readme.md`: instrucțiuni de pornire.
+
+### Următorul pas — Săptămâna 2: Auth + repositories
+De făcut (întrebări de clarificare înainte de start):
+- Register / login / logout, roluri `user` și `admin`, sesiune în localStorage; parole SHA-256 + salt (Web Crypto) în `utils/`.
+- `UserRepository`; `AuthContext` + `useAuth`; formulare cu validare (în română).
+- Mutare seed în localStorage la prima rulare (decizia 3): `LessonRepository` citește/scrie din localStorage, cu versiune de seed.
+- Header: linkuri Autentificare / Cont / Ieșire; rute protejate (pregătire pentru admin).
+- Întrebări deschise pentru autor: cum se creează primul admin? ce câmpuri la înregistrare? e nevoie de cont pentru a citi lecțiile?
+

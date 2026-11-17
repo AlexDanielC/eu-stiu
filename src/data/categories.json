@@ -1,0 +1,34 @@
+[
+  {
+    "id": "cat-incendii",
+    "slug": "incendii-si-casa",
+    "title": "Incendii și casă",
+    "description": "Cum previi un incendiu în locuință și ce faci în primele secunde dacă izbucnește unul.",
+    "icon": "🔥",
+    "order": 1
+  },
+  {
+    "id": "cat-cutremur",
+    "slug": "cutremur",
+    "title": "Cutremur",
+    "description": "Ce faci înainte, în timpul și după un cutremur, acasă, la birou sau pe stradă.",
+    "icon": "🏚️",
+    "order": 2
+  },
+  {
+    "id": "cat-digital",
+    "slug": "siguranta-digitala",
+    "title": "Siguranță digitală și financiară",
+    "description": "Cum recunoști înșelătoriile online, apelurile false și cum îți protejezi conturile.",
+    "icon": "🔒",
+    "order": 3
+  },
+  {
+    "id": "cat-auto",
+    "slug": "accidente-auto",
+    "title": "Accidente auto",
+    "description": "Pașii corecți la locul unui accident rutier: semnalizare, siguranță, apel la 112, constatare.",
+    "icon": "🚗",
+    "order": 4
+  }
+]

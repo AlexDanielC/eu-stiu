@@ -1,0 +1,87 @@
+{
+  "id": "lesson-ulei-tigaie",
+  "categoryId": "cat-incendii",
+  "slug": "ulei-aprins-in-tigaie",
+  "title": "Ce faci dacă ia foc uleiul în tigaie",
+  "summary": "Uleiul încins se poate aprinde în câteva secunde. Află de ce apa face situația mult mai gravă și cum stingi corect focul.",
+  "difficulty": "usor",
+  "durationMin": 5,
+  "tags": ["bucătărie", "ulei", "stingere"],
+  "chapters": [
+    {
+      "title": "De ce nu torni niciodată apă",
+      "body": "Uleiul lăsat pe foc se încălzește până ajunge să se aprindă singur. Instinctul multor oameni este să arunce apă peste flacără — **este cea mai periculoasă greșeală**.\n\nApa este mai grea decât uleiul și coboară la fundul tigăii. Acolo se transformă instantaneu în abur, iar aburul aruncă în aer picături de ulei aprins. Rezultatul este o minge de foc care poate ajunge până la tavan și poate cuprinde dulapurile, perdelele sau chiar persoana care stă lângă aragaz.\n\nLa fel de periculos este să **muți tigaia** sau să fugi cu ea spre chiuvetă ori afară: uleiul aprins se varsă și focul se întinde.",
+      "keyPoints": [
+        "Nu turna apă peste uleiul aprins — produce o explozie de flăcări.",
+        "Nu muta și nu căra tigaia în care arde uleiul.",
+        "Nu lăsa niciodată uleiul încins nesupravegheat pe foc."
+      ],
+      "quiz": [
+        {
+          "question": "Ce se întâmplă dacă torni apă peste uleiul aprins?",
+          "options": [
+            "Focul se stinge imediat",
+            "Apa se transformă în abur și aruncă uleiul aprins în jur",
+            "Uleiul se răcește treptat, fără risc"
+          ],
+          "correctIndex": 1,
+          "explanation": "Apa coboară sub ulei, fierbe instantaneu și împrăștie uleiul aprins, creând o minge de foc."
+        },
+        {
+          "question": "Este o idee bună să duci tigaia aprinsă la chiuvetă?",
+          "options": [
+            "Da, ca să o pui sub jet de apă",
+            "Da, dacă te miști repede",
+            "Nu, uleiul se poate vărsa și focul se întinde"
+          ],
+          "correctIndex": 2,
+          "explanation": "Tigaia rămâne pe loc. Mutarea ei riscă vărsarea uleiului aprins pe tine și prin bucătărie."
+        }
+      ]
+    },
+    {
+      "title": "Cum stingi corect focul",
+      "body": "Dacă flacăra este mică și te simți în siguranță, urmează pașii de mai jos:\n\n1. **Oprește sursa de căldură** — închide aragazul sau plita, dacă poți ajunge la buton fără să te apleci peste flacără.\n2. **Acoperă tigaia** cu un capac metalic sau cu o tavă, trăgându-l dinspre tine spre tigaie. Fără aer, focul se stinge.\n3. Poți folosi și o **pătură antiincendiu**, dacă ai una în bucătărie.\n4. **Lasă capacul pe tigaie** cel puțin 30 de minute, până se răcește uleiul. Dacă îl ridici prea devreme, focul poate reizbucni.\n\nDacă focul nu se stinge sau se extinde: **ieși din încăpere, închide ușa în urma ta, scoate toată lumea din locuință și sună la 112**.",
+      "keyPoints": [
+        "Oprește focul de la aragaz, apoi acoperă tigaia cu un capac sau o pătură antiincendiu.",
+        "Lasă capacul pe tigaie până se răcește complet uleiul.",
+        "Dacă focul scapă de sub control: ieși, închide ușa și sună la 112."
+      ],
+      "quiz": [
+        {
+          "question": "Care este primul lucru pe care îl faci, dacă poți ajunge în siguranță la aragaz?",
+          "options": [
+            "Oprești sursa de căldură",
+            "Deschizi geamul ca să iasă fumul",
+            "Torni făină peste tigaie"
+          ],
+          "correctIndex": 0,
+          "explanation": "Oprirea sursei de căldură împiedică uleiul să se încălzească mai tare. Apoi acoperi tigaia."
+        },
+        {
+          "question": "După ce ai acoperit tigaia și focul s-a stins, ce faci cu capacul?",
+          "options": [
+            "Îl ridici imediat ca să verifici",
+            "Îl lași pe tigaie până se răcește uleiul",
+            "Îl înlocuiești cu un prosop ud"
+          ],
+          "correctIndex": 1,
+          "explanation": "Uleiul rămâne fierbinte mult timp. Dacă intră aer prea devreme, se poate aprinde din nou."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Fii Pregătit — recomandări în caz de incendiu",
+      "url": "https://fiipregatit.ro/",
+      "publisher": "Departamentul pentru Situații de Urgență (DSU)"
+    },
+    {
+      "title": "Inspectoratul General pentru Situații de Urgență",
+      "url": "https://www.igsu.ro/",
+      "publisher": "IGSU"
+    }
+  ],
+  "updatedAt": "2026-11-18"
+}
