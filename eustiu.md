@@ -2,6 +2,9 @@
 
 > Fișier de context pentru agentul AI (Claude Code / Copilot). Se pune în rădăcina folderului proiectului.
 > Proiect final — disciplina „Programare asistată de Inteligența Artificială" (UVT), autor: Alex Daniel Chișea.
+>
+> **Pentru agent, la reluarea lucrului:** citește întâi secțiunea **STARE PROIECT** (la final) — „Unde am rămas”,
+> „Mod de lucru”, jurnalul săptămânilor și „Următorul pas”. Restul fișierului e specificația de referință.
 
 ## SYSTEM
 Platformă web gratuită, în limba română, care **pregătește** oamenii pentru situații de urgență și situații dificile: incendii, cutremur,
@@ -149,11 +152,40 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 ## STARE PROIECT (jurnal săptămânal)
 > Secțiune actualizată la finalul fiecărei săptămâni. Agentul o citește întâi, ca să știe ce s-a făcut și ce urmează.
 
+### Unde am rămas (actualizat 18.11.2026)
+- Săptămânile 1 și 2 sunt ✅ finalizate, confirmate de autor, cu commit (ultimul: `e157544`), push și publicate online.
+- Online: https://alexdanielc.github.io/eu-stiu/ · cod: branch `Daniel-Chișea` (repo curs) + repo public `AlexDanielC/eu-stiu`.
+- Următorul pas: **Săptămâna 3 — Simulatorul de scenarii, categoria Incendii și casă** (vezi „Următorul pas” la final).
+  Se începe cu întrebările de clarificare listate acolo, NU direct cu codul.
+- De replanificat împreună cu autorul: roadmap-ul (tabelul ROADMAP e cel inițial; autorul mai are ~7 săptămâni).
+
 ### Mod de lucru stabilit cu autorul
-- Înainte de orice modificare: întrebări de clarificare, apoi implementare. Consultanța contează mai mult decât viteza.
-- Commit doar după ce tot ce e planificat pentru săptămâna curentă e gata și confirmat de autor; pe branch-ul `Daniel-Chișea`, doar în folderul `Eu stiu`.
-- Lecțiile și scenariile le scrie autorul, din interfață (editorul admin, săpt. 6). Agentul nu adaugă conținut din proprie inițiativă.
-- Publicare online pe GitHub Pages: mai târziu (ca la „Calculăm cu Danny”). Routerul folosește deja `basename={import.meta.env.BASE_URL}`.
+- Comunicare în română, cu diacritice. Autorul e student, nu programator de meserie: explicații clare, fără jargon inutil.
+- Înainte de orice modificare: întrebări de clarificare (cu variante + o recomandare), apoi implementare.
+  Consultanța contează mai mult decât viteza. Când autorul spune explicit „surprinde-mă / cum vrei tu”, agentul decide singur.
+- La modificări de specificație/documente: **arată modificările înainte de salvare** și așteaptă confirmarea.
+- Commit doar după ce tot ce e planificat pentru săptămâna curentă e gata și confirmat de autor; pe branch-ul
+  `Daniel-Chișea`, doar în folderul `Eu stiu`. Înainte de commit: verificat că email-ul autorului nu apare în fișiere (repo public).
+- După commit, autorul vrea și push + publicare online (ca să testeze de pe telefon).
+- Lecțiile și scenariile le scrie autorul, din interfață (editorul admin). Agentul nu adaugă conținut din proprie inițiativă;
+  excepție: lecția de test din săpt. 1, cerută explicit.
+- Verificare înainte de predare: `npm run build` + test vizual în Chrome (desktop și lățime de telefon) + consola fără erori.
+- Publicare: vezi „Săptămâna 2” (comanda `subtree push`); GitHub Actions construiește și publică automat în ~1 minut.
+
+### Detalii mici stabilite (de respectat)
+- Numele: mereu „Eu Știu!” (Ș mare, semnul exclamării). Folderul rămâne `Eu stiu`, linkul public `/eu-stiu/`.
+- Formulări: „te pregătește”, „exersezi”, „scenarii inspirate din viața reală” — niciodată „te antrenează” sau
+  „trăiești situații reale” (decizia 13). Butonul principal: „Începe să exersezi”.
+- Hero Home: „Știi ce să faci când contează?” + „Ghidurile îți spun ce să faci. «Eu Știu!» te pregătește să reacționezi: …”.
+- Categoriile pe site: o singură listă, fără grupare, ordinea: Incendii și casă, Cutremur, Accidente auto,
+  Siguranță digitală și financiară, Conflict în public, Situații sociale dificile (ultimele două fără conținut încă).
+- Design: albastru-închis (`navy-*`) bază, portocaliu (`accent-*`) accent, fundal deschis, colțuri rotunjite; emoji ca iconițe.
+- Pagina 404 = mini-scenariu glumeț; insigna-glumă se numește „Evacuare reușită” (aleasă de autor).
+- Lecția de test „Ce faci dacă ia foc uleiul în tigaie”: conținut scris de agent, încă neverificat de autor;
+  sursele indică doar paginile principale fiipregatit.ro / igsu.ro (de înlocuit cu pagini exacte).
+- Teoria interactivă (idei agreate): imagini adnotate, „găsește pericolele din imagine”, ordonează pașii, adevărat/fals.
+- Testele automate (Puppeteer, 18 verificări auth + 404) au rulat dintr-un folder temporar și NU sunt salvate în proiect;
+  de refăcut în proiect la etapa de teste.
 
 ### Săptămâna 1 — ✅ finalizată (18.11.2026)
 Realizat:
