@@ -24,6 +24,9 @@ function TrueFalseBlockView({ block, onDone }: BlockProps<TrueFalseBlockData>) {
   const answered = answers.length > index;
   const finished = answers.length === block.cards.length;
   const correctCount = answers.filter((answer, i) => answer === block.cards[i]?.isTrue).length;
+  // Mișcarea animată doar: (1) la revenirea după o glisare scurtă, neterminată, (2) la plecarea cartonașului
+  // („Următorul cartonaș”). După răspuns, cartonașul apare direct în chenar — fără nicio animație.
+  const animateMove = leaving !== null || (!dragging && !answered);
 
   function answer(value: boolean) {
     if (answered || !card) return;
@@ -108,6 +111,7 @@ function TrueFalseBlockView({ block, onDone }: BlockProps<TrueFalseBlockData>) {
               <div className="absolute inset-x-3 -bottom-2 h-full rounded-2xl border border-navy-100 bg-white shadow-sm" aria-hidden="true" />
             )}
             <div
+              key={index}
               role="group"
               aria-label={`Afirmația ${index + 1}`}
               onPointerDown={onPointerDown}
@@ -116,7 +120,7 @@ function TrueFalseBlockView({ block, onDone }: BlockProps<TrueFalseBlockData>) {
               onPointerCancel={cancelDrag}
               onLostPointerCapture={cancelDrag}
               data-card={index}
-              className={`relative min-h-40 select-none rounded-2xl border-2 bg-white p-5 shadow-md ${answered ? cardResultClass(answers[index] === card.isTrue) : 'cursor-grab touch-pan-y border-navy-100 active:cursor-grabbing'} ${dragging ? '' : 'motion-safe:transition-transform motion-safe:duration-200'}`}
+              className={`relative min-h-40 select-none rounded-2xl border-2 bg-white p-5 shadow-md ${answered ? cardResultClass(answers[index] === card.isTrue) : 'cursor-grab touch-pan-y border-navy-100 active:cursor-grabbing'} ${animateMove ? 'motion-safe:transition-transform motion-safe:duration-200' : ''}`}
               style={{
                 transform: leaving
                   ? `translateX(${leaving === 'right' ? 120 : -120}%) rotate(${leaving === 'right' ? 12 : -12}deg)`
@@ -135,7 +139,7 @@ function TrueFalseBlockView({ block, onDone }: BlockProps<TrueFalseBlockData>) {
               <p className="pt-6 text-center text-lg font-semibold leading-relaxed text-navy-900">„{card.statement}”</p>
 
               {answered && (
-                <div className="mt-4 border-t border-navy-100 pt-3 motion-safe:animate-rise" role="status">
+                <div className="mt-4 border-t border-navy-100 pt-3" role="status">
                   <p className={`font-bold ${answers[index] === card.isTrue ? 'text-emerald-800' : 'text-rose-800'}`}>
                     {answers[index] === card.isTrue ? '✅ Corect!' : '❌ Greșit.'} Afirmația este {card.isTrue ? 'adevărată' : 'falsă'}.
                   </p>
@@ -180,7 +184,8 @@ function TrueFalseBlockView({ block, onDone }: BlockProps<TrueFalseBlockData>) {
 }
 
 function cardResultClass(correct: boolean): string {
-  return correct ? 'border-emerald-400 motion-safe:animate-pop' : 'border-rose-400 motion-safe:animate-shake';
+  // după răspuns cartonașul apare direct, fără animații (cerința autorului)
+  return correct ? 'border-emerald-400' : 'border-rose-400';
 }
 
 export const trueFalseBlock: BlockDefinition<TrueFalseBlockData> = {

@@ -199,6 +199,9 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 - Totul se stabilește concret la începutul etapei (întrebări cu variante + recomandare), abia apoi se scrie cod.
 - Pe parcurs se notează în `eustiu.md` TOT: decizii, fiecare modificare, problemele găsite, întrebările pentru mai târziu.
 - La finalul etapei se testează totul, pe desktop și pe telefon (consola fără erori), înainte de predare.
+- **Testare proporțională (cerința autorului, 29.11.2026):** la o modificare mică a unui singur element se rulează doar testele
+  acelui element (`node tests/e2e.mjs "<cuvânt din numele testului>"`). Suita completă — doar la finalul unei etape, la o
+  schimbare mare sau la un bug care atinge mai multe părți ale site-ului.
 - Verificare înainte de predare: `npm run build` + test vizual în Chrome (desktop și lățime de telefon) + consola fără erori.
 - Publicare: vezi „Etapa 2” (comanda `subtree push`); GitHub Actions construiește și publică automat în ~1 minut.
 
@@ -554,6 +557,16 @@ ordonare cu tragere de mouse + săgeți, imagine adnotată, lecție terminată c
 - ✅ **„Refresh” la apăsarea pe un element (găsit de autor):** cauza era serverul local (`npm run dev`), care reîncărca pagina
   deschisă de fiecare dată când agentul modifica `eustiu.md` sau testele (se vede în jurnalul serverului). Nu apare pe site-ul
   publicat. Reparat: `vite.config.ts` ignoră acum `eustiu.md`, `Readme.md`, `tests/` și `dist/` în dezvoltare.
+- ✅ **„Găsește pericolele” nu era evident pe telefon (găsit de autor, după publicare):** imaginea nu sugera că trebuie atinsă.
+  Adăugat un îndemn („push to action”): peste imagine apare „👆 Atinge pericolele din imagine” (pe calculator: „Dă click pe…”),
+  cu degetul animat, care dispare la prima atingere și nu o blochează; plus rândul „👆 Atinge obiectele din imagine care ți
+  se par periculoase.” sub cerință. Verificat de test (îndemnul apare, textul e potrivit dispozitivului, dispare după atingere).
+- ✅ **Adevărat/Fals pe telefon — „animație inversă” după răspuns (găsit de autor):** după glisare apărea cartonașul cu
+  „Corect” și, o clipă mai târziu, încă o mișcare a aceluiași cartonaș. Cauze: după răspuns rulau revenirea lină din locul
+  glisării + „pop”/„tremurat” + apariția animată a explicației; iar la „Următorul cartonaș” chenarul era refolosit și cartonașul
+  nou „aluneca” înapoi din dreapta. Reparat (cerința autorului): **după răspuns cartonașul apare direct, fără nicio animație**;
+  fiecare cartonaș e un element nou, care apare direct la locul lui. Rămân doar revenirea după o glisare scurtă (neterminată)
+  și plecarea cartonașului la „Următorul cartonaș”. Verificat de test (fără animații / tranziții după răspuns).
 - ✅ Formulare schimbată la cererea autorului (caseta „Atenție”, lecția de test): „Un stingător de casă golește în aproximativ
   10–15 secunde” → „Un stingător pentru locuință funcționează doar aproximativ 10–15 secunde, până se termină conținutul.”
 

@@ -446,8 +446,13 @@ const TESTS = [
       const box = await area.boundingBox();
       await s.page.mouse.click(box.x + (box.width * x) / 100, box.y + (box.height * y) / 100);
     };
+    // îndemnul „Atinge / Dă click pe pericolele din imagine” e vizibil până la prima atingere
+    expect(await s.page.$('[data-testid=hazard-prompt]'), 'lipsește îndemnul de pe imagine');
+    const hint = await bodyText(s.page);
+    expect(hint.includes(name === 'telefon' ? 'Atinge obiectele din imagine' : 'Dă click pe obiectele din imagine'), 'lipsește indicația potrivită dispozitivului');
     await tapAt(8, 92);
     await s.page.waitForFunction(() => document.body.innerText.includes('Nu e aici'));
+    expect(!(await s.page.$('[data-testid=hazard-prompt]')), 'îndemnul nu dispare după prima atingere');
     await tapAt(35.6, 40); // perdeaua
     await s.page.waitForFunction(() => document.querySelector('[data-testid=hazard-counter]').textContent.startsWith('1 din 5'));
     expect((await bodyText(s.page)).includes('Perdeaua de lângă aragaz'), 'nu apare explicația pericolului găsit');
@@ -488,11 +493,22 @@ const TESTS = [
       await s.page.mouse.up();
     }
     await s.page.waitForFunction(() => document.querySelector('[data-card="0"]')?.innerText.includes('Corect!'));
+    // după răspuns, cartonașul apare direct în chenar: fără animații, fără tranziție de revenire
+    const still = await s.page.$eval('[data-card="0"]', (el) => ({
+      animations: el.getAnimations({ subtree: true }).length,
+      transition: getComputedStyle(el).transitionDuration,
+      transform: el.style.transform,
+    }));
+    expect(still.animations === 0 && still.transition === '0s' && still.transform.startsWith('translateX(0px)'),
+      `după răspuns cartonașul încă se animă: ${JSON.stringify(still)}`);
     const overflow = await s.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow <= 0, `glisarea a făcut pagina să iasă din ecran (${overflow}px)`);
     for (let i = 1; i < 4; i += 1) {
       await clickText(s.page, /Următorul cartonaș/);
       await s.page.waitForSelector(`[data-card="${i}"]`);
+      // cartonașul nou apare direct la locul lui (nu „alunecă” înapoi)
+      const fresh = await s.page.$eval(`[data-card="${i}"]`, (el) => el.style.transform);
+      expect(fresh.startsWith('translateX(0px)'), `cartonașul ${i + 1} nu apare la locul lui: ${fresh}`);
       await clickText(s.page, /Adevărat →/);
     }
     await clickText(s.page, /Vezi rezultatul/);

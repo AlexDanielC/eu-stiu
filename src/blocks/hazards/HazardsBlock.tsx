@@ -17,11 +17,16 @@ function HazardsBlockView({ block, onDone }: BlockProps<HazardsBlockData>) {
   const [revealed, setRevealed] = useState(false);
   const [cursor, setCursor] = useState({ x: 50, y: 50 });
   const [keyboard, setKeyboard] = useState(false);
+  // Îndemnul de pe imagine („Atinge pericolele”) stă vizibil până la prima interacțiune.
+  const [started, setStarted] = useState(false);
+  const [touch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
+  const verb = touch ? 'Atinge' : 'Dă click pe';
 
   const total = block.hazards.length;
   const finished = found.length === total || revealed;
 
   function tap(xPct: number, yPct: number) {
+    setStarted(true);
     if (finished) return;
     const area = areaRef.current;
     if (!area) return;
@@ -56,6 +61,7 @@ function HazardsBlockView({ block, onDone }: BlockProps<HazardsBlockData>) {
     const delta = moves[event.key];
     if (delta) {
       event.preventDefault();
+      setStarted(true);
       setKeyboard(true);
       setCursor((c) => ({ x: clamp(c.x + delta[0]), y: clamp(c.y + delta[1]) }));
     } else if (event.key === 'Enter' || event.key === ' ') {
@@ -76,7 +82,12 @@ function HazardsBlockView({ block, onDone }: BlockProps<HazardsBlockData>) {
   return (
     <div className="space-y-4" data-block-status={finished ? 'finished' : 'playing'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-semibold text-navy-900">{block.instruction}</p>
+        <div>
+          <p className="font-semibold text-navy-900">{block.instruction}</p>
+          <p className="mt-1 text-sm text-navy-700">
+            <span aria-hidden="true">👆 </span>{verb} obiectele din imagine care ți se par periculoase.
+          </p>
+        </div>
         <p className="rounded-full bg-navy-900 px-3 py-1 text-sm font-bold text-white tabular-nums" aria-live="polite" data-testid="hazard-counter">
           {found.length} din {total} găsite
         </p>
@@ -94,6 +105,16 @@ function HazardsBlockView({ block, onDone }: BlockProps<HazardsBlockData>) {
         data-testid="hazard-area"
       >
         <img src={assetUrl(block.image)} alt="" className="block max-h-[70vh] w-auto max-w-full select-none" draggable={false} />
+
+        {/* Îndemn („push to action”): nu blochează atingerea — prima atingere trece prin el și îl ascunde */}
+        {!started && !finished && (
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-navy-950/15" data-testid="hazard-prompt" aria-hidden="true">
+            <span className="flex items-center gap-2 rounded-full bg-navy-900/90 px-4 py-2.5 text-sm font-bold text-white shadow-lg sm:text-base">
+              <span className="text-xl motion-safe:animate-bounce">👆</span>
+              {verb} pericolele din imagine
+            </span>
+          </span>
+        )}
 
         {block.hazards.map((hazard, index) => {
           const isFound = found.includes(index);
