@@ -1,0 +1,133 @@
+{
+  "id": "lesson-test-blocuri",
+  "categoryId": "cat-incendii",
+  "slug": "bucataria-si-stingatorul",
+  "title": "Lecție de test: bucătăria și stingătorul",
+  "summary": "Caută pericolele dintr-o bucătărie, află ce înseamnă fiecare parte a unui stingător și exersează pașii de folosire. Lecție provizorie, pentru testarea blocurilor interactive.",
+  "difficulty": "usor",
+  "durationMin": 8,
+  "tags": ["bucătărie", "stingător", "prevenție"],
+  "isDraft": true,
+  "chapters": [
+    {
+      "title": "Pericolele din bucătărie",
+      "blocks": [
+        {
+          "id": "test-c1-intro",
+          "type": "text",
+          "variant": "normal",
+          "body": "Bucătăria este locul din casă unde pornesc cele mai multe incendii. De cele mai multe ori nu e vorba de ghinion, ci de **lucruri mărunte** pe care le facem din obișnuință: o tigaie lăsată pe foc „doar un minut”, un prosop pus lângă aragaz, prea multe aparate într-un singur prelungitor."
+        },
+        {
+          "id": "test-c1-pericole",
+          "type": "hazards",
+          "instruction": "Găsește cele 5 pericole de incendiu din bucătărie.",
+          "image": "ilustratii/bucatarie-pericole.svg",
+          "imageAlt": "O bucătărie: frigider, fereastră cu perdele, aragaz cu o tigaie care fumegă, blat cu prosop, spray, plantă, aparate electrice și un prelungitor, masă și scaun",
+          "hazards": [
+            { "x": 47.5, "y": 49, "r": 7, "title": "Tigaia cu ulei, lăsată nesupravegheată", "explanation": "Uleiul care fumegă e aproape de punctul de aprindere. Nu pleca din bucătărie cât timp gătești pe foc." },
+            { "x": 35.6, "y": 40, "r": 6, "title": "Perdeaua de lângă aragaz", "explanation": "Materialele textile de lângă flacără se aprind ușor, iar focul urcă repede pe ele spre tavan." },
+            { "x": 60.9, "y": 56.4, "r": 4.5, "title": "Prosopul de lângă flacără", "explanation": "Prosoapele, cârpele și mănușile de bucătărie se țin departe de aragaz — o margine atinsă de flacără e de ajuns." },
+            { "x": 70, "y": 50, "r": 4.5, "title": "Spray-ul lângă sursa de căldură", "explanation": "Recipientele sub presiune (spray-uri, deodorante) pot exploda dacă se încălzesc. Păstrează-le departe de aragaz." },
+            { "x": 88, "y": 58, "r": 6.5, "title": "Prelungitorul supraîncărcat", "explanation": "Prea multe aparate puternice într-un singur prelungitor îl supraîncălzesc. Scânteile și cablurile încinse pot porni un incendiu." }
+          ]
+        },
+        {
+          "id": "test-c1-mit",
+          "type": "text",
+          "variant": "mit",
+          "title": "„Ies doar un minut, nu se întâmplă nimic”",
+          "body": "Uleiul încins poate trece de la fum la flacără în **câteva zeci de secunde**. Dacă trebuie să pleci din bucătărie, chiar și pentru puțin timp, oprește focul."
+        },
+        {
+          "id": "test-c1-adevarat-fals",
+          "type": "trueFalse",
+          "instruction": "Adevărat sau fals? Glisează cartonașul sau folosește butoanele.",
+          "cards": [
+            { "statement": "Apa stinge orice tip de foc.", "isTrue": false, "explanation": "Pe ulei aprins apa produce o minge de foc, iar pe aparate sub tensiune te poate electrocuta." },
+            { "statement": "Un capac pus peste tigaie poate stinge uleiul aprins.", "isTrue": true, "explanation": "Capacul taie aerul flăcării. Oprești și focul aragazului și lași capacul pus până se răcește uleiul." },
+            { "statement": "La un incendiu, fumul este mai periculos decât flăcările.", "isTrue": true, "explanation": "Cele mai multe victime ale incendiilor sunt intoxicate cu fum, nu arse." },
+            { "statement": "Un prelungitor poate alimenta fără probleme oricâte aparate, dacă are destule prize.", "isTrue": false, "explanation": "Contează puterea totală, nu numărul de prize. Aparatele care încălzesc (radiator, fierbător, cuptor) consumă mult." }
+          ]
+        },
+        {
+          "id": "test-c1-retine",
+          "type": "keyPoints",
+          "points": [
+            "Nu lăsa nesupravegheat nimic din ce gătești pe foc.",
+            "Ține textilele, hârtia și spray-urile departe de aragaz.",
+            "Nu supraîncărca prelungitoarele, mai ales cu aparate care încălzesc."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Stingătorul",
+      "blocks": [
+        {
+          "id": "test-c2-stingator",
+          "type": "annotated",
+          "title": "Cum arată un stingător",
+          "image": "ilustratii/stingator.svg",
+          "imageAlt": "Un stingător roșu cu pulbere ABC, cu manometru, siguranță cu inel galben, mâner și furtun cu duză",
+          "points": [
+            { "x": 52.5, "y": 17, "title": "Mânerul de acționare", "text": "Îl apeși ca să pornească jetul. Îl eliberezi și jetul se oprește." },
+            { "x": 66, "y": 25, "title": "Siguranța (știftul cu inel)", "text": "Împiedică pornirea accidentală. O scoți trăgând de inel, chiar înainte de folosire." },
+            { "x": 37.5, "y": 27.6, "title": "Manometrul", "text": "Arată presiunea. Acul trebuie să fie în zona verde — altfel stingătorul nu mai e sigur că funcționează." },
+            { "x": 50, "y": 64, "title": "Eticheta", "text": "Arată tipul stingătorului (aici pulbere ABC — potrivit pentru cele mai multe incendii din casă) și instrucțiunile." },
+            { "x": 78, "y": 68, "title": "Furtunul și duza", "text": "Îndrepți duza spre baza flăcărilor, nu spre vârful lor." }
+          ]
+        },
+        {
+          "id": "test-c2-sfat",
+          "type": "text",
+          "variant": "sfat",
+          "title": "Verifică-ți stingătorul acum",
+          "body": "Uită-te la manometru (acul în verde) și la data ultimei verificări de pe etichetă. Un stingător se ține la vedere, lângă ieșire, nu ascuns într-un dulap."
+        },
+        {
+          "id": "test-c2-pasi",
+          "type": "order",
+          "instruction": "Pune în ordine pașii de folosire a stingătorului.",
+          "steps": [
+            "Stai la 2–3 metri de foc, cu ieșirea în spatele tău",
+            "Scoate siguranța trăgând de inel",
+            "Îndreaptă duza spre baza flăcărilor",
+            "Apasă mânerul",
+            "Mișcă jetul stânga–dreapta, la baza focului"
+          ],
+          "explanation": "Ieșirea în spate îți permite să pleci oricând. Jetul se îndreaptă spre baza flăcărilor, acolo unde arde materialul — nu spre vârful lor."
+        },
+        {
+          "id": "test-c2-atentie",
+          "type": "text",
+          "variant": "atentie",
+          "body": "Dacă focul nu scade în câteva secunde sau fumul se îngroașă, **renunță**: ieși, închide ușa în urma ta și sună la 112. Un stingător pentru locuință funcționează doar aproximativ 10–15 secunde, până se termină conținutul."
+        },
+        {
+          "id": "test-c2-quiz",
+          "type": "quiz",
+          "questions": [
+            {
+              "question": "Spre ce îndrepți jetul stingătorului?",
+              "options": ["Spre vârful flăcărilor", "Spre baza flăcărilor", "Spre tavan, ca să nu se întindă focul"],
+              "correctIndex": 1,
+              "explanation": "La bază arde materialul care întreține focul; acolo trebuie să ajungă pulberea."
+            },
+            {
+              "question": "Ce arată manometrul stingătorului?",
+              "options": ["Data expirării", "Presiunea din stingător", "Cât timp mai durează jetul"],
+              "correctIndex": 1,
+              "explanation": "Acul trebuie să fie în zona verde. Data verificării o găsești pe etichetă."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    { "title": "Fii Pregătit — recomandări în caz de incendiu", "url": "https://fiipregatit.ro/", "publisher": "Departamentul pentru Situații de Urgență (DSU)" },
+    { "title": "Inspectoratul General pentru Situații de Urgență", "url": "https://www.igsu.ro/", "publisher": "IGSU" }
+  ],
+  "updatedAt": "2026-11-29"
+}

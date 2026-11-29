@@ -82,11 +82,16 @@ User      { id, name, email, passwordHash, salt, role: 'user'|'admin', createdAt
 Category  { id, slug, title, description, icon, order }
 Lesson    { id, categoryId, slug, title, summary, difficulty: 'usor'|'mediu'|'avansat',
             durationMin, tags: string[],
-            chapters: { title, body /* Markdown */, image?, imageAlt?,
-                        keyPoints: string[],
-                        quiz: { question, options: string[], correctIndex, explanation }[] }[],
+            chapters: { title, blocks: Block[] }[],                // din etapa 4 (vezi „Etapa 4”)
             sources: { title, url, publisher }[],
-            updatedAt }
+            updatedAt, isDraft? }
+Block     = { id, type: 'text', variant: 'normal'|'atentie'|'sfat'|'mit', title?, body /* Markdown */, image?, imageAlt? }
+          | { id, type: 'keyPoints', points: string[] }
+          | { id, type: 'quiz', questions: { question, options: string[], correctIndex, explanation }[] }
+          | { id, type: 'order', instruction, steps: string[] /* în ordinea corectă */, explanation }
+          | { id, type: 'trueFalse', instruction, cards: { statement, isTrue, explanation }[] }
+          | { id, type: 'hazards', instruction, image, imageAlt, hazards: { x, y, r, title, explanation }[] }  // procente
+          | { id, type: 'annotated', image, imageAlt, points: { x, y, title, text }[] }                       // procente
 Scenario  { id, categoryId, slug, title, situation, difficulty, timeLimitSec /* implicit 30 */,
             image?, imageAlt?,
             options: { text, isCorrect, consequence }[],          // 3–4 variante, exact una corectă
@@ -97,7 +102,7 @@ ScenarioResult { userId, scenarioId, bestCorrect, bestTimeSec, attempts, lastAtt
 RoundRecord    { id, userId, categoryId: string | null /* null = rundă amestecată */,
                  total, correct, finishedAt }                     // istoric pentru „Ultimele încercări” și grafic
 UserBadge { userId, badgeId, earnedAt }                           // definițiile insignelor = constante în cod
-Progress  { userId, lessonId, chapterScores: Record<capitol, cel mai bun scor>, completed, bestScore, attempts, lastAttemptAt }
+Progress  { userId, lessonId, doneBlocks: string[], quizScores: Record<blockId, cel mai bun scor>, completed, attempts, lastAttemptAt }
 Plan      { userId,
             contacts: { id, name, relation, phone }[],
             meetingPoints: { id, label, address }[],
@@ -125,7 +130,7 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 2. Fără conținut medical în v1.
 3. Conținutul lecțiilor = JSON seed, încărcat în localStorage la prima rulare; adminul îl editează din UI.
 4. Commit la finalul fiecărei etape, în branch-ul și folderul cu numele autorului.
-5. „Reține” și quiz-ul sunt per capitol (nu per lecție).
+5. „Reține” și quiz-ul sunt per capitol (nu per lecție). → Din etapa 4 sunt **blocuri** și pot apărea oriunde în capitol (vezi „Etapa 4”).
 6. Textul capitolelor este Markdown, randat cu `react-markdown` cu HTML brut dezactivat (`skipHtml`).
 7. Lecțiile se adaugă/editează din interfață (admin, etapa 7); până atunci, conținutul vine din seed JSON prin `LessonRepository`.
 8. Accent pe învățare activă prin scenarii.
@@ -175,7 +180,8 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 - Online: https://alexdanielc.github.io/eu-stiu/ · cod: branch `Daniel-Chișea` (repo curs) + repo public `AlexDanielC/eu-stiu`.
 - 29.11.2026: verificare completă a platformei + corecturi (vezi „Corecturi după verificarea platformei”).
 - **Etapa 3 — Simulatorul de scenarii: ✅ finalizată (29.11.2026)**, confirmată de autor, cu commit, push și publicată online.
-- Următorul pas: **Etapa 4 — Blocuri interactive v1 + lecțiile trecute pe blocuri** (deciziile 18–21). Se începe cu întrebări
+- **Etapa 4 — Blocuri interactive v1: ✅ finalizată (29.11.2026)**, confirmată de autor, cu commit, push și publicată online.
+- Următorul pas: **Etapa 5 — Plan de urgență (CRUD) + memento pentru produsele din trusă care expiră**. Se începe cu întrebări
   de clarificare, apoi codul.
 - Roadmap replanificat la 29.11.2026 (vezi ROADMAP) + decizia „lecții din blocuri” (deciziile 18–21).
 
@@ -417,6 +423,144 @@ Teste automate:
 - **Vibrații pe iPhone:** Safari nu permite vibrații din cod (`navigator.vibrate` lipsește). Alternative discutate cu autorul
   (29.11.2026), de decis: avertizare sonoră opțională (bip la 30 s / 5 s) sau „tic” haptic doar la atingeri (truc iOS 18+,
   nu funcționează pentru avertizările cronometrului).
+
+### Etapa 4 — ✅ finalizată (29.11.2026): Blocuri interactive v1 (decizii stabilite cu autorul pe 29.11.2026)
+
+**Parcurgerea lecției**
+- Capitolul se parcurge prin **derulare**; blocurile apar animat pe măsură ce ajung pe ecran (doar `motion-safe`).
+- Navigare **liberă** între capitole (fără blocare).
+- O lecție e **terminată** când toate blocurile interactive din toate capitolele sunt „terminate”:
+  quiz verificat o dată · ordonare: ordinea corectă sau „Arată ordinea corectă” · adevărat/fals: toate cartonașele răspunse ·
+  pericole: toate găsite sau „Arată-mi pericolele”. **Imaginea adnotată nu contează** (e de explorat).
+- Scor păstrat doar la quiz (cel mai bun). Accentul e pe învățare, nu pe puncte.
+- La terminarea lecției: **confetti** (oprit la „mișcare redusă”) + „Ai terminat lecția!” + „Exersează scenariile →”.
+- Reacții ca la simulator: verde / „pop” la corect, „tremurat” la greșit.
+
+**Tipurile de blocuri (v1)**
+1. **Text** — Markdown (decizia 6), titlu și imagine opționale. Variante: normal, **„⚠️ Atenție”**, **„💡 Sfat”**, **„❌ Mit”**.
+2. **Reține** — lista de idei-cheie (ca acum).
+3. **Quiz** — întrebări cu variante și explicații; e bloc, poate apărea oriunde și de mai multe ori (implicit la final de capitol).
+4. **Ordonează pașii** — tragi pașii cu degetul / mouse-ul + butoane ↑↓ (tastatură). „Verifică”: corecți verzi, greșiți roșii;
+   încercări nelimitate; după 2 greșite apare „Arată ordinea corectă”; la final, explicația.
+5. **Adevărat / Fals** — teanc de cartonașe: glisezi dreapta = Adevărat, stânga = Fals (+ două butoane). Explicație imediată
+   la fiecare cartonaș; la final „X din Y”.
+6. **Găsește pericolele** — atingi imaginea; atingerea corectă marchează pericolul + explicația; contor „3 din 5 găsite”;
+   atingere greșită → mic „nu e aici”, fără penalizare; după 3 atingeri greșite apare „Arată-mi pericolele”.
+7. **Imagine adnotată** — puncte numerotate care pulsează; la atingere se deschide explicația (lângă punct pe desktop,
+   într-un panou jos pe telefon).
+
+**Model de date**
+- `Chapter { title, blocks: Block[] }`; fiecare bloc are `id`, `type` și câmpurile tipului său. Câmpurile vechi
+  `body` / `image` / `keyPoints` / `quiz` dispar — devin blocuri.
+- Pozițiile pe imagine (puncte, pericole) se dau în **procente** (`x`, `y`, rază), ca să se potrivească pe orice ecran.
+- `Lesson.isDraft` — lecție de test (etichetă „Lecție de test — de verificat de autor”).
+- `LessonProgress` pe bloc: `doneBlocks` (id-urile blocurilor terminate), `quizScores` (cel mai bun scor pe fiecare quiz),
+  `completed`, `attempts`, `lastAttemptAt`. Lecțiile terminate deja rămân terminate; doar detaliile se resetează (date de test).
+- `SEED_VERSION` 3 → 4.
+
+**Regula editorului (decizia 19), în cod**
+- Fiecare tip de bloc stă în `src/blocks/<tip>/`: componenta, lista de câmpuri (etichetă în română + tipul câmpului),
+  validarea și „e interactiv sau nu”. Toate sunt adunate în registrul `src/blocks/registry.ts` — un tip nou nu poate exista
+  fără descrierea câmpurilor, așa că editorul din etapa 7 își va putea genera singur formularele.
+
+**Ilustrații:** desenate de agent în cod (SVG), în stilul site-ului, în `public/ilustratii/`. Blocurile acceptă orice imagine,
+deci se pot înlocui oricând.
+
+**Conținut**
+- Lecția „ulei aprins”: trecută pe blocuri **1:1** (același conținut). Rămâne de verificat de autor spre final.
+- **Lecție de test nouă** la Incendii și casă (`isDraft`, scrisă de agent la cererea autorului, doar pentru testarea blocurilor):
+  câte un bloc din fiecare tip — bucătăria cu pericole, stingătorul adnotat, pașii de folosire a stingătorului,
+  mituri adevărat/fals, quiz, texte în toate cele 4 variante.
+
+**Tehnic:** drag & drop cu biblioteca `dnd-kit` (telefon, mouse, tastatură). Swipe, confetti și animații — scrise de agent
+(CSS + evenimente de atingere), fără o bibliotecă mare de animații.
+
+**Teste:** verificări pentru fiecare bloc, pe desktop și telefon: ordonare (corect, greșit, „Arată ordinea corectă”, tastatură),
+adevărat/fals (glisare și butoane), pericole (găsit, ratat, „Arată-mi pericolele”), imagine adnotată (deschide explicațiile),
+variantele de text, terminarea lecției (confetti, progres, card), accesibilitate și „nimic nu iese din ecran”.
+
+#### Modificări (Etapa 4) — 29.11.2026
+Model și logică:
+- `types/index.ts`: `Chapter { title, blocks }`; tipuri noi pentru cele 7 blocuri (`TextBlock`, `KeyPointsBlock`, `QuizBlock`,
+  `OrderBlock`, `TrueFalseBlock`, `HazardsBlock`, `AnnotatedBlock`) + `Lesson.isDraft`; `LessonProgress` pe blocuri
+  (`doneBlocks`, `quizScores`).
+- `src/blocks/` (nou): câte un folder pe tip (componenta + `fields` pentru editor + `validate` + `interactive`),
+  `types.ts` (contractul), `registry.ts` (registrul — TypeScript nu compilează dacă un tip nu are definiție),
+  `BlockView.tsx` (afișează orice bloc: etichetă tip + „✓ Terminat” la blocurile interactive, apariție animată la derulare;
+  un bloc invalid nu se afișează și raportează eroarea în consolă — testele o prind).
+- `services/progressService.ts` rescris: `recordBlock`, `isLessonComplete`; progresul vechi (pe capitole) e convertit
+  automat, lecțiile terminate rămân terminate.
+- `repositories/seed.ts`: versiunea seed-ului e acum o **amprentă calculată automat** din conținutul `src/data` (înainte:
+  număr mărit manual); verificare de formă a datelor salvate; `resetSeededContent()`. `LessonRepository`: lecțiile de test
+  apar ultimele în categorie.
+- `components/ErrorBoundary.tsx` (nou), folosit în `Layout` în jurul paginilor (se resetează la schimbarea paginii).
+- `utils/assets.ts` (nou): calea imaginilor din conținut (funcționează și sub `/eu-stiu/`).
+
+Interfață:
+- `LessonPage`: bară „Activități terminate X din Y”; blocurile terminate se țin minte și fără cont (în vizita curentă);
+  la final confetti + „Ai terminat lecția!” (cu cont: „Progresul tău a fost salvat”; fără cont: „Creează cont ca să-ți
+  salvezi progresul”) + „Exersează scenariile →”. Capitolele terminate au ✓ în listă. Eticheta „Lecție de test”.
+- `ChapterView`: afișează blocurile capitolului. `ChapterQuiz` e folosit acum de blocul Quiz.
+- `components/Confetti.tsx` (nou): ~90 de bucăți, 3 s, nu blochează click-urile, oprit la „mișcare redusă”.
+- `DraftBadge` primește textul ca parametru; `LessonCard` arată „🧪 Lecție de test”.
+- `index.css`: apariția blocurilor la derulare (`.reveal`) și animația confetti — doar cu animații permise.
+- Blocuri: Text (4 stiluri), Reține, Quiz, Ordonează pașii (`dnd-kit` + săgeți ↑↓; „Arată ordinea corectă” după 2 greșeli),
+  Adevărat/Fals (glisare deget/mouse + butoane; explicație la fiecare cartonaș; „X din Y” + „Încearcă din nou”),
+  Găsește pericolele (atingere; contor; „Nu e aici 🙂”; „Arată-mi pericolele” după 3 ratări; **din tastatură**: săgețile
+  mută o țintă, Enter „atinge”), Imagine adnotată (puncte care pulsează; explicație lângă punct pe desktop — se închide
+  cu ×, click sau Esc —, panou sub imagine pe telefon; contor „văzute”).
+- Imaginile din blocuri au cel mult 70% din înălțimea ecranului (stingătorul nu mai ocupă tot ecranul pe desktop).
+
+Conținut:
+- Lecția „ulei aprins” trecută pe blocuri 1:1 (text + Reține + quiz în fiecare capitol, același conținut).
+- Lecție de test nouă „Lecție de test: bucătăria și stingătorul” (`isDraft`): 2 capitole, câte un bloc din fiecare tip.
+- Ilustrații SVG noi: `public/ilustratii/bucatarie-pericole.svg` (5 pericole printre obiecte obișnuite),
+  `public/ilustratii/stingator.svg` (5 părți adnotate).
+- Dependențe noi: `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`.
+
+Teste (`tests/`): 7 teste noi (variantele de text, pericole, adevărat/fals cu glisare — pe telefon cu atingere reală —,
+ordonare cu tragere de mouse + săgeți, imagine adnotată, lecție terminată cu cont / fără cont + „mișcare redusă”) +
+2 teste de robustețe (date vechi în browser, eroare într-o pagină) + 1 test pentru glisarea cu mouse-ul;
+`settle()` așteaptă derularea și animațiile, `nextChapter()` trece la capitolul următor. **53 de verificări trecute**
+(2 sărite intenționat), stabil la rulări repetate.
+
+#### Probleme găsite (Etapa 4)
+- ✅ Stingătorul (imagine înaltă) ocupa mai mult de un ecran pe desktop → înălțime maximă 70% din ecran.
+- ✅ Explicația unui punct putea acoperi alte puncte pe desktop → se închide cu ×, click sau Esc.
+- ✅ Cartonașul glisat putea ieși din bloc (risc de derulare orizontală pe telefon) → tăiat la marginea blocului.
+- ✅ „Mit :” avea un spațiu în plus.
+- ✅ După limitarea înălțimii, imaginile SVG fără dimensiuni proprii se strângeau la zero → SVG-urile au acum `width`/`height`.
+  **Regulă pentru ilustrații noi: orice SVG are `width`, `height` și `viewBox`.**
+- ℹ️ Două teste picau din cauza testului, nu a site-ului (derularea lină după „Capitolul următor” muta elementele;
+  contrastul măsurat în timpul tranziției de apariție) — testele așteaptă acum să se termine derularea și tranzițiile.
+- ℹ️ Pe desktop, explicația deschisă a unui punct poate acoperi temporar punctele vecine (se închide ușor).
+- ✅ **Ecran alb (găsit de autor, 29.11.2026):** click pe lecția „ulei aprins” → pagină complet albă, iar și „înapoi” rămânea alb.
+  Cauza: browserul autorului (pagina era deschisă în timp ce codul se actualiza) salvase versiunea 4 a datelor, dar cu lecția
+  încă în formatul vechi (fără blocuri); datele nu se mai înlocuiau, iar o singură eroare albea tot site-ul.
+  Reparat: (1) versiunea datelor se calculează **automat** din conținut (amprentă) — nu se mai mărește manual; (2) datele
+  cu formă greșită se refac singure; (3) **plasă de siguranță** (`ErrorBoundary`): o eroare într-o pagină arată „Ceva n-a mers
+  cum trebuie” cu „Reîncarcă pagina”, „Mergi la pagina principală” și „Reîncarcă lecțiile și scenariile” (contul și progresul
+  rămân), iar meniul și celelalte pagini merg în continuare. Acoperit de 2 teste noi (Robustețe).
+- ✅ **Glisarea cartonașelor cu mouse-ul (găsit de autor, 29.11.2026):** dacă trăgeai cartonașul în afara chenarului și
+  eliberai acolo, rămânea agățat și nu mai revenea. Cauza: răspunsul se dădea doar la eliberarea butonului, iar eliberarea
+  în afara chenarului / ferestrei nu ajungea mereu la cartonaș. Reparat (cerința autorului): răspunsul se dă **direct** când
+  cartonașul ajunge la marginea chenarului sau când mouse-ul / degetul atinge marginea (fără eliberare); o glisare hotărâtă
+  (≥ 90 px) eliberată contează și ea; sub 90 px cartonașul revine lin la loc; orice întrerupere (ieșire din fereastră,
+  derulare, schimbare de tab) îl readuce la loc; cartonașul nu mai poate ieși din chenar. Test nou (desktop, mouse).
+- ✅ **Text selectat din greșeală în blocuri (găsit de autor):** la apăsări repetate se selecta textul (ex. explicația unui punct),
+  ceea ce încurca blocurile. Reparat (cerința autorului): **nimic din blocuri nu se mai poate selecta, copia sau trage**
+  (clasa `.no-select` în `index.css`, pusă de `BlockView` pe fiecare bloc; fără meniul „ține apăsat” pe iPhone;
+  imaginile nu se mai pot trage). Verificat de teste.
+- ✅ **„Refresh” la apăsarea pe un element (găsit de autor):** cauza era serverul local (`npm run dev`), care reîncărca pagina
+  deschisă de fiecare dată când agentul modifica `eustiu.md` sau testele (se vede în jurnalul serverului). Nu apare pe site-ul
+  publicat. Reparat: `vite.config.ts` ignoră acum `eustiu.md`, `Readme.md`, `tests/` și `dist/` în dezvoltare.
+- ✅ Formulare schimbată la cererea autorului (caseta „Atenție”, lecția de test): „Un stingător de casă golește în aproximativ
+  10–15 secunde” → „Un stingător pentru locuință funcționează doar aproximativ 10–15 secunde, până se termină conținutul.”
+
+#### Întrebări pentru mai târziu (Etapa 4)
+- Ilustrațiile SVG sunt simple („flat”). Le păstrăm sau le înlocuim mai târziu (fotografii / alte ilustrații)?
+- Blocurile extra (Ține apăsat, Înainte/După, Potrivește perechile) — la „Dacă rămâne timp”.
+- Lecția de test și lecția „ulei aprins” se verifică / înlocuiesc când redactăm conținutul real.
 
 ### Schimbare de poziționare (18.11.2026, după etapa 1)
 Platforma devine una de pregătire prin scenarii ipotetice, cu Simulatorul de scenarii ca funcție principală (vezi SYSTEM, SCOPE, DECIZII 8–12).

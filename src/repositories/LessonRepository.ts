@@ -28,8 +28,11 @@ export const LessonRepository = {
     return readCategories().find((category) => category.id === id);
   },
 
+  /** Lecțiile categoriei; cele de test (isDraft) la final. */
   getLessonsByCategory(categoryId: string): Lesson[] {
-    return readLessons().filter((lesson) => lesson.categoryId === categoryId);
+    return readLessons()
+      .filter((lesson) => lesson.categoryId === categoryId)
+      .sort((a, b) => Number(a.isDraft ?? false) - Number(b.isDraft ?? false));
   },
 
   countLessonsByCategory(categoryId: string): number {

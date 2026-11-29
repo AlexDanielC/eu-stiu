@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
 import {
-  addTestCategory, answer, bodyText, checkLayoutAndA11y, clickText, expect, launchChrome, next, openPage, phase,
+  addTestCategory, answer, bodyText, checkLayoutAndA11y, clickText, expect, launchChrome, next, nextChapter, openPage, phase,
   playRound, registerUser, storage, textOf, VIEWPORTS, wait,
 } from './helpers.mjs';
 
@@ -22,6 +22,7 @@ const PAGES = [
   ['/categorii/incendii-si-casa', 'Incendii și casă'],
   ['/categorii/conflict-in-public', 'Conflict în public'],
   ['/categorii/incendii-si-casa/ulei-aprins-in-tigaie', 'Ce faci dacă ia foc uleiul în tigaie'],
+  ['/categorii/incendii-si-casa/bucataria-si-stingatorul', 'Lecție de test: bucătăria și stingătorul'],
   ['/categorii/incendii-si-casa/exerseaza', 'Incendii și casă'],
   ['/exerseaza', 'Scenarii aleatorii'],
   ['/autentificare', 'Autentificare'],
@@ -46,7 +47,7 @@ const TESTS = [
   ['Linkuri directe: fiecare rută are fișierul ei în dist/ (răspuns 200 pe GitHub Pages)', async () => {
     const routes = ['categorii', 'exerseaza', 'autentificare', 'inregistrare', 'cont', 'admin',
       'categorii/incendii-si-casa', 'categorii/incendii-si-casa/exerseaza', 'categorii/cutremur/exerseaza',
-      'categorii/incendii-si-casa/ulei-aprins-in-tigaie'];
+      'categorii/incendii-si-casa/ulei-aprins-in-tigaie', 'categorii/incendii-si-casa/bucataria-si-stingatorul'];
     for (const route of routes) expect(existsSync(join(root, 'dist', `${route}.html`)), `lipsește dist/${route}.html`);
     expect(existsSync(join(root, 'dist', '404.html')), 'lipsește dist/404.html');
   }],
@@ -73,7 +74,7 @@ const TESTS = [
     });
     expect(order, '„Scenarii aleatorii” nu e înaintea categoriilor');
     const text = await bodyText(s.page);
-    expect(text.includes('5 scenarii · 1 lecție'), 'cardul Incendii nu arată „5 scenarii · 1 lecție”');
+    expect(text.includes('5 scenarii · 2 lecții'), 'cardul Incendii nu arată „5 scenarii · 2 lecții”');
     expect(text.includes('2 scenarii'), 'cardul Cutremur nu arată „2 scenarii”');
     expect(text.includes('Încă nu există conținut'), 'cardurile fără conținut nu arată „Încă nu există conținut”');
     await s.close();
@@ -169,7 +170,7 @@ const TESTS = [
     await s.go('/categorii/incendii-si-casa');
     expect((await bodyText(s.page)).includes('✓ Terminată'), 'cardul lecției nu arată „✓ Terminată”');
     await s.go('/categorii');
-    expect((await bodyText(s.page)).includes('1 din 1 lecție terminată'), 'cardul categoriei nu arată progresul');
+    expect((await bodyText(s.page)).includes('1 din 2 lecții terminate'), 'cardul categoriei nu arată progresul');
     await s.go('/cont');
     expect((await bodyText(s.page)).includes('✓ Ce faci dacă ia foc uleiul în tigaie'), '„Contul meu” nu arată lecția terminată');
     await s.close();
@@ -379,7 +380,306 @@ const TESTS = [
     await s.page.waitForSelector('[data-result]');
     await s.close();
   }],
+  // ——— Robustețe ———
+  ['Robustețe: date vechi rămase în browser se refac singure (fără ecran alb)', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/');
+    // lecții în formatul de dinainte de etapa 4 (fără blocuri), salvate sub versiunea curentă
+    await s.page.evaluate(() => {
+      const lessons = JSON.parse(localStorage.getItem('eustiu.lessons'));
+      const old = lessons.map((l) => ({ ...l, chapters: l.chapters.map((c) => ({ title: c.title, body: 'vechi', keyPoints: [], quiz: [] })) }));
+      localStorage.setItem('eustiu.lessons', JSON.stringify(old));
+    });
+    await s.go('/categorii/incendii-si-casa/ulei-aprins-in-tigaie');
+    expect((await textOf(s.page, 'h1')) === 'Ce faci dacă ia foc uleiul în tigaie', 'lecția nu se afișează după date vechi');
+    expect((await s.page.$$('[data-block-type]')).length > 0, 'blocurile lecției nu s-au refăcut');
+    expect(s.errors.length === 0, `erori: ${s.errors.join(' | ')}`);
+    await s.close();
+  }],
+
+  ['Robustețe: o eroare într-o pagină arată un mesaj, iar restul site-ului merge', async ({ browser, url, viewport, name }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/');
+    // un bloc stricat (quiz fără întrebări) care face pagina lecției să se blocheze
+    await s.page.evaluate(() => {
+      const lessons = JSON.parse(localStorage.getItem('eustiu.lessons'));
+      lessons[0].chapters[0].blocks.unshift({ id: 'stricat', type: 'quiz', questions: null });
+      localStorage.setItem('eustiu.lessons', JSON.stringify(lessons));
+    });
+    const slug = await s.page.evaluate(() => JSON.parse(localStorage.getItem('eustiu.lessons'))[0].slug);
+    await s.go(`/categorii/incendii-si-casa/${slug}`);
+    await s.page.waitForSelector('[data-testid=error-boundary]');
+    expect((await bodyText(s.page)).includes('Ceva n-a mers cum trebuie'), 'nu apare mesajul de eroare');
+    expect(await s.page.$('header nav, header button'), 'meniul site-ului a dispărut');
+    if (name === 'telefon') {
+      await s.page.click('button[aria-controls=mobile-menu]');
+      await s.page.click('#mobile-menu a[href$="/categorii"]');
+    } else {
+      await s.page.click('header nav a[href$="/categorii"]');
+    }
+    await s.page.waitForFunction(() => document.querySelector('h1')?.textContent === 'Categorii');
+    expect(!(await s.page.$('[data-testid=error-boundary]')), 'mesajul de eroare rămâne și pe alte pagini');
+    await s.close();
+  }],
+
+  // ——— Blocuri interactive (etapa 4), pe lecția de test ———
+  ['Blocuri: Text — variantele Mit, Sfat, Atenție', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go(TEST_LESSON);
+    expect(await s.page.$('[data-variant=mit]'), 'lipsește caseta „Mit”');
+    expect((await textOf(s.page, '[data-variant=mit]')).startsWith('❌Mit: '), 'titlul casetei „Mit” e greșit formatat');
+    // textul din blocuri nu se poate selecta (triplu-click)
+    await s.page.click('[data-variant=mit] p:last-child', { clickCount: 3 });
+    expect((await s.page.evaluate(() => window.getSelection()?.toString() ?? '')) === '', 'textul din bloc se poate selecta');
+    await nextChapter(s.page);
+    expect(await s.page.$('[data-variant=atentie]'), 'lipsește caseta „Atenție”');
+    await checkLayoutAndA11y(s.page);
+    await s.close();
+  }],
+
+  ['Blocuri: Găsește pericolele — ratare, găsit, tastatură, „Arată-mi pericolele”', async ({ browser, url, viewport, name }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go(TEST_LESSON);
+    const tapAt = async (x, y) => {
+      const area = await s.page.$('[data-testid=hazard-area]');
+      await area.scrollIntoView();
+      const box = await area.boundingBox();
+      await s.page.mouse.click(box.x + (box.width * x) / 100, box.y + (box.height * y) / 100);
+    };
+    await tapAt(8, 92);
+    await s.page.waitForFunction(() => document.body.innerText.includes('Nu e aici'));
+    await tapAt(35.6, 40); // perdeaua
+    await s.page.waitForFunction(() => document.querySelector('[data-testid=hazard-counter]').textContent.startsWith('1 din 5'));
+    expect((await bodyText(s.page)).includes('Perdeaua de lângă aragaz'), 'nu apare explicația pericolului găsit');
+    if (name === 'desktop') {
+      await s.page.focus('[data-testid=hazard-area]');
+      await s.page.keyboard.press('Enter'); // ținta pornește din centru, peste tigaie
+      await s.page.waitForFunction(() => document.querySelector('[data-testid=hazard-counter]').textContent.startsWith('2 din 5'));
+    }
+    expect(!(await findButton(s.page, /Arată-mi pericolele/)), '„Arată-mi pericolele” apare prea devreme');
+    await tapAt(8, 92);
+    await tapAt(10, 10);
+    await tapAt(95, 95);
+    await clickText(s.page, /Arată-mi pericolele/);
+    await s.page.waitForSelector('[data-block-type=hazards][data-done=true]');
+    expect((await s.page.$$('[data-hazard]')).length === 5, 'nu sunt marcate toate pericolele');
+    await checkLayoutAndA11y(s.page);
+    expect(s.errors.length === 0, `erori: ${s.errors.join(' | ')}`);
+    await s.close();
+  }],
+
+  ['Blocuri: Adevărat / Fals — glisare și butoane', async ({ browser, url, viewport, name }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go(TEST_LESSON);
+    const card = await s.page.waitForSelector('[data-card="0"]');
+    await card.scrollIntoView();
+    const box = await card.boundingBox();
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    // primul cartonaș („Apa stinge orice tip de foc” — fals) se glisează la stânga
+    if (name === 'telefon') {
+      await s.page.touchscreen.touchStart(cx, cy);
+      for (let i = 1; i <= 10; i += 1) await s.page.touchscreen.touchMove(cx - i * 16, cy);
+      await s.page.touchscreen.touchEnd();
+    } else {
+      await s.page.mouse.move(cx, cy);
+      await s.page.mouse.down();
+      for (let i = 1; i <= 10; i += 1) await s.page.mouse.move(cx - i * 16, cy);
+      await s.page.mouse.up();
+    }
+    await s.page.waitForFunction(() => document.querySelector('[data-card="0"]')?.innerText.includes('Corect!'));
+    const overflow = await s.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow <= 0, `glisarea a făcut pagina să iasă din ecran (${overflow}px)`);
+    for (let i = 1; i < 4; i += 1) {
+      await clickText(s.page, /Următorul cartonaș/);
+      await s.page.waitForSelector(`[data-card="${i}"]`);
+      await clickText(s.page, /Adevărat →/);
+    }
+    await clickText(s.page, /Vezi rezultatul/);
+    await s.page.waitForFunction(() => /\d din 4 corecte/.test(document.body.innerText));
+    expect((await bodyText(s.page)).includes('3 din 4 corecte'), 'scorul cartonașelor e greșit');
+    await s.page.waitForSelector('[data-block-type=trueFalse][data-done=true]');
+    await s.close();
+  }],
+
+  ['Blocuri: Adevărat / Fals — glisarea cu mouse-ul nu rămâne blocată', async ({ browser, url, viewport, name }) => {
+    if (name !== 'desktop') return 'doar pe desktop (mouse)';
+    const s = await openPage(browser, url, viewport);
+    await s.go(TEST_LESSON);
+    const transformOf = (i) => s.page.$eval(`[data-card="${i}"]`, (el) => el.style.transform);
+    const centerOf = async (i) => {
+      const el = await s.page.$(`[data-card="${i}"]`);
+      await el.scrollIntoView();
+      await wait(300);
+      const box = await el.boundingBox();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+
+    // 1. glisare scurtă + eliberare → cartonașul revine la loc, fără răspuns
+    let c = await centerOf(0);
+    await s.page.mouse.move(c.x, c.y);
+    await s.page.mouse.down();
+    await s.page.mouse.move(c.x + 40, c.y, { steps: 5 });
+    await s.page.mouse.up();
+    await wait(300);
+    expect((await transformOf(0)).startsWith('translateX(0px)'), `cartonașul nu revine la loc: ${await transformOf(0)}`);
+    expect(!(await s.page.$eval('[data-card="0"]', (el) => el.innerText.includes('Corect') || el.innerText.includes('Greșit'))), 'o glisare scurtă a dat răspuns');
+
+    // 2. glisare spre margine, FĂRĂ eliberare → răspunsul se dă imediat
+    await s.page.mouse.move(c.x, c.y);
+    await s.page.mouse.down();
+    await s.page.mouse.move(c.x - 600, c.y, { steps: 25 });
+    await s.page.waitForFunction(() => document.querySelector('[data-card="0"]').innerText.includes('Corect!'));
+    expect((await transformOf(0)).startsWith('translateX(0px)'), 'după răspuns cartonașul nu revine în chenar');
+    // eliberare mult în afara chenarului / ferestrei
+    await s.page.mouse.move(5, c.y, { steps: 5 });
+    await s.page.mouse.up();
+
+    // 3. următorul cartonaș: tras în afara ferestrei și eliberat acolo → nu rămâne agățat
+    await clickText(s.page, /Următorul cartonaș/);
+    await s.page.waitForSelector('[data-card="1"]');
+    await wait(300);
+    c = await centerOf(1);
+    await s.page.mouse.move(c.x, c.y);
+    await s.page.mouse.down();
+    await s.page.mouse.move(c.x + 20, c.y - 400, { steps: 10 }); // în sus, afară din chenar, fără să atingă marginile laterale
+    await s.page.mouse.move(c.x + 20, -50, { steps: 5 });
+    await s.page.mouse.up();
+    await wait(300);
+    const t = await transformOf(1);
+    const answered1 = await s.page.$eval('[data-card="1"]', (el) => /Corect|Greșit/.test(el.innerText));
+    expect(answered1 || t.startsWith('translateX(0px)'), `cartonașul a rămas agățat: ${t}`);
+    const overflow = await s.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow <= 0, `pagina iese din ecran (${overflow}px)`);
+    await s.close();
+  }],
+
+  ['Blocuri: Ordonează pașii — greșit, „Arată ordinea corectă”, săgeți ↑↓', async ({ browser, url, viewport, name }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go(TEST_LESSON);
+    await nextChapter(s.page);
+    await clickText(s.page, /Verifică ordinea/);
+    await s.page.waitForSelector('[data-step][data-state=wrong]');
+    expect(!(await findButton(s.page, /Arată ordinea corectă/)), '„Arată ordinea corectă” apare după o singură încercare');
+    await clickText(s.page, /Verifică ordinea/);
+    await clickText(s.page, /Arată ordinea corectă/);
+    await s.page.waitForSelector('[data-block-type=order][data-done=true]');
+    expect((await bodyText(s.page)).includes('Aceasta este ordinea corectă'), 'nu apare ordinea corectă');
+
+    // a doua oară: rezolvat cu săgețile ↑ (merge și din tastatură)
+    await s.go(TEST_LESSON);
+    await nextChapter(s.page);
+    if (name === 'desktop') {
+      // tragere cu mouse-ul: primul pas din listă coboară o poziție
+      const before = await s.page.$$eval('[data-step]', (els) => els.map((el) => el.dataset.step).join(''));
+      const handle = await s.page.$('[data-step] > span');
+      await handle.scrollIntoView();
+      const box = await handle.boundingBox();
+      await s.page.mouse.move(box.x + 40, box.y + box.height / 2);
+      await s.page.mouse.down();
+      for (let i = 1; i <= 12; i += 1) await s.page.mouse.move(box.x + 40, box.y + box.height / 2 + i * 8);
+      await s.page.mouse.up();
+      await wait(400);
+      const after = await s.page.$$eval('[data-step]', (els) => els.map((el) => el.dataset.step).join(''));
+      expect(before !== after, 'tragerea cu mouse-ul nu a schimbat ordinea');
+    }
+    for (let target = 0; target < 5; target += 1) {
+      for (;;) {
+        const position = await s.page.$$eval('[data-step]', (els, t) => els.findIndex((el) => el.dataset.step === String(t)), target);
+        if (position <= target) break;
+        await s.page.click(`[data-step="${target}"] button[aria-label*="mai sus"]`);
+      }
+    }
+    await clickText(s.page, /Verifică ordinea/);
+    await s.page.waitForFunction(() => document.body.innerText.includes('Ai pus pașii în ordinea bună'));
+    await checkLayoutAndA11y(s.page);
+    await s.close();
+  }],
+
+  ['Blocuri: Imagine adnotată — punctele își arată explicațiile', async ({ browser, url, viewport, name }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go(TEST_LESSON);
+    await nextChapter(s.page);
+    const point = await s.page.waitForSelector('[data-point="2"]');
+    await point.scrollIntoView();
+    await point.click();
+    const visibleText = await s.page.evaluate(() => document.body.innerText);
+    expect(visibleText.includes('Acul trebuie să fie în zona verde'), 'explicația punctului nu apare');
+    if (name === 'telefon') {
+      const panel = await s.page.$eval('[data-testid=annotation-panel]', (el) => el.getBoundingClientRect().height);
+      expect(panel > 0, 'pe telefon explicația nu apare în panoul de sub imagine');
+    } else {
+      await s.page.keyboard.press('Escape');
+      expect(!(await s.page.$('[data-point="2"][aria-expanded=true]')), 'Esc nu închide explicația');
+    }
+    expect((await bodyText(s.page)).includes('1 din 5 văzute'), 'contorul punctelor văzute nu crește');
+    if (name === 'desktop') {
+      await point.click();
+      const popover = await s.page.waitForSelector('[data-block-type=annotated] .shadow-xl p:last-child');
+      const selectable = await popover.evaluate((el) => getComputedStyle(el).userSelect);
+      expect(selectable === 'none', `explicația punctului se poate selecta (user-select: ${selectable})`);
+    }
+    await checkLayoutAndA11y(s.page);
+    await s.close();
+  }],
+
+  ['Lecție pe blocuri: cu cont — progres, ✓ capitole, confetti, salvare', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await registerUser(s);
+    await s.go(TEST_LESSON);
+    expect((await textOf(s.page, '[data-testid=lesson-progress]')).includes('0 din 4'), 'progresul nu pornește de la 0 din 4');
+    await finishTestLesson(s.page);
+    await s.page.waitForSelector('[data-testid=confetti]');
+    await s.page.waitForFunction(() => document.body.innerText.includes('Ai terminat lecția! Progresul tău a fost salvat.'));
+    expect((await textOf(s.page, '[data-testid=lesson-progress]')).includes('4 din 4'), 'progresul nu ajunge la 4 din 4');
+    const saved = await storage(s.page, 'lessonProgress');
+    expect(saved?.[0]?.completed && saved[0].doneBlocks.length === 4, 'progresul nu s-a salvat complet');
+    expect(Object.keys(saved[0].quizScores).length === 1, 'scorul quiz-ului nu s-a salvat');
+    await s.go(TEST_LESSON);
+    expect((await textOf(s.page, '[data-testid=lesson-progress]')).includes('4 din 4'), 'după reîncărcare progresul se pierde');
+    expect((await s.page.$$('nav[aria-label="Capitolele lecției"] [aria-label=terminat]')).length === 2, 'capitolele nu au ✓');
+    await s.close();
+  }],
+
+  ['Lecție pe blocuri: fără cont nu se salvează; fără confetti la „mișcare redusă”', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await s.go(TEST_LESSON);
+    await finishTestLesson(s.page);
+    await s.page.waitForFunction(() => document.body.innerText.includes('Ai terminat lecția!'));
+    expect((await bodyText(s.page)).includes('ca să-ți salvezi progresul'), 'fără cont nu apare invitația de salvare');
+    expect(!(await s.page.$('[data-testid=confetti]')), 'confetti apare deși e cerută „mișcare redusă”');
+    expect((await storage(s.page, 'lessonProgress')) === null, 'progresul s-a salvat fără cont');
+    await s.close();
+  }],
 ];
+
+const TEST_LESSON = '/categorii/incendii-si-casa/bucataria-si-stingatorul';
+
+/** Caută un buton activ după text, fără să aștepte. */
+async function findButton(page, pattern) {
+  return page.evaluate((source) => [...document.querySelectorAll('main button')]
+    .some((el) => new RegExp(source).test(el.textContent ?? '') && !el.disabled), pattern.source);
+}
+
+/** Termină cât mai repede toate blocurile interactive ale lecției de test. */
+async function finishTestLesson(page) {
+  const area = await page.waitForSelector('[data-testid=hazard-area]');
+  await area.scrollIntoView();
+  const box = await area.boundingBox();
+  for (const [x, y] of [[8, 92], [10, 10], [95, 95]]) await page.mouse.click(box.x + (box.width * x) / 100, box.y + (box.height * y) / 100);
+  await clickText(page, /Arată-mi pericolele/);
+  for (let i = 0; i < 4; i += 1) {
+    await clickText(page, /Adevărat →/);
+    await clickText(page, /Următorul cartonaș|Vezi rezultatul/);
+  }
+  await page.waitForSelector('[data-block-type=trueFalse][data-done=true]');
+  await nextChapter(page);
+  await clickText(page, /Verifică ordinea/);
+  await clickText(page, /Verifică ordinea/);
+  await clickText(page, /Arată ordinea corectă/);
+  await answerChapterQuiz(page);
+}
 
 async function answerChapterQuiz(page) {
   await page.waitForSelector('fieldset');

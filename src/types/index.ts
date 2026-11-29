@@ -16,14 +16,96 @@ export interface QuizQuestion {
   explanation: string;
 }
 
-export interface Chapter {
-  title: string;
-  /** Conținut în format Markdown (HTML-ul brut nu este randat). */
+// ——— Blocurile lecțiilor (decizia 18). Fiecare tip are definiția lui în src/blocks/registry.ts ———
+
+export type TextVariant = 'normal' | 'atentie' | 'sfat' | 'mit';
+
+export interface TextBlock {
+  id: string;
+  type: 'text';
+  variant: TextVariant;
+  title?: string;
+  /** Markdown (HTML-ul brut nu este randat). */
   body: string;
+  /** Cale relativă la site (ex. „ilustratii/bucatarie.svg”) sau adresă completă. */
   image?: string;
   imageAlt?: string;
-  keyPoints: string[];
-  quiz: QuizQuestion[];
+}
+
+export interface KeyPointsBlock {
+  id: string;
+  type: 'keyPoints';
+  points: string[];
+}
+
+export interface QuizBlock {
+  id: string;
+  type: 'quiz';
+  questions: QuizQuestion[];
+}
+
+export interface OrderBlock {
+  id: string;
+  type: 'order';
+  instruction: string;
+  /** Pașii în ordinea corectă; platforma îi amestecă. */
+  steps: string[];
+  explanation: string;
+}
+
+export interface TrueFalseCard {
+  statement: string;
+  isTrue: boolean;
+  explanation: string;
+}
+
+export interface TrueFalseBlock {
+  id: string;
+  type: 'trueFalse';
+  instruction: string;
+  cards: TrueFalseCard[];
+}
+
+/** Poziție pe imagine, în procente din lățime (x, r) și înălțime (y). */
+export interface Hazard {
+  x: number;
+  y: number;
+  r: number;
+  title: string;
+  explanation: string;
+}
+
+export interface HazardsBlock {
+  id: string;
+  type: 'hazards';
+  instruction: string;
+  image: string;
+  imageAlt: string;
+  hazards: Hazard[];
+}
+
+export interface AnnotationPoint {
+  x: number;
+  y: number;
+  title: string;
+  text: string;
+}
+
+export interface AnnotatedBlock {
+  id: string;
+  type: 'annotated';
+  title?: string;
+  image: string;
+  imageAlt: string;
+  points: AnnotationPoint[];
+}
+
+export type Block = TextBlock | KeyPointsBlock | QuizBlock | OrderBlock | TrueFalseBlock | HazardsBlock | AnnotatedBlock;
+export type BlockType = Block['type'];
+
+export interface Chapter {
+  title: string;
+  blocks: Block[];
 }
 
 export interface Source {
@@ -44,6 +126,8 @@ export interface Lesson {
   chapters: Chapter[];
   sources: Source[];
   updatedAt: string;
+  /** Lecție provizorie, de verificat de autor. */
+  isDraft?: boolean;
 }
 
 export type Role = 'user' | 'admin';
@@ -130,11 +214,11 @@ export interface ScenarioAnswer {
 export interface LessonProgress {
   userId: string;
   lessonId: string;
-  /** Cel mai bun scor (răspunsuri corecte) la quiz-ul fiecărui capitol, după indexul capitolului. */
-  chapterScores: Record<number, number>;
+  /** Id-urile blocurilor interactive terminate. */
+  doneBlocks: string[];
+  /** Cel mai bun scor (răspunsuri corecte) la fiecare bloc quiz, după id-ul blocului. */
+  quizScores: Record<string, number>;
   completed: boolean;
-  /** Suma celor mai bune scoruri pe capitole. */
-  bestScore: number;
   attempts: number;
   lastAttemptAt: string;
 }

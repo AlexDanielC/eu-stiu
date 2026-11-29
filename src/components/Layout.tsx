@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Header } from './Header';
 import { Footer } from './Footer';
+import { ErrorBoundary } from './ErrorBoundary';
 
 export function Layout() {
   const { pathname } = useLocation();
@@ -17,7 +18,10 @@ export function Layout() {
       </a>
       <Header />
       <main id="continut" className="flex-1">
-        <Outlet />
+        {/* o eroare într-o pagină nu mai albește tot site-ul; schimbarea paginii resetează plasa de siguranță */}
+        <ErrorBoundary key={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
       <Footer />
     </div>

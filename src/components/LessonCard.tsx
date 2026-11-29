@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Category, Lesson } from '../types';
 import { DifficultyBadge } from './DifficultyBadge';
+import { DraftBadge } from './DraftBadge';
 
 export function LessonCard({ lesson, category, completed = false }: { lesson: Lesson; category: Category; completed?: boolean }) {
   return (
@@ -12,6 +13,7 @@ export function LessonCard({ lesson, category, completed = false }: { lesson: Le
         <DifficultyBadge difficulty={lesson.difficulty} />
         <span>⏱ {lesson.durationMin} min</span>
         <span>· {lesson.chapters.length} capitole</span>
+        {lesson.isDraft && <DraftBadge text="Lecție de test" />}
         {completed && (
           <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold text-emerald-800">✓ Terminată</span>
         )}

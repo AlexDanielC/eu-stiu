@@ -1,31 +1,46 @@
 import type { Lesson, LessonProgress } from '../types';
+import { interactiveBlockIds } from '../blocks/registry';
 import { ProgressRepository } from '../repositories/ProgressRepository';
 
 /**
- * Progresul la lecții (doar cu cont). O lecție e terminată când quiz-ul fiecărui capitol
- * care are quiz a fost verificat cel puțin o dată (se poate face în zile diferite).
- * În etapa 4 (blocuri) regula se extinde la toate blocurile interactive.
+ * Progresul la lecții (doar cu cont), pe blocuri (etapa 4): o lecție e terminată când toate
+ * blocurile ei interactive sunt terminate (quiz verificat, ordine găsită/arătată,
+ * cartonașe răspunse, pericole găsite/arătate). Imaginea adnotată nu contează.
  */
-function chaptersWithQuiz(lesson: Lesson): number[] {
-  return lesson.chapters.flatMap((chapter, index) => (chapter.quiz.length > 0 ? [index] : []));
+
+/** Progres salvat în formatul vechi (etapa 3, pe capitole) → formatul nou. Lecțiile terminate rămân terminate. */
+function normalize(progress: LessonProgress): LessonProgress {
+  return {
+    ...progress,
+    doneBlocks: Array.isArray(progress.doneBlocks) ? progress.doneBlocks : [],
+    quizScores: progress.quizScores ?? {},
+  };
+}
+
+export function isLessonComplete(lesson: Lesson, doneBlocks: Iterable<string>): boolean {
+  const done = new Set(doneBlocks);
+  const required = interactiveBlockIds(lesson);
+  return required.length > 0 && required.every((id) => done.has(id));
 }
 
 export const progressService = {
   get(userId: string, lessonId: string): LessonProgress | undefined {
-    return ProgressRepository.get(userId, lessonId);
+    const progress = ProgressRepository.get(userId, lessonId);
+    return progress ? normalize(progress) : undefined;
   },
 
-  recordChapterQuiz(userId: string, lesson: Lesson, chapterIndex: number, score: number): LessonProgress {
-    const previous = ProgressRepository.get(userId, lesson.id);
-    const chapterScores = { ...(previous?.chapterScores ?? {}) };
-    chapterScores[chapterIndex] = Math.max(score, chapterScores[chapterIndex] ?? 0);
-    const completed = chaptersWithQuiz(lesson).every((index) => index in chapterScores);
+  /** Marchează un bloc ca terminat; pentru quiz păstrează cel mai bun scor. */
+  recordBlock(userId: string, lesson: Lesson, blockId: string, score?: number): LessonProgress {
+    const previous = this.get(userId, lesson.id);
+    const doneBlocks = previous?.doneBlocks.includes(blockId) ? previous.doneBlocks : [...(previous?.doneBlocks ?? []), blockId];
+    const quizScores = { ...(previous?.quizScores ?? {}) };
+    if (score !== undefined) quizScores[blockId] = Math.max(score, quizScores[blockId] ?? 0);
     const progress: LessonProgress = {
       userId,
       lessonId: lesson.id,
-      chapterScores,
-      completed,
-      bestScore: Object.values(chapterScores).reduce((sum, value) => sum + value, 0),
+      doneBlocks,
+      quizScores,
+      completed: (previous?.completed ?? false) || isLessonComplete(lesson, doneBlocks),
       attempts: (previous?.attempts ?? 0) + 1,
       lastAttemptAt: new Date().toISOString(),
     };
@@ -40,6 +55,7 @@ export const progressService = {
   completedList(userId: string): LessonProgress[] {
     return ProgressRepository.getByUser(userId)
       .filter((progress) => progress.completed)
+      .map(normalize)
       .sort((a, b) => b.lastAttemptAt.localeCompare(a.lastAttemptAt));
   },
 };

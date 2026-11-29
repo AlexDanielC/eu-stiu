@@ -7,4 +7,6 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig(({ command, isPreview }) => ({
   base: command === 'build' || isPreview ? '/eu-stiu/' : '/',
   plugins: [react(), tailwindcss()],
+  // `npm run dev`: modificările din documentație și teste nu mai reîncarcă pagina deschisă în browser
+  server: { watch: { ignored: ['**/eustiu.md', '**/Readme.md', '**/tests/**', '**/dist/**'] } },
 }));

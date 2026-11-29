@@ -118,14 +118,37 @@ export async function storage(page, key) {
   return page.evaluate((k) => JSON.parse(localStorage.getItem(`eustiu.${k}`) ?? 'null'), key);
 }
 
+/**
+ * Așteaptă să se termine derularea lină și animațiile / tranzițiile finite (apariția blocurilor,
+ * intrările animate) — elementele pornesc semi-transparente, iar contrastul se verifică la final.
+ */
+export async function settle(page) {
+  await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    for (let i = 0; i < 40; i += 1) {
+      const y = window.scrollY;
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      await frame();
+      const running = document.getAnimations().filter((animation) =>
+        animation.playState === 'running' && animation.effect?.getComputedTiming().iterations !== Infinity);
+      if (running.length === 0 && window.scrollY === y) return;
+      await Promise.race([Promise.all(running.map((a) => a.finished.catch(() => null))), new Promise((r) => setTimeout(r, 300))]);
+    }
+  });
+}
+
+/** Trece la capitolul următor al lecției și așteaptă să se oprească derularea. */
+export async function nextChapter(page) {
+  await clickText(page, /Capitolul următor/);
+  await page.waitForFunction(() => document.body.innerText.toLowerCase().includes('capitolul 2 din 2'));
+  await settle(page);
+}
+
 /** Verificări comune pentru orice pagină: fără depășire orizontală + fără probleme axe. */
 export async function checkLayoutAndA11y(page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow <= 0, `pagina iese din ecran pe orizontală cu ${overflow}px`);
-  // animațiile de intrare pornesc semi-transparente; contrastul se verifică după ce s-au terminat
-  await page.evaluate(() => Promise.all(document.getAnimations()
-    .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
-    .map((animation) => animation.finished.catch(() => null))));
+  await settle(page);
   await page.evaluate(AXE_SOURCE);
   const violations = await page.evaluate(async () => {
     const result = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'best-practice'] });

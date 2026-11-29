@@ -64,3 +64,33 @@ body {
 [tabindex="-1"]:focus-visible {
   outline: none;
 }
+
+/* Conținutul blocurilor nu se poate selecta, copia sau trage (cerința autorului): selecția accidentală
+   la apăsări repetate încurca blocurile interactive. Pe iPhone dispare și meniul de la „ține apăsat”. */
+.no-select,
+.no-select * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.no-select img {
+  -webkit-user-drag: none;
+}
+
+/* Blocurile lecțiilor apar animat când ajung pe ecran (src/blocks/BlockView.tsx) — doar cu animații permise */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+  }
+  .reveal:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* Confetti la terminarea unei lecții (src/components/Confetti.tsx) */
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--drift), 105vh, 0) rotate(var(--spin)); opacity: 0.9; }
+}

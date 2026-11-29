@@ -1,41 +1,69 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import type { LessonProgress } from '../types';
+import type { Lesson } from '../types';
+import { interactiveBlockIds } from '../blocks/registry';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { ChapterStepper } from '../components/ChapterStepper';
 import { ChapterView } from '../components/ChapterView';
+import { Confetti } from '../components/Confetti';
 import { DifficultyBadge } from '../components/DifficultyBadge';
 import { Disclaimer } from '../components/Disclaimer';
+import { DraftBadge } from '../components/DraftBadge';
 import { SourceList } from '../components/SourceList';
 import { useAuth } from '../hooks/useAuth';
 import { LessonRepository } from '../repositories/LessonRepository';
-import { progressService } from '../services/progressService';
+import { isLessonComplete, progressService } from '../services/progressService';
 import { scenariosForCategory } from '../services/scenarioService';
 import { formatDate } from '../utils/format';
 import { NotFoundPage } from './NotFoundPage';
 
 export function LessonPage() {
   const { categorySlug = '', lessonSlug = '' } = useParams();
-  const { user } = useAuth();
-  const [current, setCurrent] = useState(0);
-
   const category = LessonRepository.getCategoryBySlug(categorySlug);
   const lesson = LessonRepository.getLessonBySlug(lessonSlug);
-  const [progress, setProgress] = useState<LessonProgress | undefined>(() =>
-    user && lesson ? progressService.get(user.id, lesson.id) : undefined,
-  );
-
   if (!category || !lesson || lesson.categoryId !== category.id) return <NotFoundPage />;
+  return <LessonView key={lesson.id} lesson={lesson} categorySlug={category.slug} categoryTitle={category.title} categoryId={category.id} />;
+}
 
-  const lessonForProgress = lesson;
-  function handleQuizSubmit(score: number) {
-    if (user) setProgress(progressService.recordChapterQuiz(user.id, lessonForProgress, current, score));
-  }
-  const doneChapters = new Set(Object.keys(progress?.chapterScores ?? {}).map(Number));
-  const hasScenarios = scenariosForCategory(category.id).length > 0;
+interface LessonViewProps {
+  lesson: Lesson;
+  categoryId: string;
+  categorySlug: string;
+  categoryTitle: string;
+}
 
+function LessonView({ lesson, categoryId, categorySlug, categoryTitle }: LessonViewProps) {
+  const { user } = useAuth();
+  const [current, setCurrent] = useState(0);
+  const [saved] = useState(() => (user ? progressService.get(user.id, lesson.id) : undefined));
+  // Blocurile terminate: din cont (dacă există) + cele terminate în această vizită (și fără cont).
+  const [doneBlocks, setDoneBlocks] = useState<Set<string>>(() => new Set(saved?.doneBlocks ?? []));
+  const [completed, setCompleted] = useState(() => saved?.completed ?? false);
+  const [celebrate, setCelebrate] = useState(0);
+
+  const required = interactiveBlockIds(lesson);
+  const doneCount = required.filter((id) => doneBlocks.has(id)).length;
+  const hasScenarios = scenariosForCategory(categoryId).length > 0;
   const chapter = lesson.chapters[current];
   const total = lesson.chapters.length;
+  const practiceTo = `/categorii/${categorySlug}/exerseaza`;
+
+  const doneChapters = new Set(
+    lesson.chapters.flatMap((_, index) => {
+      const ids = interactiveBlockIds(lesson, index);
+      return ids.length > 0 && ids.every((id) => doneBlocks.has(id)) ? [index] : [];
+    }),
+  );
+
+  function handleBlockDone(blockId: string, score?: number) {
+    const next = new Set(doneBlocks).add(blockId);
+    setDoneBlocks(next);
+    if (user) progressService.recordBlock(user.id, lesson, blockId, score);
+    if (!completed && isLessonComplete(lesson, next)) {
+      setCompleted(true);
+      setCelebrate((n) => n + 1);
+    }
+  }
 
   function goTo(index: number) {
     setCurrent(index);
@@ -44,11 +72,12 @@ export function LessonPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
+      {celebrate > 0 && <Confetti key={celebrate} />}
       <Breadcrumbs
         items={[
           { label: 'Acasă', to: '/' },
           { label: 'Categorii', to: '/categorii' },
-          { label: category.title, to: `/categorii/${category.slug}` },
+          { label: categoryTitle, to: `/categorii/${categorySlug}` },
           { label: lesson.title },
         ]}
       />
@@ -58,9 +87,24 @@ export function LessonPage() {
           <DifficultyBadge difficulty={lesson.difficulty} />
           <span>⏱ {lesson.durationMin} min</span>
           <span>· {total} capitole</span>
+          {lesson.isDraft && <DraftBadge text="Lecție de test — de verificat de autor" />}
         </div>
         <h1 className="mt-3 text-3xl font-extrabold text-navy-900 md:text-4xl">{lesson.title}</h1>
         <p className="mt-3 text-lg leading-relaxed text-navy-700">{lesson.summary}</p>
+        {required.length > 0 && (
+          <div className="mt-4 max-w-md" data-testid="lesson-progress">
+            <div className="flex justify-between text-sm font-semibold text-navy-800">
+              <span>Activități terminate</span>
+              <span className="tabular-nums">{doneCount} din {required.length}</span>
+            </div>
+            <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-navy-100" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-emerald-500 motion-safe:transition-[width] motion-safe:duration-500"
+                style={{ width: `${(doneCount / required.length) * 100}%` }}
+              />
+            </div>
+          </div>
+        )}
       </header>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
@@ -69,22 +113,31 @@ export function LessonPage() {
         </aside>
 
         <div id="capitol-curent" className="min-w-0 scroll-mt-24 space-y-10">
-          {chapter && <ChapterView chapter={chapter} index={current} total={total} onQuizSubmit={handleQuizSubmit} />}
+          {chapter && (
+            <ChapterView key={current} chapter={chapter} index={current} total={total} doneBlocks={doneBlocks} onBlockDone={handleBlockDone} />
+          )}
 
-          {progress?.completed && (
+          {completed && (
             <div className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:flex-row sm:items-center sm:justify-between motion-safe:animate-pop" role="status">
-              <p className="font-semibold text-emerald-900"><span aria-hidden="true">🎉 </span>Ai terminat lecția! Progresul tău a fost salvat.</p>
+              <p className="font-semibold text-emerald-900">
+                <span aria-hidden="true">🎉 </span>Ai terminat lecția!{' '}
+                {user ? 'Progresul tău a fost salvat.' : (
+                  <>
+                    <Link to="/inregistrare" className="underline">Creează cont</Link> ca să-ți salvezi progresul.
+                  </>
+                )}
+              </p>
               {hasScenarios && (
-                <Link to={`/categorii/${category.slug}/exerseaza`} className="rounded-xl bg-accent-700 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-accent-600">
+                <Link to={practiceTo} className="rounded-xl bg-accent-700 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-accent-600">
                   Exersează scenariile →
                 </Link>
               )}
             </div>
           )}
-          {!user && current === total - 1 && hasScenarios && (
+          {!completed && current === total - 1 && hasScenarios && (
             <p className="text-sm text-navy-700">
               Gata cu teoria?{' '}
-              <Link to={`/categorii/${category.slug}/exerseaza`} className="font-semibold text-accent-700 hover:underline">Exersează scenariile din categorie →</Link>
+              <Link to={practiceTo} className="font-semibold text-accent-700 hover:underline">Exersează scenariile din categorie →</Link>
             </p>
           )}
 
