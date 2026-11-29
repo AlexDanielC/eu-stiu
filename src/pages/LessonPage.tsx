@@ -32,6 +32,7 @@ export function LessonPage() {
       <Breadcrumbs
         items={[
           { label: 'Acasă', to: '/' },
+          { label: 'Categorii', to: '/categorii' },
           { label: category.title, to: `/categorii/${category.slug}` },
           { label: lesson.title },
         ]}

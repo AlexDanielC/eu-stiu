@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { CategoryGrid } from '../components/CategoryGrid';
 
 const features = [
-  { icon: '🎯', title: 'Scenarii reale', text: 'Te pui în situație și alegi ce faci, în loc să citești varianta ideală.' },
+  { icon: '🎯', title: 'Scenarii din viața reală', text: 'Te pui în situație și alegi ce faci, în loc să citești varianta ideală.' },
   { icon: '⏱️', title: 'Contra cronometru', text: 'Exersezi decizii sub presiune — ezitarea are și ea o consecință.' },
   { icon: '💡', title: 'Consecințe și explicații', text: 'Vezi imediat ce s-ar fi întâmplat după fiecare alegere și de ce.' },
   { icon: '🏛️', title: 'Surse oficiale', text: 'Bazat pe ghidurile Fii Pregătit (DSU), IGSU și ale altor instituții.' },

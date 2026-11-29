@@ -152,9 +152,10 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 ## STARE PROIECT (jurnal săptămânal)
 > Secțiune actualizată la finalul fiecărei săptămâni. Agentul o citește întâi, ca să știe ce s-a făcut și ce urmează.
 
-### Unde am rămas (actualizat 18.11.2026)
+### Unde am rămas (actualizat 29.11.2026)
 - Săptămânile 1 și 2 sunt ✅ finalizate, confirmate de autor, cu commit (ultimul: `e157544`), push și publicate online.
 - Online: https://alexdanielc.github.io/eu-stiu/ · cod: branch `Daniel-Chișea` (repo curs) + repo public `AlexDanielC/eu-stiu`.
+- 29.11.2026: verificare completă a platformei + corecturi (vezi „Corecturi după verificarea platformei”).
 - Următorul pas: **Săptămâna 3 — Simulatorul de scenarii, categoria Incendii și casă** (vezi „Următorul pas” la final).
   Se începe cu întrebările de clarificare listate acolo, NU direct cu codul.
 - De replanificat împreună cu autorul: roadmap-ul (tabelul ROADMAP e cel inițial; autorul mai are ~7 săptămâni).
@@ -186,6 +187,12 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 - Teoria interactivă (idei agreate): imagini adnotate, „găsește pericolele din imagine”, ordonează pașii, adevărat/fals.
 - Testele automate (Puppeteer, 18 verificări auth + 404) au rulat dintr-un folder temporar și NU sunt salvate în proiect;
   de refăcut în proiect la etapa de teste.
+
+### De rezolvat la etapa de securitate (săpt. 9)
+- **`react-router-dom` 6.30 — vulnerabilitate moderată** (`npm audit`, GHSA-wrjc-x8rr-h8h6: open redirect prin backslash în
+  `<Link>` / `useNavigate`). Risc practic mic la noi: redirecționarea după autentificare vine din `location.state`
+  (stare internă), nu din URL. Repararea cere trecerea la React Router 7 (schimbare majoră) — se face și se testează
+  la review-ul de securitate. (A doua alertă, `postcss-selector-parser`, e doar în uneltele de build.)
 
 ### Săptămâna 1 — ✅ finalizată (18.11.2026)
 Realizat:
@@ -223,6 +230,16 @@ Realizat:
   dispozitive sau la alți vizitatori. Variante: (a) editorul exportă JSON pe care îl adăugăm în `src/data` și publicăm;
   (b) backend gratuit (Supabase / Firebase). Tot de aici: reîncărcarea seed-ului (`SEED_VERSION`) suprascrie editările locale.
 - Roadmap-ul trebuie replanificat pe ~7 săptămâni rămase.
+
+### Corecturi după verificarea platformei (29.11.2026, înainte de săpt. 3)
+- Linkurile directe (ex. `/eu-stiu/categorii/cutremur`) primeau statusul 404 de la GitHub Pages (pagina apărea totuși).
+  Acum `scripts/static-routes.mjs` rulează în `npm run build` și creează câte o copie a paginii pentru fiecare rută
+  cunoscută (categorii, lecții, autentificare, înregistrare, cont, admin) + `404.html` pentru rest. Rutele noi adăugate
+  doar din admin (localStorage) folosesc în continuare `404.html` — funcționează, dar cu status 404.
+- Home, „Cum funcționează”: „Scenarii reale” → „Scenarii din viața reală” (decizia 13).
+- Pagina Categorii: titlurile cardurilor sunt `h2` (sub `h1`), nu `h3` — ordine corectă a titlurilor (accesibilitate).
+- Breadcrumb-ul lecției include acum „Categorii”, la fel ca pagina de categorie.
+- `npm run preview` servește acum corect build-ul (adresa de bază `/eu-stiu/`).
 
 ### Următorul pas — Săptămâna 3: Simulatorul de scenarii — Incendii și casă
 - Tipuri `Scenario` / `ScenarioAttempt`, `ScenarioRepository`, `AttemptRepository`, `scenarioService`, `useTimer`.

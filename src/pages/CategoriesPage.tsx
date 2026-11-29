@@ -10,7 +10,7 @@ export function CategoriesPage() {
         Fiecare categorie conține lecții scurte, cu idei-cheie, quiz-uri și surse oficiale.
       </p>
       <div className="mt-8">
-        <CategoryGrid />
+        <CategoryGrid headingLevel={2} />
       </div>
     </div>
   );
