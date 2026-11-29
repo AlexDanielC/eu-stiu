@@ -394,6 +394,8 @@ Teste automate:
 - 18 teste × desktop + telefon = **34 de verificări trecute** (2 sărite intenționat: vibrațiile doar pe telefon, tastatura doar pe desktop).
 - Pentru teste, cronometrul se poate accelera (ex. 30 s în 1,5 s), ieșirea din tab și vibrațiile se simulează; o categorie
   de test se adaugă doar în browserul de test, nu în proiect.
+- `E2E_URL=https://alexdanielc.github.io/eu-stiu node tests/e2e.mjs` rulează aceleași teste pe site-ul publicat.
+  După publicarea etapei 3: 34 trecute, 0 picate pe site-ul live.
 
 #### Probleme găsite (Etapa 3)
 - ✅ Pe telefon, după „Sunt gata!”, variantele ajungeau sub marginea ecranului — utilizatorul pierdea timp derulând.

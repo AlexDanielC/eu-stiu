@@ -18,6 +18,7 @@ Pentru o versiune de producție: `npm run build` (rezultatul apare în folderul 
 ```bash
 npm run test:e2e                  # build + toate testele, pe desktop și pe telefon (~2 minute)
 npm run test:e2e -- simulator     # doar testele care conțin cuvântul „simulator”
+E2E_URL=https://alexdanielc.github.io/eu-stiu node tests/e2e.mjs   # testează site-ul publicat
 ```
 
 Testele deschid Google Chrome (trebuie să fie instalat; altă cale se poate da cu `CHROME_PATH=...`) și verifică paginile,

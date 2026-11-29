@@ -407,8 +407,11 @@ async function countRound(page) {
 // ——— Rulare ———
 async function main() {
   mkdirSync(OUTPUT, { recursive: true });
-  const server = await preview({ root, logLevel: 'silent', preview: { port: 4317, strictPort: true } });
-  const url = 'http://localhost:4317/eu-stiu';
+  // E2E_URL=https://alexdanielc.github.io/eu-stiu → testează site-ul publicat în loc de build-ul local
+  const liveUrl = process.env.E2E_URL?.replace(/\/$/, '');
+  const server = liveUrl ? null : await preview({ root, logLevel: 'silent', preview: { port: 4317, strictPort: true } });
+  const url = liveUrl ?? 'http://localhost:4317/eu-stiu';
+  console.log(`Testez: ${url}`);
   const browser = await launchChrome();
   const started = Date.now();
   let passed = 0;
@@ -438,7 +441,7 @@ async function main() {
   }
 
   await browser.close();
-  await new Promise((resolve) => server.httpServer.close(resolve));
+  if (server) await new Promise((resolve) => server.httpServer.close(resolve));
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
   console.log(`\n${failures.length === 0 ? '✅' : '❌'} ${passed} trecute, ${failures.length} picate, ${skipped} sărite — ${seconds} s`);
   process.exit(failures.length === 0 ? 0 : 1);
