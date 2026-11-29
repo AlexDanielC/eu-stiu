@@ -1,0 +1,220 @@
+/**
+ * Unelte comune pentru testele end-to-end: pornirea Chrome, pagini noi cu browser „curat”
+ * (fără date salvate), colectarea erorilor din consolă și câteva acțiuni frecvente.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import puppeteer from 'puppeteer-core';
+
+const require = createRequire(import.meta.url);
+const AXE_SOURCE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+
+export const VIEWPORTS = {
+  desktop: { width: 1366, height: 900 },
+  telefon: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+};
+
+const CHROME_PATHS = [
+  process.env.CHROME_PATH,
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+];
+
+export async function launchChrome() {
+  const executablePath = CHROME_PATHS.find((path) => path && existsSync(path));
+  if (!executablePath) {
+    throw new Error('Nu am găsit Google Chrome. Instalează-l sau setează CHROME_PATH=/calea/spre/chrome.');
+  }
+  return puppeteer.launch({ executablePath, headless: true });
+}
+
+export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Eroare de verificare, cu mesaj în română. */
+export function expect(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+/**
+ * Creează o pagină într-un context de browser nou (localStorage gol), cu dimensiunea cerută.
+ * `options.timeFactor` accelerează cronometrul (ex. 20 → 30 s trec în 1,5 s).
+ * `options.hiddenControl` permite simularea ieșirii din tab (document.hidden).
+ * `options.vibrationSpy` înregistrează apelurile navigator.vibrate în window.__vibrations.
+ */
+export async function openPage(browser, baseUrl, viewport, options = {}) {
+  const context = await browser.createBrowserContext();
+  const page = await context.newPage();
+  await page.setViewport(viewport);
+  page.setDefaultTimeout(8000);
+
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console: ${message.text()}`);
+  });
+
+  if (options.timeFactor) {
+    await page.evaluateOnNewDocument((factor) => {
+      const realNow = performance.now.bind(performance);
+      const start = realNow();
+      performance.now = () => start + (realNow() - start) * factor;
+    }, options.timeFactor);
+  }
+  if (options.hiddenControl) {
+    await page.evaluateOnNewDocument(() => {
+      window.__hidden = false;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__hidden });
+    });
+  }
+  if (options.vibrationSpy) {
+    await page.evaluateOnNewDocument(() => {
+      window.__vibrations = [];
+      Object.defineProperty(navigator, 'vibrate', {
+        configurable: true,
+        value: (pattern) => {
+          window.__vibrations.push(pattern);
+          return true;
+        },
+      });
+    });
+  }
+
+  const go = async (path) => {
+    await page.goto(baseUrl + path, { waitUntil: 'networkidle0' });
+  };
+  const close = () => context.close();
+  return { page, errors, go, close };
+}
+
+/** Apasă primul buton/link din <main> al cărui text se potrivește. */
+export async function clickText(page, pattern, selector = 'main button, main a') {
+  const handle = await page.waitForFunction(
+    (source, flags, sel) => {
+      const regex = new RegExp(source, flags);
+      return [...document.querySelectorAll(sel)].find((el) => regex.test(el.textContent ?? '') && !el.disabled) ?? null;
+    },
+    {},
+    pattern.source,
+    pattern.flags,
+    selector,
+  );
+  await handle.asElement().click();
+}
+
+export async function textOf(page, selector) {
+  return page.$eval(selector, (el) => el.textContent?.trim() ?? '').catch(() => null);
+}
+
+export async function bodyText(page) {
+  return page.evaluate(() => document.body.innerText);
+}
+
+/** Citește o cheie din localStorage (prefixul „eustiu.” se adaugă automat). */
+export async function storage(page, key) {
+  return page.evaluate((k) => JSON.parse(localStorage.getItem(`eustiu.${k}`) ?? 'null'), key);
+}
+
+/** Verificări comune pentru orice pagină: fără depășire orizontală + fără probleme axe. */
+export async function checkLayoutAndA11y(page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow <= 0, `pagina iese din ecran pe orizontală cu ${overflow}px`);
+  // animațiile de intrare pornesc semi-transparente; contrastul se verifică după ce s-au terminat
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+    .map((animation) => animation.finished.catch(() => null))));
+  await page.evaluate(AXE_SOURCE);
+  const violations = await page.evaluate(async () => {
+    const result = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'best-practice'] });
+    return result.violations.map((v) => `${v.id} (${v.nodes.length}×): ${v.help}`);
+  });
+  expect(violations.length === 0, `probleme de accesibilitate: ${violations.join('; ')}`);
+}
+
+/** Creează un cont nou (email unic) și rămâne autentificat. */
+export async function registerUser(session, name = 'Test Automat') {
+  const email = `test.${Date.now()}.${Math.floor(Math.random() * 1e6)}@exemplu.ro`;
+  const password = 'parola-test-123';
+  await session.go('/inregistrare');
+  const inputs = await session.page.$$('form input');
+  await inputs[0].type(name);
+  await inputs[1].type(email);
+  await inputs[2].type(password);
+  await inputs[3].type(password);
+  await inputs[4].click();
+  await session.page.click('form button[type=submit]');
+  await session.page.waitForFunction(() => location.pathname.endsWith('/cont'));
+  return { email, password };
+}
+
+// ——— Simulator ———
+
+/**
+ * Adaugă în browser o categorie de test („/categorii/test”) cu un singur scenariu,
+ * copiat după unul real și modificat cu `overrides` (ex. { timeLimitSec: 40 }).
+ */
+export async function addTestCategory(session, overrides = {}) {
+  await session.go('/');
+  await session.page.evaluate((extra) => {
+    const scenarios = JSON.parse(localStorage.getItem('eustiu.scenarios'));
+    const base = scenarios.find((item) => item.categoryId === 'cat-cutremur');
+    const fixture = { ...base, id: 'test-1', slug: 'test-1', title: 'Scenariu de test automat', categoryId: 'cat-test', ...extra };
+    localStorage.setItem('eustiu.scenarios', JSON.stringify([...scenarios, fixture]));
+    const categories = JSON.parse(localStorage.getItem('eustiu.categories'));
+    const category = { id: 'cat-test', slug: 'test', title: 'Test', description: 'Categorie de test automat', icon: '🧪', order: 99 };
+    localStorage.setItem('eustiu.categories', JSON.stringify([...categories, category]));
+  }, overrides);
+}
+
+/** Faza curentă a scenariului afișat: reading | answering | feedback. */
+export async function phase(page) {
+  return page.$eval('article[data-phase]', (el) => el.dataset.phase).catch(() => null);
+}
+
+/** Indexul variantei corecte pentru scenariul afișat, citit din datele salvate în browser. */
+export async function correctIndexOnScreen(page) {
+  return page.evaluate(() => {
+    const title = document.querySelector('article[data-phase] h2')?.textContent?.trim();
+    const scenarios = JSON.parse(localStorage.getItem('eustiu.scenarios') ?? '[]');
+    const scenario = scenarios.find((item) => item.title === title);
+    return scenario ? scenario.options.findIndex((option) => option.isCorrect) : -1;
+  });
+}
+
+/** Răspunde la scenariul afișat: corect sau greșit. */
+export async function answer(page, correct) {
+  await clickText(page, /Sunt gata!/);
+  await page.waitForSelector('[data-option-index]');
+  const right = await correctIndexOnScreen(page);
+  expect(right >= 0, 'nu am găsit scenariul afișat în date');
+  const indices = await page.$$eval('[data-option-index]', (els) => els.map((el) => Number(el.dataset.optionIndex)));
+  const target = correct ? right : indices.find((index) => index !== right);
+  await page.click(`[data-option-index="${target}"]`);
+  await page.waitForSelector('[data-result]');
+}
+
+/** Trece la scenariul următor sau la rezumat. */
+export async function next(page) {
+  await clickText(page, /Următorul scenariu|Vezi rezultatul rundei/);
+}
+
+/** Joacă o rundă întreagă după un tipar (true = corect); întoarce câte scenarii a avut runda. */
+export async function playRound(page, pattern) {
+  await clickText(page, /Începe runda/);
+  let count = 0;
+  while (await phase(page)) {
+    await answer(page, pattern[count % pattern.length]);
+    count += 1;
+    await next(page);
+    await page.waitForFunction(
+      (n) => document.querySelector('[data-testid=round-summary]') || document.querySelector('article[data-phase=reading]'),
+      {},
+      count,
+    );
+    if (await page.$('[data-testid=round-summary]')) break;
+  }
+  return count;
+}

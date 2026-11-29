@@ -4,7 +4,7 @@
 > Proiect final — disciplina „Programare asistată de Inteligența Artificială" (UVT), autor: Alex Daniel Chișea.
 >
 > **Pentru agent, la reluarea lucrului:** citește întâi secțiunea **STARE PROIECT** (la final) — „Unde am rămas”,
-> „Mod de lucru”, jurnalul săptămânilor și „Următorul pas”. Restul fișierului e specificația de referință.
+> „Mod de lucru”, jurnalul etapelor și „Următorul pas”. Restul fișierului e specificația de referință.
 
 ## SYSTEM
 Platformă web gratuită, în limba română, care **pregătește** oamenii pentru situații de urgență și situații dificile: incendii, cutremur,
@@ -51,6 +51,7 @@ Ulterior: Autoapărare (doar prevenție), Orientare și supraviețuire.
 | State management | React Context (auth, progres) + hooks; stare simulator (cronometru, alegere, feedback) |
 | Search / filter | Căutare text în scenarii și lecții, filtre după categorie, dificultate, status (nou/în curs/terminat) |
 | Data visualization | Dashboard: scor de pregătire, insigne, scoruri la scenarii în timp, progres pe categorii, completitudinea trusei (Recharts) |
+| Teste (extra) | Teste end-to-end automate în `tests/` (`npm run test:e2e`), desktop + telefon, din etapa 3 |
 
 ## TECH STACK
 - React 18 + Vite + TypeScript (strict)
@@ -86,14 +87,17 @@ Lesson    { id, categoryId, slug, title, summary, difficulty: 'usor'|'mediu'|'av
                         quiz: { question, options: string[], correctIndex, explanation }[] }[],
             sources: { title, url, publisher }[],
             updatedAt }
-Scenario  { id, categoryId, title, situation, timeLimitSec,
-            options: { text, isCorrect, consequence }[],          // 3–4 variante
-            sources: { title, url, publisher }[] }
-ScenarioAttempt { id, userId, scenarioId,
-            chosenIndex: number | null,                           // null = timpul a expirat
-            isCorrect, timeTakenSec, score, attemptedAt }
+Scenario  { id, categoryId, slug, title, situation, difficulty, timeLimitSec /* implicit 30 */,
+            image?, imageAlt?,
+            options: { text, isCorrect, consequence }[],          // 3–4 variante, exact una corectă
+            timeoutConsequence,                                   // ce se întâmplă dacă nu reacționezi
+            explanation,                                          // „De ce?”
+            relatedLessonSlug?, sources: { title, url, publisher }[], isDraft? }
+ScenarioResult { userId, scenarioId, bestCorrect, bestTimeSec, attempts, lastAttemptAt }  // doar cel mai bun rezultat
+RoundRecord    { id, userId, categoryId: string | null /* null = rundă amestecată */,
+                 total, correct, finishedAt }                     // istoric pentru „Ultimele încercări” și grafic
 UserBadge { userId, badgeId, earnedAt }                           // definițiile insignelor = constante în cod
-Progress  { userId, lessonId, completed, bestScore, attempts, lastAttemptAt }
+Progress  { userId, lessonId, chapterScores: Record<capitol, cel mai bun scor>, completed, bestScore, attempts, lastAttemptAt }
 Plan      { userId,
             contacts: { id, name, relation, phone }[],
             meetingPoints: { id, label, address }[],
@@ -102,7 +106,7 @@ Plan      { userId,
 Note      { id, userId, lessonId, text, createdAt }
 ```
 „Scor de pregătire” = valoare calculată (nu stocată) în `readinessService`, din încercările la scenarii,
-lecțiile terminate și completitudinea Planului de urgență. Formula se stabilește cu autorul în săpt. 5.
+lecțiile terminate și completitudinea Planului de urgență. Formula se stabilește cu autorul în etapa 6.
 
 ## CONVENȚII
 - Numele platformei se scrie mereu „Eu Știu!” (Ș mare, cu semnul exclamării), în interfață și în documentație.
@@ -120,58 +124,77 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 1. Stocare: localStorage prin repositories.
 2. Fără conținut medical în v1.
 3. Conținutul lecțiilor = JSON seed, încărcat în localStorage la prima rulare; adminul îl editează din UI.
-4. Commit-uri săptămânale în branch-ul și folderul cu numele autorului.
+4. Commit la finalul fiecărei etape, în branch-ul și folderul cu numele autorului.
 5. „Reține” și quiz-ul sunt per capitol (nu per lecție).
 6. Textul capitolelor este Markdown, randat cu `react-markdown` cu HTML brut dezactivat (`skipHtml`).
-7. Lecțiile se adaugă/editează din interfață (admin, săpt. 6); până atunci, conținutul vine din seed JSON prin `LessonRepository`.
+7. Lecțiile se adaugă/editează din interfață (admin, etapa 7); până atunci, conținutul vine din seed JSON prin `LessonRepository`.
 8. Accent pe învățare activă prin scenarii.
 9. Lecțiile rămân, dar secundare: teorie scurtă care pregătește scenariile.
 10. Cronometru expirat = răspuns greșit, cu afișarea consecinței lipsei de reacție și a variantei corecte.
 11. Scope v1: 6 teme, toate cu scenarii; diferențierea vine din format, nu din temă. Pe site: o singură listă, ordonată după importanță (fără grupare pe tipuri).
-12. Teoria e vizuală și interactivă unde se poate (imagini, ordonare pași, identifică pericolele). Structura exactă a blocurilor interactive se stabilește cu autorul când ajungem la lecții.
+12. Teoria e vizuală și interactivă unde se poate (imagini, ordonare pași, identifică pericolele). Structura exactă a blocurilor interactive se stabilește cu autorul când ajungem la lecții. → stabilită în deciziile 18–21.
 13. Formulare în interfață: „te pregătește”, „exersezi”, „scenarii inspirate din viața reală” — NU „te antrenează” / „trăiești situații reale” (exercițiul e ipotetic, nu fizic).
 14. Contul NU e obligatoriu: lecțiile și scenariile sunt accesibile oricui; contul e necesar doar pentru salvare (progres, scor de pregătire, insigne, Plan de urgență).
 15. Admin = cont înregistrat cu un email din lista de admini. În cod se păstrează doar hash-ul SHA-256 al email-ului (`ADMIN_EMAIL_HASHES` în `services/authService.ts`), nu adresa — repo-ul e public.
 16. Înregistrare: nume, email, parolă (min. 6 caractere) + confirmare + bifă de acord cu disclaimerul. Fără date de localizare la înregistrare.
 17. Locațiile pentru Planul de urgență se aleg pe pagina Planului, din liste (județ → localitate), opțional — nu se cer la înregistrare.
+18. **Lecțiile se construiesc din blocuri.** Un capitol = o listă de blocuri. Fiecare tip de bloc e o componentă interactivă
+    (animații, drag, swipe, hold), programată o singură dată; lecțiile doar combină și completează blocurile.
+    Textul rămâne Markdown (decizia 6), în blocul Text.
+19. **Regula editorului:** orice tip de bloc creat pentru site trebuie să poată fi adăugat și configurat și din editorul admin,
+    fără cod, cu previzualizare. În editor apare explicația: „Fiecare element interactiv de pe site poate fi adăugat
+    într-o lecție direct din platformă.”
+20. **Conținutul lecțiilor, deocamdată:** îl creează agentul împreună cu autorul — autorul dă tema și materialul, agentul
+    construiește lecția în fișierele seed, autorul o verifică și o aprobă. Editorul rămâne opțiunea oficială de adăugare
+    a lecțiilor din platformă.
+21. **Blocuri v1:** Text + Reține, Imagine adnotată / Găsește pericolele, Ordonează pașii, Adevărat/Fals, Quiz.
+    Dacă rămâne timp: Ține apăsat, Înainte/După, Potrivește perechile.
 
 ## ROADMAP
-| Săpt. | Livrabil |
-|---|---|
-| 1 | Setup Vite + TS + Tailwind, routing, layout, design de bază, pagină Home + Categorie + Lecție cu date mock |
-| 2 | Auth (register/login/roluri) + repositories |
-| 3 | **Simulator de scenarii** (cronometru, feedback cu consecințe, scor, ScenarioAttempt) + lecție + progres — categoria Incendii și casă |
-| 4 | Plan de urgență (CRUD complet) + memento pentru produsele din trusă care expiră |
-| 5 | Dashboard: scor de pregătire, insigne, grafice + căutare și filtre |
-| 6 | Admin: CRUD scenarii/lecții/categorii + categoria Accidente auto |
-| 7 | Conflict în public + Situații sociale dificile |
-| 8 | Cutremur + Siguranță digitală și financiară |
-| 9 | Teste, review de securitate, accesibilitate, README final |
-| 10+ | Categorii noi (Autoapărare — doar prevenție, Orientare și supraviețuire), publicare online |
+> Replanificat la 29.11.2026. „Etapele” nu sunt date fixe: termenul de predare nu e stabilit, autorul lucrează
+> cât poate, uneori mai multe etape odată. Etapele 1–2 sunt finalizate (vezi STARE PROIECT).
 
-## STARE PROIECT (jurnal săptămânal)
-> Secțiune actualizată la finalul fiecărei săptămâni. Agentul o citește întâi, ca să știe ce s-a făcut și ce urmează.
+| Etapa | Livrabil |
+|---|---|
+| 1 | ✅ Setup Vite + TS + Tailwind, routing, layout, Home + Categorie + Lecție cu date mock |
+| 2 | ✅ Auth (register/login/roluri) + repositories, publicare online |
+| 3 | Simulatorul de scenarii — Incendii și casă |
+| 4 | Blocuri interactive v1 + lecțiile trecute pe blocuri |
+| 5 | Plan de urgență (CRUD) + memento expirare trusă |
+| 6 | Dashboard (scor de pregătire, insigne, grafice) + căutare și filtre |
+| 7 | Decizia de stocare + editorul admin (lecții pe blocuri, scenarii, categorii) |
+| 8 | Conținut: restul categoriilor (scenarii + lecții) |
+| 9 | Teste, securitate (inclusiv React Router), accesibilitate, README final |
+| Dacă rămâne timp | Blocuri extra, scenarii pe mai mulți pași, categorii noi (Autoapărare — doar prevenție, Orientare și supraviețuire) |
+
+## STARE PROIECT (jurnal pe etape)
+> Secțiune actualizată pe parcursul și la finalul fiecărei etape. Agentul o citește întâi, ca să știe ce s-a făcut și ce urmează.
 
 ### Unde am rămas (actualizat 29.11.2026)
-- Săptămânile 1 și 2 sunt ✅ finalizate, confirmate de autor, cu commit (ultimul: `e157544`), push și publicate online.
+- Etapele 1 și 2 sunt ✅ finalizate, confirmate de autor, cu commit (ultimul: `e157544`), push și publicate online.
 - Online: https://alexdanielc.github.io/eu-stiu/ · cod: branch `Daniel-Chișea` (repo curs) + repo public `AlexDanielC/eu-stiu`.
 - 29.11.2026: verificare completă a platformei + corecturi (vezi „Corecturi după verificarea platformei”).
-- Următorul pas: **Săptămâna 3 — Simulatorul de scenarii, categoria Incendii și casă** (vezi „Următorul pas” la final).
-  Se începe cu întrebările de clarificare listate acolo, NU direct cu codul.
-- De replanificat împreună cu autorul: roadmap-ul (tabelul ROADMAP e cel inițial; autorul mai are ~7 săptămâni).
+- **Etapa 3 — Simulatorul de scenarii: ✅ finalizată (29.11.2026)**, confirmată de autor, cu commit, push și publicată online.
+- Următorul pas: **Etapa 4 — Blocuri interactive v1 + lecțiile trecute pe blocuri** (deciziile 18–21). Se începe cu întrebări
+  de clarificare, apoi codul.
+- Roadmap replanificat la 29.11.2026 (vezi ROADMAP) + decizia „lecții din blocuri” (deciziile 18–21).
 
 ### Mod de lucru stabilit cu autorul
 - Comunicare în română, cu diacritice. Autorul e student, nu programator de meserie: explicații clare, fără jargon inutil.
 - Înainte de orice modificare: întrebări de clarificare (cu variante + o recomandare), apoi implementare.
   Consultanța contează mai mult decât viteza. Când autorul spune explicit „surprinde-mă / cum vrei tu”, agentul decide singur.
 - La modificări de specificație/documente: **arată modificările înainte de salvare** și așteaptă confirmarea.
-- Commit doar după ce tot ce e planificat pentru săptămâna curentă e gata și confirmat de autor; pe branch-ul
+- Commit doar după ce tot ce e planificat pentru etapa curentă e gata și confirmat de autor; pe branch-ul
   `Daniel-Chișea`, doar în folderul `Eu stiu`. Înainte de commit: verificat că email-ul autorului nu apare în fișiere (repo public).
 - După commit, autorul vrea și push + publicare online (ca să testeze de pe telefon).
-- Lecțiile și scenariile le scrie autorul, din interfață (editorul admin). Agentul nu adaugă conținut din proprie inițiativă;
-  excepție: lecția de test din săpt. 1, cerută explicit.
+- Lecțiile le creează agentul la cererea autorului, pe tema și materialul dat de autor; autorul aprobă conținutul
+  înainte de publicare (decizia 20). Agentul nu adaugă conținut din proprie inițiativă. Scenariile: modul de redactare
+  se stabilește când ajungem la ele.
+- Totul se stabilește concret la începutul etapei (întrebări cu variante + recomandare), abia apoi se scrie cod.
+- Pe parcurs se notează în `eustiu.md` TOT: decizii, fiecare modificare, problemele găsite, întrebările pentru mai târziu.
+- La finalul etapei se testează totul, pe desktop și pe telefon (consola fără erori), înainte de predare.
 - Verificare înainte de predare: `npm run build` + test vizual în Chrome (desktop și lățime de telefon) + consola fără erori.
-- Publicare: vezi „Săptămâna 2” (comanda `subtree push`); GitHub Actions construiește și publică automat în ~1 minut.
+- Publicare: vezi „Etapa 2” (comanda `subtree push`); GitHub Actions construiește și publică automat în ~1 minut.
 
 ### Detalii mici stabilite (de respectat)
 - Numele: mereu „Eu Știu!” (Ș mare, semnul exclamării). Folderul rămâne `Eu stiu`, linkul public `/eu-stiu/`.
@@ -186,15 +209,22 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
   sursele indică doar paginile principale fiipregatit.ro / igsu.ro (de înlocuit cu pagini exacte).
 - Teoria interactivă (idei agreate): imagini adnotate, „găsește pericolele din imagine”, ordonează pașii, adevărat/fals.
 - Testele automate (Puppeteer, 18 verificări auth + 404) au rulat dintr-un folder temporar și NU sunt salvate în proiect;
-  de refăcut în proiect la etapa de teste.
+  → se refac în proiect în etapa 3 (`tests/`).
 
-### De rezolvat la etapa de securitate (săpt. 9)
+### Întrebări deschise (pentru tot proiectul)
+- **Stocarea** (lecții, scenarii, imagini): (a) localStorage + export JSON publicat în proiect sau (b) bază de date online
+  (Supabase). Se decide înainte de editorul admin (etapa 7). Limitare: localStorage are ~5 MB — imaginile nu încap acolo.
+  Tot de aici: reîncărcarea seed-ului (`SEED_VERSION`) suprascrie editările locale.
+- **Termenul de predare:** nu e fix; autorul lucrează cât poate, uneori mai multe etape odată.
+- **Redactarea scenariilor** (cine le scrie, în ce format): se stabilește când ajungem la conținutul lor.
+
+### De rezolvat la etapa de securitate (etapa 9)
 - **`react-router-dom` 6.30 — vulnerabilitate moderată** (`npm audit`, GHSA-wrjc-x8rr-h8h6: open redirect prin backslash în
   `<Link>` / `useNavigate`). Risc practic mic la noi: redirecționarea după autentificare vine din `location.state`
   (stare internă), nu din URL. Repararea cere trecerea la React Router 7 (schimbare majoră) — se face și se testează
   la review-ul de securitate. (A doua alertă, `postcss-selector-parser`, e doar în uneltele de build.)
 
-### Săptămâna 1 — ✅ finalizată (18.11.2026)
+### Etapa 1 — ✅ finalizată (18.11.2026)
 Realizat:
 - Setup: React 18 + Vite 6 + TypeScript strict + Tailwind 4 (`@tailwindcss/vite`, `@tailwindcss/typography`) + React Router 6 + `react-markdown`.
 - Temă în `src/index.css` (`@theme`): culori `navy-*` (bază), `accent-*` (portocaliu), `surface` (fundal deschis). Butoanele cu text alb folosesc `accent-700` pentru contrast.
@@ -206,7 +236,7 @@ Realizat:
 - Quiz-ul per capitol ține starea doar local (fără salvare); scorul nu se păstrează încă.
 - `Readme.md`: instrucțiuni de pornire.
 
-### Săptămâna 2 — ✅ finalizată (18.11.2026): Auth + repositories
+### Etapa 2 — ✅ finalizată (18.11.2026): Auth + repositories
 Realizat:
 - Numele platformei unificat: „Eu Știu!” (logo, titlu, footer, Home, Readme, spec, descrierea repo-ului).
 - Publicare online: https://alexdanielc.github.io/eu-stiu/ (repo public AlexDanielC/eu-stiu, GitHub Actions + Pages;
@@ -223,15 +253,15 @@ Realizat:
   amuzante (112, panică, adăpost sub birou, punctul de întâlnire = pagina principală ✔); insigna-glumă „Evacuare reușită”
   (nesalvată); linkuri directe spre Acasă / Categorii.
 - Testat end-to-end în Chrome (18 verificări: validări, înregistrare, parolă nesalvată în clar, sesiune după refresh,
-  ieșire, email duplicat, parolă greșită, protecția /cont și /admin, rol admin). Scriptul a rulat local, nu e încă în proiect (teste: săpt. 9).
+  ieșire, email duplicat, parolă greșită, protecția /cont și /admin, rol admin). Scriptul a rulat local, nu e încă în proiect (teste: mutate în etapa 3, vezi acolo).
 
 Întrebări deschise (de decis până la editorul admin):
 - **Datele stau doar în browserul curent** (fără backend). Lecțiile/scenariile adăugate de admin NU vor apărea pe alte
   dispozitive sau la alți vizitatori. Variante: (a) editorul exportă JSON pe care îl adăugăm în `src/data` și publicăm;
   (b) backend gratuit (Supabase / Firebase). Tot de aici: reîncărcarea seed-ului (`SEED_VERSION`) suprascrie editările locale.
-- Roadmap-ul trebuie replanificat pe ~7 săptămâni rămase.
+- Roadmap-ul trebuie replanificat. → ✅ rezolvat 29.11.2026 (vezi ROADMAP).
 
-### Corecturi după verificarea platformei (29.11.2026, înainte de săpt. 3)
+### Corecturi după verificarea platformei (29.11.2026, înainte de etapa 3)
 - Linkurile directe (ex. `/eu-stiu/categorii/cutremur`) primeau statusul 404 de la GitHub Pages (pagina apărea totuși).
   Acum `scripts/static-routes.mjs` rulează în `npm run build` și creează câte o copie a paginii pentru fiecare rută
   cunoscută (categorii, lecții, autentificare, înregistrare, cont, admin) + `404.html` pentru rest. Rutele noi adăugate
@@ -241,18 +271,156 @@ Realizat:
 - Breadcrumb-ul lecției include acum „Categorii”, la fel ca pagina de categorie.
 - `npm run preview` servește acum corect build-ul (adresa de bază `/eu-stiu/`).
 
-### Următorul pas — Săptămâna 3: Simulatorul de scenarii — Incendii și casă
-- Tipuri `Scenario` / `ScenarioAttempt`, `ScenarioRepository`, `AttemptRepository`, `scenarioService`, `useTimer`.
-- Pagina de scenariu: situație, 3–4 variante, cronometru (expirare = greșit), consecința fiecărei alegeri, scor.
-- Salvarea încercărilor doar pentru utilizatorii autentificați; fără cont — se poate exersa, dar fără salvare.
-- Întrebări pentru autor înainte de start: cum se calculează scorul (timp? corect/greșit?), câte scenarii per sesiune,
-  cum apar scenariile în pagina de categorie față de lecții, conținutul scenariilor de test.
+### Etapa 3 — ✅ finalizată (29.11.2026): Simulatorul de scenarii (decizii stabilite cu autorul pe 29.11.2026)
 
-### Schimbare de poziționare (18.11.2026, după săpt. 1)
+**Scenariul (model de date)**
+- `Scenario { id, categoryId, slug, title, situation, difficulty, timeLimitSec, image?, imageAlt?, options, timeoutConsequence, explanation, relatedLessonSlug?, sources, isDraft? }`
+- `options`: 3–4 variante `{ text, isCorrect, consequence }`, **exact una corectă** (validat în cod).
+- `timeLimitSec`: ales per scenariu, în funcție de conținut; **implicit 30 s**.
+- `timeoutConsequence`: ce s-ar fi întâmplat dacă nu reacționai (decizia 10).
+- `explanation`: „De ce?” — explicația scenariului, afișată după orice răspuns.
+- `relatedLessonSlug`: link opțional spre lecția potrivită.
+- `image` + `imageAlt`: opționale, folosite doar dacă există.
+- `isDraft`: scenariu provizoriu → pe pagină apare eticheta „Scenariu de test — de verificat de autor”.
+- Toate câmpurile (inclusiv `timeoutConsequence`) vor fi completabile din editorul admin (etapa 7).
+- Formatul e gândit ca mai târziu să poată primi scenarii pe mai mulți pași, fără refacere.
+
+**Desfășurarea unei runde**
+1. Început: câte scenarii are runda + cum funcționează. Fără cont: bandou „Creează cont ca să-ți salvezi rezultatele”.
+2. Fiecare scenariu: situația (+ imagine) → butonul „Sunt gata!” → apar variantele (amestecate) și pornește cronometrul.
+   Situația rămâne vizibilă tot timpul.
+3. Cronometrul: bară + secunde rămase. Se oprește când ieși din tab / aplicație și repornește când revii.
+   - La **30 s rămase** (doar dacă scenariul are > 30 s): o vibrație scurtă, bara devine portocalie.
+   - În **ultimele 5 s**: câte o vibrație pe secundă, bara roșie.
+   - Buton 📳 pentru vibrații pornit/oprit (alegerea se reține în browser).
+   - Cu „mișcare redusă” (setarea sistemului), fără animații.
+4. După răspuns: corect/greșit, consecința variantei alese, varianta corectă (dacă ai greșit), „De ce?”, link spre lecție,
+   apoi „Următorul scenariu”.
+5. Timp expirat: „Timpul a expirat” + consecința lipsei de reacție + varianta corectă; contează **greșit**.
+6. Rezumat: „X din Y corecte”, lista scenariilor (ce ai ales vs varianta corectă / „timp expirat”), butoane
+   „Reia runda”, „Exersează doar ce ai greșit” (doar dacă există greșeli), „Citește lecția”. Fără cont: invitația din nou.
+- **Scor: doar corect / greșit** (fără puncte) — accentul e pe reținerea informației, nu pe adunat scor.
+- Rundă = **5 scenarii** amestecate; dacă sunt mai puține, intră toate.
+
+**Salvare (doar cu cont)**
+- Per scenariu, doar **cel mai bun rezultat** (`ScenarioResult`): corect bate greșit; între două corecte câștigă cel mai rapid.
+  Plus numărul de încercări și data ultimei.
+- Per rundă terminată, un rând scurt (`RoundRecord`): data, categoria (sau „amestecat”), câte corecte din câte —
+  pentru „Ultimele tale încercări” și pentru graficul în timp din etapa 6.
+
+**Pagini și adrese**
+- Rundă pe categorie: `/categorii/<categorie>/exerseaza` (cuvântul `exerseaza` e rezervat — nicio lecție nu se poate numi așa).
+- Rundă amestecată, din toate categoriile cu scenarii: `/exerseaza`.
+- Ambele adrese se adaugă în `scripts/static-routes.mjs` (linkuri directe cu 200).
+- Pagina Categorii: primul element, butonul **„🎲 Scenarii aleatorii”** → `/exerseaza`.
+- Pagina de categorie: antet → buton „Sari la scenarii ↓” → **Lecții** → **Scenarii** (câte sunt + „Începe runda”).
+- Home: butonul „Începe să exersezi” rămâne neschimbat (→ Categorii).
+- Cardurile categoriilor: conținutul („5 scenarii · 1 lecție”); fără conținut: „Încă nu există conținut”;
+  cu cont, și progresul („1 din 1 lecții terminate”).
+
+**Progres la lecții (doar cu cont)**
+- O lecție e **terminată** când ai verificat quiz-urile din toate capitolele (se pot face în zile diferite — se salvează pe capitol).
+- Se salvează cel mai bun scor; pe cardul lecției apare „✓ Terminată”.
+- În etapa 4 (blocuri), regula se adaptează: contează toate blocurile interactive.
+
+**„Contul meu”:** „Ultimele tale încercări” (ultimele 5 runde) + „Lecții terminate”.
+
+**Conținut provizoriu:** 5 scenarii la Incendii și casă + 2 la Cutremur, toate cu `isDraft` (scrise de agent, la cererea
+autorului, doar pentru testarea platformei). Surse provizorii: paginile generale fiipregatit.ro / igsu.ro — cele exacte le
+dă autorul când facem lecțiile.
+
+**Teste automate (în proiect, de acum înainte)**
+- Folderul `tests/`, comanda `npm run test:e2e`. Rulează pe build-ul real, în Chrome-ul instalat (fără descărcări mari),
+  pe desktop și pe telefon.
+- Verifică: fiecare pagină (se încarcă, consolă fără erori, nimic nu iese din ecran, accesibilitate cu axe); autentificarea
+  (înregistrare, validări, login, ieșire, pagini protejate, rol admin); lecția + quiz + progresul salvat; simulatorul
+  („Sunt gata!”, cronometru, expirare = greșit, pauză la ieșirea din tab, variante amestecate, consecințe, rezumat,
+  „Exersează doar ce ai greșit”); salvarea cu cont și nesalvarea fără cont; runda amestecată; 404 și linkurile directe.
+- Fiecare funcție nouă de acum înainte își adaugă verificările ei.
+
+**Limitări cunoscute**
+- iPhone (Safari) nu permite vibrațiile — acolo rămân doar culorile.
+- Datele stau doar în browserul fiecăruia (vezi „Întrebări deschise”).
+
+**Idee aprobată pentru mai târziu:** scenarii pe mai mulți pași (etapa „Dacă rămâne timp”).
+
+#### Modificări (Etapa 3) — 29.11.2026
+Date și logică:
+- `types/index.ts`: tipuri noi `Scenario`, `ScenarioOption`, `ScenarioResult`, `RoundRecord`, `ScenarioAnswer`, `LessonProgress`.
+- `repositories/seed.ts` (nou): seed comun pentru categorii, lecții și scenarii; `SEED_VERSION` 2 → **3**
+  (browserele cu date vechi primesc automat noul seed). `LessonRepository` folosește acum `seed.ts`
+  (+ `getCategoryById`, `getLessonById`).
+- Repositories noi: `ScenarioRepository`, `ScenarioResultRepository` (cel mai bun rezultat per scenariu),
+  `RoundRepository` (istoricul rundelor), `ProgressRepository` (progres lecții), `PreferencesRepository` (vibrații pornit/oprit).
+  Chei noi în localStorage: `eustiu.scenarios`, `eustiu.scenarioResults`, `eustiu.rounds`, `eustiu.lessonProgress`, `eustiu.prefs.vibration`.
+- `services/scenarioService.ts` (nou): constante (`DEFAULT_TIME_LIMIT_SEC = 30`, `ROUND_SIZE = 5`, praguri 30 s / 5 s),
+  validarea scenariului (3–4 variante, exact una corectă, cel puțin o sursă — scenariile invalide nu intră în runde),
+  construirea rundei, amestecarea variantelor, salvarea celui mai bun rezultat și a rundei.
+- `services/progressService.ts` (nou): progresul la lecții, pe capitole (lecția e terminată când toate capitolele cu quiz au fost verificate).
+- `utils/random.ts` (nou): amestecare Fisher–Yates. `utils/format.ts`: `pluralRo`, `formatContentCount` („5 scenarii · 1 lecție”),
+  `formatDateTime`; `formatLessonCount` eliminat (înlocuit).
+- `hooks/useCountdown.ts` (nou): cronometru care numără doar timpul cu pagina vizibilă (pauză la ieșirea din tab).
+- `hooks/useVibration.ts` (nou): vibrații, doar unde browserul le permite, cu preferința salvată.
+
+Interfață:
+- `pages/PracticePage.tsx` (nou): runda — introducere („cum funcționează”, invitație de cont), scenariile, rezumatul.
+  Rute noi în `App.tsx`: `/categorii/:categorySlug/exerseaza` și `/exerseaza` (rundă amestecată).
+- `components/ScenarioPlayer.tsx` (nou): un scenariu în 3 faze (citire → „Sunt gata!” → feedback). Feedback: corect / greșit /
+  timp expirat, consecința alegerii, varianta corectă, „De ce?”, link spre lecție, surse.
+  **Extra (confirmat de autor, 29.11.2026):** secțiune pliabilă „Ce s-ar fi întâmplat la celelalte variante” — ajută la reținere.
+- `components/ScenarioTimer.tsx` (nou): bară + secunde; verde → portocaliu la 30 s (doar dacă scenariul are > 30 s) → roșu
+  pulsând în ultimele 5 s; buton „📳 Vibrații pornite/oprite” (doar pe ecrane tactile). Anunț pentru cititoare de ecran la 30 s și 5 s.
+- `components/RoundSummary.tsx` (nou): „X din Y corecte” + mesaj, lista (ales vs corect), „Exersează doar ce ai greșit”,
+  „Reia runda”, „Citește lecția” (sau „Vezi lecțiile”), invitația de cont; confirmare „Rezultatele tale au fost salvate”.
+- `components/AccountInvite.tsx`, `components/DraftBadge.tsx` (noi).
+- Pagina Categorii: cardul „🎲 Scenarii aleatorii” primul; textul introductiv menționează lecțiile + scenariile (text confirmat de autor).
+- `CategoryCard` / `CategoryGrid`: „5 scenarii · 1 lecție” / „Încă nu există conținut”; cu cont, „1 din 1 lecție terminată”.
+- Pagina de categorie: „Sari la scenarii ↓” în antet; „📖 Pregătește-te cu teoria” (lecții) apoi „🎯 Exersează scenarii”
+  (număr, „Începe runda”, lista scenariilor cu dificultate, eticheta de test și — cu cont — „✓ Rezolvat” / „De reluat”).
+- Lecția: quiz-ul raportează scorul; capitolele verificate au ✓ în listă; la final „🎉 Ai terminat lecția!” +
+  „Exersează scenariile →” (confirmat de autor); fără cont, pe ultimul capitol, link „Exersează scenariile din categorie”. `LessonCard`: „✓ Terminată”.
+- „Contul meu”: „Ultimele tale încercări” (ultimele 5 runde) și „Lecții terminate”.
+- Animații (`index.css`): `rise`, `pop`, `shake`, `urgent` — toate doar cu `motion-safe:` (oprite la „mișcare redusă”).
+- Pe telefon, la „Sunt gata!” pagina se derulează singură cât să se vadă cronometrul și toate variantele.
+- Focus: după „Sunt gata!” focusul trece pe „Ce faci?”, după răspuns pe rezultat (pentru tastatură / cititoare de ecran);
+  aceste titluri nu au contur de focus (`[tabindex="-1"]`).
+- `data/scenarios/*.json`: 7 scenarii provizorii (`isDraft`) — 5 Incendii și casă, 2 Cutremur.
+- `scripts/static-routes.mjs`: rutele `exerseaza` (19 rute în total) + oprește build-ul dacă o lecție folosește slugul rezervat.
+
+Teste automate:
+- `tests/e2e.mjs` + `tests/helpers.mjs`, comanda `npm run test:e2e` (build + teste); opțional `npm run test:e2e -- simulator`
+  rulează doar testele care conțin cuvântul. Dependențe noi (doar de dezvoltare): `puppeteer-core`, `axe-core`. Folosesc
+  Chrome-ul instalat (sau `CHROME_PATH`). `tests/output` e ignorat de git.
+- 18 teste × desktop + telefon = **34 de verificări trecute** (2 sărite intenționat: vibrațiile doar pe telefon, tastatura doar pe desktop).
+- Pentru teste, cronometrul se poate accelera (ex. 30 s în 1,5 s), ieșirea din tab și vibrațiile se simulează; o categorie
+  de test se adaugă doar în browserul de test, nu în proiect.
+
+#### Probleme găsite (Etapa 3)
+- ✅ Pe telefon, după „Sunt gata!”, variantele ajungeau sub marginea ecranului — utilizatorul pierdea timp derulând.
+  Rezolvat: derulare automată; acoperit de un test.
+- ✅ În timpul rundei și în rezumat pagina nu avea titlu `h1` (reper pentru cititoarele de ecran). Rezolvat (titlu ascuns vizual).
+- ✅ Invitația de cont era un `<aside>` în interiorul altei secțiuni (problemă de accesibilitate). Rezolvat (`<section>`).
+- ✅ Titlurile care primesc focus din cod aveau contur portocaliu. Rezolvat.
+- ℹ️ Testul de contrast eșua în timpul animației de intrare (elementele pornesc semi-transparente); după animație contrastul
+  e corect. Testele așteaptă acum terminarea animațiilor.
+- ℹ️ Rutele cu slash la final (ex. `/categorii/`) primesc încă 404 pe GitHub Pages (pagina apare corect). Linkurile din site
+  nu folosesc această formă.
+- ℹ️ Rolul de admin nu e testat automat (ar cere emailul real de admin în teste — repo public).
+
+#### Întrebări pentru mai târziu (Etapa 3)
+- Pe telefon, la situații lungi, situația nu mai încape lângă variante (se vede doar partea de jos; restul e la o derulare
+  în sus). Variante dacă devine o problemă: situație restrânsă cu „vezi tot”, sau un cronometru fix în partea de jos.
+- Scenariile provizorii (`isDraft`) se înlocuiesc cu cele reale când redactăm conținutul (sursele exacte de la autor).
+- Testele ar putea rula și automat pe GitHub, la fiecare publicare (GitHub Actions) — de discutat în etapa 9.
+- **Vibrații pe iPhone:** Safari nu permite vibrații din cod (`navigator.vibrate` lipsește). Alternative discutate cu autorul
+  (29.11.2026), de decis: avertizare sonoră opțională (bip la 30 s / 5 s) sau „tic” haptic doar la atingeri (truc iOS 18+,
+  nu funcționează pentru avertizările cronometrului).
+
+### Schimbare de poziționare (18.11.2026, după etapa 1)
 Platforma devine una de pregătire prin scenarii ipotetice, cu Simulatorul de scenarii ca funcție principală (vezi SYSTEM, SCOPE, DECIZII 8–12).
 Aplicat deja pe site: textele din Home (hero „Ghidurile îți spun ce să faci. «Eu Știu!» te pregătește să reacționezi”, buton „Începe să exersezi”, secțiunea
 „Cum funcționează”), cele 6 categorii în ordinea importanței (2 noi, fără conținut încă: Conflict în public, Situații
 sociale dificile), grilă pe 3 coloane; `Readme.md` actualizat.
 **Roadmap-ul de mai sus a fost gândit pentru începutul semestrului și nu mai poate fi respectat.** Autorul mai are
-~7 săptămâni: la începutul sesiunii următoare îl replanificăm împreună (prioritate: auth → simulator → teorie interactivă →
+~7 săptămâni: la începutul sesiunii următoare îl replanificăm împreună (→ ✅ replanificat 29.11.2026) (prioritate: auth → simulator → teorie interactivă →
 plan de urgență → dashboard → admin).

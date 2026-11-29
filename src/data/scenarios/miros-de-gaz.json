@@ -1,0 +1,46 @@
+{
+  "id": "scn-gaz-dupa-cutremur",
+  "categoryId": "cat-cutremur",
+  "slug": "miros-de-gaz",
+  "title": "Miros de gaz după cutremur",
+  "difficulty": "mediu",
+  "timeLimitSec": 25,
+  "situation": "Cutremurul s-a oprit. Intri în bucătărie și simți un miros puternic de gaz. E seară și în cameră e aproape întuneric.",
+  "options": [
+    {
+      "text": "Aprind lumina, ca să văd de unde vine mirosul",
+      "isCorrect": false,
+      "consequence": "Întrerupătorul face o scânteie mică — suficientă cât să aprindă gazul adunat în cameră."
+    },
+    {
+      "text": "Închid robinetul de gaz, deschid geamurile și ies",
+      "isCorrect": true,
+      "consequence": "Gazul nu mai curge, se aerisește, iar tu ești în siguranță. De afară suni la 112 și nu reintri până nu se verifică."
+    },
+    {
+      "text": "Aprind o lumânare, ca să nu folosesc curentul",
+      "isCorrect": false,
+      "consequence": "Flacăra deschisă aprinde imediat gazul: explozie."
+    },
+    {
+      "text": "Rămân în bucătărie și sun la 112 de acolo",
+      "isCorrect": false,
+      "consequence": "Pierzi timp într-o cameră cu gaz, iar orice scânteie poate produce o explozie. Suni după ce ai ieșit."
+    }
+  ],
+  "timeoutConsequence": "Gazul continuă să se adune în bucătărie. Orice scânteie — un frigider care pornește, un întrerupător — poate produce o explozie.",
+  "explanation": "La miros de gaz nu se aprinde și nu se stinge nimic electric și nu se folosește flacără. Închizi robinetul dacă e la îndemână, aerisești, ieși și anunți de afară.",
+  "sources": [
+    {
+      "title": "Fii Pregătit — ce faci în caz de cutremur",
+      "url": "https://fiipregatit.ro/",
+      "publisher": "Departamentul pentru Situații de Urgență (DSU)"
+    },
+    {
+      "title": "Inspectoratul General pentru Situații de Urgență",
+      "url": "https://www.igsu.ro/",
+      "publisher": "IGSU"
+    }
+  ],
+  "isDraft": true
+}

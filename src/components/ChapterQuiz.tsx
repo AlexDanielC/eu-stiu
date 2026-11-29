@@ -4,9 +4,11 @@ import type { QuizQuestion } from '../types';
 interface ChapterQuizProps {
   quiz: QuizQuestion[];
   quizId: string;
+  /** Apelat la fiecare „Verifică răspunsurile”, cu numărul de răspunsuri corecte. */
+  onSubmit?: (score: number) => void;
 }
 
-export function ChapterQuiz({ quiz, quizId }: ChapterQuizProps) {
+export function ChapterQuiz({ quiz, quizId, onSubmit }: ChapterQuizProps) {
   const [answers, setAnswers] = useState<(number | null)[]>(() => quiz.map(() => null));
   const [submitted, setSubmitted] = useState(false);
 
@@ -82,7 +84,10 @@ export function ChapterQuiz({ quiz, quizId }: ChapterQuizProps) {
         ) : (
           <button
             type="button"
-            onClick={() => setSubmitted(true)}
+            onClick={() => {
+              setSubmitted(true);
+              onSubmit?.(score);
+            }}
             disabled={!allAnswered}
             className="rounded-xl bg-accent-700 px-5 py-2.5 font-semibold text-white hover:bg-accent-600 disabled:cursor-not-allowed disabled:bg-navy-200 disabled:text-navy-500"
           >

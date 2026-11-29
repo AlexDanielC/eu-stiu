@@ -7,9 +7,10 @@ interface ChapterViewProps {
   chapter: Chapter;
   index: number;
   total: number;
+  onQuizSubmit?: (score: number) => void;
 }
 
-export function ChapterView({ chapter, index, total }: ChapterViewProps) {
+export function ChapterView({ chapter, index, total, onQuizSubmit }: ChapterViewProps) {
   return (
     <article className="space-y-6" aria-labelledby={`capitol-${index}`}>
       <header>
@@ -25,7 +26,7 @@ export function ChapterView({ chapter, index, total }: ChapterViewProps) {
 
       <MarkdownContent text={chapter.body} />
       <KeyPoints points={chapter.keyPoints} />
-      <ChapterQuiz key={index} quiz={chapter.quiz} quizId={`quiz-${index}`} />
+      <ChapterQuiz key={index} quiz={chapter.quiz} quizId={`quiz-${index}`} onSubmit={onQuizSubmit} />
     </article>
   );
 }

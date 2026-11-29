@@ -1,0 +1,46 @@
+{
+  "id": "scn-haine-foc",
+  "categoryId": "cat-incendii",
+  "slug": "hainele-iau-foc",
+  "title": "Ți-a luat foc mâneca",
+  "difficulty": "usor",
+  "timeLimitSec": 15,
+  "situation": "Te apleci peste aragaz după o oală, iar mâneca largă a hanoracului ia foc. Flacăra urcă repede spre umăr.",
+  "options": [
+    {
+      "text": "Fug spre baie, să dau drumul la duș",
+      "isCorrect": false,
+      "consequence": "Alergând, aerul întețește flăcările. Până ajungi la duș, focul îți cuprinde umărul și fața."
+    },
+    {
+      "text": "Mă opresc, mă întind pe jos, îmi acopăr fața și mă rostogolesc",
+      "isCorrect": true,
+      "consequence": "Rostogolirea înăbușă flacăra în câteva secunde, iar mâinile îți protejează fața. Apoi răcești arsura cu apă."
+    },
+    {
+      "text": "Bat flăcările cu palma, stând în picioare",
+      "isCorrect": false,
+      "consequence": "Flacăra urcă spre față și păr mai repede decât o poți bate, iar palmele se ard."
+    },
+    {
+      "text": "Îmi dau jos hanoracul pe deasupra capului",
+      "isCorrect": false,
+      "consequence": "Hanoracul aprins trece exact pe lângă față și păr — exact zona pe care trebuie s-o protejezi."
+    }
+  ],
+  "timeoutConsequence": "Flăcările urcă de la mânecă la umăr și spre gât. Fiecare secundă de ezitare înseamnă o arsură mai gravă.",
+  "explanation": "Regula „Oprește-te, culcă-te, rostogolește-te”: flăcările urcă, deci în picioare îți ajung la față; alergatul le dă aer. Întins pe jos și rostogolindu-te, tai aerul flăcării.",
+  "sources": [
+    {
+      "title": "Fii Pregătit — recomandări în caz de incendiu",
+      "url": "https://fiipregatit.ro/",
+      "publisher": "Departamentul pentru Situații de Urgență (DSU)"
+    },
+    {
+      "title": "Inspectoratul General pentru Situații de Urgență",
+      "url": "https://www.igsu.ro/",
+      "publisher": "IGSU"
+    }
+  ],
+  "isDraft": true
+}

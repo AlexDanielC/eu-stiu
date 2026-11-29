@@ -1,0 +1,47 @@
+{
+  "id": "scn-ulei-tigaie",
+  "categoryId": "cat-incendii",
+  "slug": "ulei-aprins-tigaie",
+  "title": "Uleiul din tigaie a luat foc",
+  "difficulty": "usor",
+  "timeLimitSec": 20,
+  "situation": "Prăjești cartofi și te întorci o clipă spre frigider. Când te uiți înapoi, uleiul din tigaie a luat foc — flacăra are deja cam 30 cm. Capacul tigăii e pe blat, chiar lângă aragaz.",
+  "options": [
+    {
+      "text": "Torn repede un pahar cu apă peste flacără",
+      "isCorrect": false,
+      "consequence": "Apa coboară sub ulei, fierbe instantaneu și aruncă uleiul aprins în aer: o minge de foc care ajunge până la hotă și la dulapuri."
+    },
+    {
+      "text": "Opresc aragazul și acopăr tigaia cu capacul",
+      "isCorrect": true,
+      "consequence": "Fără aer, flacăra se stinge în câteva secunde. Lași capacul pus până se răcește complet uleiul."
+    },
+    {
+      "text": "Duc tigaia la chiuvetă, sub jet de apă",
+      "isCorrect": false,
+      "consequence": "Pe drum uleiul aprins se varsă pe tine și pe podea, iar sub jetul de apă se produce aceeași explozie de flăcări."
+    },
+    {
+      "text": "Arunc o mână de făină peste ulei",
+      "isCorrect": false,
+      "consequence": "Făina se împrăștie într-un nor fin care se aprinde brusc. Focul se face mai mare, nu mai mic."
+    }
+  ],
+  "timeoutConsequence": "În câteva secunde flacăra ajunge la hotă și la dulapurile de deasupra. Focul nu se mai poate stinge cu un capac — trebuie să ieși din casă și să suni la 112.",
+  "explanation": "Focul are nevoie de aer. Capacul (sau o pătură ignifugă) taie aerul fără să împrăștie uleiul, iar oprirea aragazului oprește încălzirea. Apa și mutarea tigăii fac situația mult mai gravă.",
+  "relatedLessonSlug": "ulei-aprins-in-tigaie",
+  "sources": [
+    {
+      "title": "Fii Pregătit — recomandări în caz de incendiu",
+      "url": "https://fiipregatit.ro/",
+      "publisher": "Departamentul pentru Situații de Urgență (DSU)"
+    },
+    {
+      "title": "Inspectoratul General pentru Situații de Urgență",
+      "url": "https://www.igsu.ro/",
+      "publisher": "IGSU"
+    }
+  ],
+  "isDraft": true
+}

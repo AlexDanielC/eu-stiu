@@ -1,0 +1,46 @@
+{
+  "id": "scn-cutremur-acasa",
+  "categoryId": "cat-cutremur",
+  "slug": "cutremur-in-sufragerie",
+  "title": "Cutremur puternic, ești în sufragerie",
+  "difficulty": "usor",
+  "timeLimitSec": 15,
+  "situation": "Stai pe canapea când totul începe să se zgâlțâie puternic. Se aud geamuri vibrând și obiecte căzând de pe rafturi. În cameră ai o masă solidă din lemn.",
+  "options": [
+    {
+      "text": "Fug pe scări, să ies cât mai repede din bloc",
+      "isCorrect": false,
+      "consequence": "Pe scări te prinde mișcarea cea mai puternică, printre oameni care se împing și bucăți de tencuială care cad."
+    },
+    {
+      "text": "Mă așez în pragul ușii",
+      "isCorrect": false,
+      "consequence": "În blocurile moderne pragul nu e mai rezistent decât restul camerei, iar ușa se poate trânti peste tine."
+    },
+    {
+      "text": "Mă adăpostesc sub masă, îmi protejez capul și mă țin de ea",
+      "isCorrect": true,
+      "consequence": "Masa te apără de obiectele care cad. Rămâi acolo până se oprește complet mișcarea."
+    },
+    {
+      "text": "Ies pe balcon, unde e aer liber",
+      "isCorrect": false,
+      "consequence": "Balconul e una dintre cele mai expuse părți ale clădirii, iar de sus pot cădea obiecte."
+    }
+  ],
+  "timeoutConsequence": "Rămâi în mijlocul camerei, fără protecție, în timp ce de pe rafturi și din tavan cad obiecte.",
+  "explanation": "„Ghemuiește-te, acoperă-te, ține-te”: cele mai multe răniri la cutremur vin de la obiecte care cad și de la încercarea de a fugi în timpul mișcării. Ieși din clădire abia după ce se oprește cutremurul, pe scări, nu cu liftul.",
+  "sources": [
+    {
+      "title": "Fii Pregătit — ce faci în caz de cutremur",
+      "url": "https://fiipregatit.ro/",
+      "publisher": "Departamentul pentru Situații de Urgență (DSU)"
+    },
+    {
+      "title": "Inspectoratul General pentru Situații de Urgență",
+      "url": "https://www.igsu.ro/",
+      "publisher": "IGSU"
+    }
+  ],
+  "isDraft": true
+}

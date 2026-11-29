@@ -10,6 +10,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { AccountPage } from './pages/AccountPage';
 import { AdminPage } from './pages/AdminPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { PracticePage } from './pages/PracticePage';
 
 export function App() {
   return (
@@ -18,7 +19,10 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="categorii" element={<CategoriesPage />} />
         <Route path="categorii/:categorySlug" element={<CategoryPage />} />
+        {/* „exerseaza” e cuvânt rezervat: nicio lecție nu poate avea acest slug */}
+        <Route path="categorii/:categorySlug/exerseaza" element={<PracticePage />} />
         <Route path="categorii/:categorySlug/:lessonSlug" element={<LessonPage />} />
+        <Route path="exerseaza" element={<PracticePage />} />
         <Route path="autentificare" element={<LoginPage />} />
         <Route path="inregistrare" element={<RegisterPage />} />
         <Route path="cont" element={<RequireAuth><AccountPage /></RequireAuth>} />

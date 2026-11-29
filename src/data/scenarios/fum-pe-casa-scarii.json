@@ -1,0 +1,46 @@
+{
+  "id": "scn-fum-scara",
+  "categoryId": "cat-incendii",
+  "slug": "fum-pe-casa-scarii",
+  "title": "Fum gros pe casa scării",
+  "difficulty": "mediu",
+  "timeLimitSec": 30,
+  "situation": "Locuiești la etajul 6 într-un bloc. Auzi vecinii strigând „Foc!”. Deschizi ușa apartamentului: casa scării e plină de fum negru și gros, nu vezi nici balustrada.",
+  "options": [
+    {
+      "text": "Cobor repede pe scări, ținându-mi respirația",
+      "isCorrect": false,
+      "consequence": "Fumul gros te orbește și conține gaze toxice. După câteva etaje rămâi fără aer și te poți prăbuși pe scări."
+    },
+    {
+      "text": "Chem liftul, ca să ajung mai repede jos",
+      "isCorrect": false,
+      "consequence": "Liftul se poate bloca între etaje din cauza focului, iar puțul liftului se umple de fum ca un coș de fum."
+    },
+    {
+      "text": "Închid ușa, etanșez golurile, sun la 112 și semnalizez la geam",
+      "isCorrect": true,
+      "consequence": "Ușa închisă ține fumul afară câteva zeci de minute. Pompierii știu unde ești și ajung la tine pe scara de intervenție."
+    },
+    {
+      "text": "Urc pe acoperiș, departe de foc",
+      "isCorrect": false,
+      "consequence": "Fumul și căldura urcă. Pe acoperiș poți rămâne blocat, iar ieșirea poate fi încuiată."
+    }
+  ],
+  "timeoutConsequence": "Cât timp ușa rămâne deschisă, fumul intră în apartament. În câteva minute nu mai poți respira nici înăuntru.",
+  "explanation": "Fumul ucide mai des decât flăcările. Dacă drumul de evacuare e plin de fum, cel mai sigur e să rămâi într-o cameră cu ușa închisă, să astupi golurile (prosoape ude), să suni la 112 și să te faci văzut la geam.",
+  "sources": [
+    {
+      "title": "Fii Pregătit — recomandări în caz de incendiu",
+      "url": "https://fiipregatit.ro/",
+      "publisher": "Departamentul pentru Situații de Urgență (DSU)"
+    },
+    {
+      "title": "Inspectoratul General pentru Situații de Urgență",
+      "url": "https://www.igsu.ro/",
+      "publisher": "IGSU"
+    }
+  ],
+  "isDraft": true
+}

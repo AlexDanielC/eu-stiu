@@ -12,3 +12,13 @@ npm run dev      # pornește aplicația, apoi deschide adresa afișată (de obic
 ```
 
 Pentru o versiune de producție: `npm run build` (rezultatul apare în folderul `dist/`).
+
+## Teste automate
+
+```bash
+npm run test:e2e                  # build + toate testele, pe desktop și pe telefon (~2 minute)
+npm run test:e2e -- simulator     # doar testele care conțin cuvântul „simulator”
+```
+
+Testele deschid Google Chrome (trebuie să fie instalat; altă cale se poate da cu `CHROME_PATH=...`) și verifică paginile,
+contul, lecțiile, progresul și simulatorul de scenarii, inclusiv accesibilitatea (axe) și erorile din consolă.

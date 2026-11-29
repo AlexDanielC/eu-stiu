@@ -1,0 +1,450 @@
+/**
+ * Teste end-to-end „Eu Știu!” — rulează pe build-ul real (dist/), în Chrome, pe desktop și pe telefon.
+ * Pornire: `npm run test:e2e` (face build-ul, apoi rulează testele).
+ * Opțional: `npm run test:e2e -- simulator` rulează doar testele al căror nume conține „simulator”.
+ */
+import { existsSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { preview } from 'vite';
+import {
+  addTestCategory, answer, bodyText, checkLayoutAndA11y, clickText, expect, launchChrome, next, openPage, phase,
+  playRound, registerUser, storage, textOf, VIEWPORTS, wait,
+} from './helpers.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUTPUT = join(root, 'tests', 'output');
+const filter = process.argv[2]?.toLowerCase();
+
+const PAGES = [
+  ['/', 'Știi ce să faci când contează?'],
+  ['/categorii', 'Categorii'],
+  ['/categorii/incendii-si-casa', 'Incendii și casă'],
+  ['/categorii/conflict-in-public', 'Conflict în public'],
+  ['/categorii/incendii-si-casa/ulei-aprins-in-tigaie', 'Ce faci dacă ia foc uleiul în tigaie'],
+  ['/categorii/incendii-si-casa/exerseaza', 'Incendii și casă'],
+  ['/exerseaza', 'Scenarii aleatorii'],
+  ['/autentificare', 'Autentificare'],
+  ['/inregistrare', 'Creează cont'],
+];
+
+/** Fiecare test primește { browser, url, viewport, name } și aruncă o eroare dacă ceva nu e în regulă. */
+const TESTS = [
+  // ——— Pagini ———
+  ['Pagini: se încarcă, fără erori, fără depășire, accesibile', async ({ browser, url, viewport }) => {
+    for (const [path, h1] of PAGES) {
+      const s = await openPage(browser, url, viewport);
+      await s.go(path);
+      const title = await textOf(s.page, 'h1');
+      expect(title?.includes(h1), `${path}: titlul h1 e „${title}”, mă așteptam la „${h1}”`);
+      await checkLayoutAndA11y(s.page).catch((e) => { throw new Error(`${path}: ${e.message}`); });
+      expect(s.errors.length === 0, `${path}: erori în consolă: ${s.errors.join(' | ')}`);
+      await s.close();
+    }
+  }],
+
+  ['Linkuri directe: fiecare rută are fișierul ei în dist/ (răspuns 200 pe GitHub Pages)', async () => {
+    const routes = ['categorii', 'exerseaza', 'autentificare', 'inregistrare', 'cont', 'admin',
+      'categorii/incendii-si-casa', 'categorii/incendii-si-casa/exerseaza', 'categorii/cutremur/exerseaza',
+      'categorii/incendii-si-casa/ulei-aprins-in-tigaie'];
+    for (const route of routes) expect(existsSync(join(root, 'dist', `${route}.html`)), `lipsește dist/${route}.html`);
+    expect(existsSync(join(root, 'dist', '404.html')), 'lipsește dist/404.html');
+  }],
+
+  ['404: pagina-joc apare pentru adrese inexistente', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/adresa-care-nu-exista');
+    expect((await textOf(s.page, 'h1'))?.includes('evacuată'), 'nu apare pagina 404');
+    await clickText(s.page, /punctul de întâlnire stabilit/);
+    expect((await bodyText(s.page)).includes('Evacuare reușită'), 'nu apare insigna „Evacuare reușită”');
+    await s.close();
+  }],
+
+  // ——— Categorii ———
+  ['Categorii: „Scenarii aleatorii” e primul și cardurile arată conținutul', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/categorii');
+    const firstLink = await s.page.$eval('main a[href$="/exerseaza"]', (a) => a.textContent);
+    expect(firstLink.includes('Scenarii aleatorii'), 'butonul „Scenarii aleatorii” lipsește');
+    const order = await s.page.evaluate(() => {
+      const random = document.querySelector('main a[href$="/exerseaza"]');
+      const grid = document.querySelector('main ul');
+      return random.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING;
+    });
+    expect(order, '„Scenarii aleatorii” nu e înaintea categoriilor');
+    const text = await bodyText(s.page);
+    expect(text.includes('5 scenarii · 1 lecție'), 'cardul Incendii nu arată „5 scenarii · 1 lecție”');
+    expect(text.includes('2 scenarii'), 'cardul Cutremur nu arată „2 scenarii”');
+    expect(text.includes('Încă nu există conținut'), 'cardurile fără conținut nu arată „Încă nu există conținut”');
+    await s.close();
+  }],
+
+  ['Categorie: lecțiile înaintea scenariilor + „Sari la scenarii”', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/categorii/incendii-si-casa');
+    const lessonsFirst = await s.page.evaluate(() =>
+      document.getElementById('lectii-titlu').compareDocumentPosition(document.getElementById('scenarii-titlu')) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(lessonsFirst, 'scenariile apar înaintea lecțiilor');
+    await clickText(s.page, /Sari la scenarii/);
+    await wait(800);
+    const view = await s.page.evaluate(() => {
+      const rect = document.getElementById('scenarii-titlu').getBoundingClientRect();
+      return { scrolled: window.scrollY > 0, visible: rect.top >= 0 && rect.bottom <= window.innerHeight };
+    });
+    expect(view.scrolled && view.visible, '„Sari la scenarii” nu duce la secțiunea scenariilor');
+    await s.close();
+  }],
+
+  // ——— Autentificare ———
+  ['Cont: validări, înregistrare, parolă nesalvată în clar, ieșire, login', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/inregistrare');
+    await s.page.click('form button[type=submit]');
+    const errors = await s.page.$$eval('[aria-invalid=true]', (els) => els.length);
+    expect(errors >= 4, `formularul gol ar trebui să arate erori la toate câmpurile (are ${errors})`);
+
+    const { email, password } = await registerUser(s);
+    const users = await storage(s.page, 'users');
+    expect(users.length === 1 && !JSON.stringify(users).includes(password), 'parola apare în clar în localStorage');
+    expect(users[0].role === 'user', 'contul nou nu are rolul „user”');
+
+    await clickText(s.page, /Ieși din cont/);
+    await s.page.waitForFunction(() => location.pathname.endsWith('/eu-stiu/'));
+    await s.go('/cont');
+    expect(s.page.url().includes('/autentificare'), '/cont nu redirecționează la autentificare fără cont');
+
+    const inputs = await s.page.$$('form input');
+    await inputs[0].type(email);
+    await inputs[1].type('parola-gresita');
+    await s.page.click('form button[type=submit]');
+    await s.page.waitForSelector('[role=alert]');
+    expect((await textOf(s.page, '[role=alert]')).includes('greșită'), 'parola greșită nu e semnalată');
+
+    await inputs[1].click({ clickCount: 3 });
+    await inputs[1].type(password);
+    await s.page.click('form button[type=submit]');
+    await s.page.waitForFunction(() => location.pathname.endsWith('/cont'));
+    await s.go('/admin');
+    await s.page.waitForFunction(() => location.pathname.endsWith('/cont'));
+    await clickText(s.page, /Ieși din cont/);
+    await s.page.waitForFunction(() => location.pathname.endsWith('/eu-stiu/'));
+
+    // același email a doua oară → eroare
+    await s.go('/inregistrare');
+    const fields = await s.page.$$('form input');
+    await fields[0].type('Alt Nume');
+    await fields[1].type(email);
+    await fields[2].type(password);
+    await fields[3].type(password);
+    await fields[4].click();
+    await s.page.click('form button[type=submit]');
+    await s.page.waitForSelector('[role=alert]');
+    expect((await textOf(s.page, '[role=alert]')).includes('Există deja'), 'emailul duplicat nu e semnalat');
+    await s.close();
+  }],
+
+  // ——— Lecție + progres ———
+  ['Lecție: quiz-ul fără cont nu salvează nimic', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/categorii/incendii-si-casa/ulei-aprins-in-tigaie');
+    await answerChapterQuiz(s.page);
+    expect((await bodyText(s.page)).includes('Scor:'), 'quiz-ul nu afișează scorul');
+    expect((await storage(s.page, 'lessonProgress')) === null, 'progresul s-a salvat fără cont');
+    await s.close();
+  }],
+
+  ['Lecție: cu cont, lecția devine „Terminată” după quiz-urile din toate capitolele', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await registerUser(s);
+    await s.go('/categorii/incendii-si-casa/ulei-aprins-in-tigaie');
+    await answerChapterQuiz(s.page);
+    expect(!(await bodyText(s.page)).includes('Ai terminat lecția'), 'lecția apare terminată după un singur capitol');
+    await clickText(s.page, /Capitolul următor/);
+    await s.page.waitForFunction(() => document.body.innerText.toLowerCase().includes('capitolul 2 din 2'));
+    await answerChapterQuiz(s.page);
+    await s.page.waitForFunction(() => document.body.innerText.includes('Ai terminat lecția'));
+    const progress = await storage(s.page, 'lessonProgress');
+    expect(progress?.[0]?.completed === true, 'progresul salvat nu e „completed”');
+
+    await s.go('/categorii/incendii-si-casa');
+    expect((await bodyText(s.page)).includes('✓ Terminată'), 'cardul lecției nu arată „✓ Terminată”');
+    await s.go('/categorii');
+    expect((await bodyText(s.page)).includes('1 din 1 lecție terminată'), 'cardul categoriei nu arată progresul');
+    await s.go('/cont');
+    expect((await bodyText(s.page)).includes('✓ Ce faci dacă ia foc uleiul în tigaie'), '„Contul meu” nu arată lecția terminată');
+    await s.close();
+  }],
+
+  // ——— Simulator ———
+  ['Simulator: citești întâi, variantele și cronometrul apar după „Sunt gata!”', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/categorii/incendii-si-casa/exerseaza');
+    expect((await bodyText(s.page)).includes('Exersezi fără cont'), 'fără cont, invitația nu apare deasupra rundei');
+    await clickText(s.page, /Începe runda/);
+    expect((await phase(s.page)) === 'reading', 'runda nu începe cu citirea situației');
+    expect(!(await s.page.$('[data-option-index]')) && !(await s.page.$('[role=timer]')), 'variantele sau cronometrul apar înainte de „Sunt gata!”');
+    await clickText(s.page, /Sunt gata!/);
+    const options = await s.page.$$('[data-option-index]');
+    expect(options.length >= 3 && options.length <= 4, `scenariul are ${options.length} variante`);
+    expect(await s.page.$('[role=timer]'), 'cronometrul nu apare');
+    const situationVisible = await s.page.$eval('article[data-phase] p.text-lg', (el) => el.getBoundingClientRect().height > 0);
+    expect(situationVisible, 'situația nu mai e vizibilă după „Sunt gata!”');
+    await wait(900); // derularea lină se termină
+    const offscreen = await s.page.$$eval('[data-option-index], [role=timer]', (els) =>
+      els.filter((el) => { const r = el.getBoundingClientRect(); return r.top < 0 || r.bottom > window.innerHeight; }).length);
+    expect(offscreen === 0, `${offscreen} variante / cronometrul nu încap pe ecran după „Sunt gata!” (trebuie derulat)`);
+    await checkLayoutAndA11y(s.page);
+    expect(s.errors.length === 0, `erori în consolă: ${s.errors.join(' | ')}`);
+    await s.close();
+  }],
+
+  ['Simulator: corect / greșit, consecințe, varianta corectă, „De ce?”', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/categorii/incendii-si-casa/exerseaza');
+    await clickText(s.page, /Începe runda/);
+    await answer(s.page, true);
+    let text = await bodyText(s.page);
+    expect((await s.page.$eval('[data-result]', (el) => el.dataset.result)) === 'correct', 'răspunsul corect nu e marcat corect');
+    expect(text.includes('Ce s-ar fi întâmplat') && text.includes('De ce?'), 'lipsește consecința sau „De ce?”');
+    await next(s.page);
+    await answer(s.page, false);
+    text = await bodyText(s.page);
+    expect((await s.page.$eval('[data-result]', (el) => el.dataset.result)) === 'wrong', 'răspunsul greșit nu e marcat greșit');
+    expect(text.toLowerCase().includes('varianta corectă'), 'la greșit nu apare varianta corectă');
+    await checkLayoutAndA11y(s.page);
+    await s.close();
+  }],
+
+  ['Simulator: timpul expirat contează ca greșit, cu consecința lipsei de reacție', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport, { timeFactor: 25 });
+    await s.go('/categorii/incendii-si-casa/exerseaza');
+    await clickText(s.page, /Începe runda/);
+    await clickText(s.page, /Sunt gata!/);
+    await s.page.waitForSelector('[data-result=timeout]', { timeout: 6000 });
+    const text = await bodyText(s.page);
+    expect(text.includes('Timpul a expirat') && text.includes('Nu ai reacționat la timp'), 'mesajul de expirare lipsește');
+    expect(text.toLowerCase().includes('varianta corectă'), 'la expirare nu apare varianta corectă');
+    const disabled = await s.page.$$eval('[data-option-index]', (els) => els.every((el) => el.disabled));
+    expect(disabled, 'după expirare variantele se mai pot apăsa');
+    await s.close();
+  }],
+
+  ['Simulator: cronometrul stă pe loc cât ești plecat din tab', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport, { hiddenControl: true });
+    await s.go('/categorii/incendii-si-casa/exerseaza');
+    await clickText(s.page, /Începe runda/);
+    await clickText(s.page, /Sunt gata!/);
+    await wait(300);
+    const hide = (hidden) => s.page.evaluate((h) => { window.__hidden = h; document.dispatchEvent(new Event('visibilitychange')); }, hidden);
+    const seconds = () => s.page.$eval('[role=timer]', (el) => Number(el.textContent.match(/(\d+) s/)[1]));
+    await hide(true);
+    const before = await seconds();
+    expect((await textOf(s.page, '[role=timer]')).includes('pauză'), 'cronometrul nu arată „pauză”');
+    await wait(2500);
+    await hide(false);
+    await wait(150);
+    const after = await seconds();
+    expect(before - after <= 1, `cronometrul a mers în pauză: ${before} s → ${after} s`);
+    await s.close();
+  }],
+
+  ['Simulator: variantele apar în ordine amestecată', async ({ browser, url, viewport }) => {
+    // același scenariu, deschis de 8 ori: șansa ca 4 variante să apară mereu la fel e ~1 la 4,5 miliarde
+    const s = await openPage(browser, url, viewport);
+    await addTestCategory(s);
+    const orders = new Set();
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      await s.go('/categorii/test/exerseaza');
+      await clickText(s.page, /Începe runda/);
+      await clickText(s.page, /Sunt gata!/);
+      orders.add((await s.page.$$eval('[data-option-index]', (els) => els.map((el) => el.dataset.optionIndex))).join(''));
+    }
+    expect(orders.size > 1, 'variantele au apărut mereu în aceeași ordine');
+    await s.close();
+  }],
+
+  ['Simulator: avertizări la 30 s și în ultimele 5 s (culori + vibrații)', async ({ browser, url, viewport, name }) => {
+    if (name !== 'telefon') return 'doar pe telefon';
+    const s = await openPage(browser, url, viewport, { timeFactor: 12, vibrationSpy: true });
+    await addTestCategory(s, { timeLimitSec: 40 }); // 40 s, ca să existe și avertizarea de la 30 s
+    await s.go('/categorii/test/exerseaza');
+    await clickText(s.page, /Începe runda/);
+    await clickText(s.page, /Sunt gata!/);
+    expect(await s.page.$('[data-testid=vibration-toggle]'), 'butonul 📳 pentru vibrații nu apare pe telefon');
+    const levels = new Set();
+    while (!(await s.page.$('[data-result]'))) {
+      const level = await s.page.$eval('[data-timer-level]', (el) => el.dataset.timerLevel).catch(() => null);
+      if (level) levels.add(level);
+      await wait(40);
+    }
+    const vibrations = await s.page.evaluate(() => window.__vibrations);
+    expect(levels.has('warning') && levels.has('danger'), `culorile de avertizare nu au apărut: ${[...levels].join(', ')}`);
+    expect(vibrations.includes(200), 'lipsește vibrația de la 30 s');
+    expect(vibrations.filter((v) => v === 100).length >= 4, `vibrații în ultimele 5 s: ${vibrations.filter((v) => v === 100).length}`);
+
+    // vibrațiile oprite din buton → niciun apel
+    await s.go('/categorii/test/exerseaza');
+    await clickText(s.page, /Începe runda/);
+    await clickText(s.page, /Sunt gata!/);
+    await s.page.click('[data-testid=vibration-toggle]');
+    await s.page.evaluate(() => { window.__vibrations = []; });
+    await s.page.waitForSelector('[data-result]', { timeout: 8000 });
+    expect((await s.page.evaluate(() => window.__vibrations)).length === 0, 'vibrațiile oprite tot vibrează');
+    expect((await storage(s.page, 'prefs.vibration')) === false, 'alegerea „vibrații oprite” nu se reține');
+    await s.close();
+  }],
+
+  ['Simulator: rezumat, „Exersează doar ce ai greșit”, „Reia runda” — fără cont nu se salvează', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/categorii/incendii-si-casa/exerseaza');
+    const count = await playRound(s.page, [true, false, true, false, false]);
+    expect(count === 5, `runda a avut ${count} scenarii, nu 5`);
+    const heading = await textOf(s.page, '#rezumat-titlu');
+    expect(heading === '2 din 5 corecte', `rezumatul arată „${heading}”`);
+    expect((await s.page.$$('[data-testid=round-summary] ol > li')).length === 5, 'lista din rezumat nu are 5 scenarii');
+    expect((await bodyText(s.page)).includes('Exersezi fără cont'), 'fără cont, invitația nu apare în rezumat');
+    expect((await storage(s.page, 'rounds')) === null && (await storage(s.page, 'scenarioResults')) === null, 's-a salvat ceva fără cont');
+    await checkLayoutAndA11y(s.page);
+
+    await clickText(s.page, /Exersează doar ce ai greșit/);
+    const wrongRound = await countRound(s.page);
+    expect(wrongRound === 3, `runda „doar ce ai greșit” are ${wrongRound} scenarii, nu 3`);
+
+    await clickText(s.page, /Reia runda/);
+    expect((await phase(s.page)) === 'reading', '„Reia runda” nu pornește o rundă nouă');
+    await s.close();
+  }],
+
+  ['Simulator: cu cont se salvează cel mai bun rezultat + istoricul rundelor', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await registerUser(s);
+    await s.go('/categorii/incendii-si-casa/exerseaza');
+    expect(!(await bodyText(s.page)).includes('Exersezi fără cont'), 'cu cont apare totuși invitația');
+    await playRound(s.page, [false]);
+    expect((await bodyText(s.page)).includes('Rezultatele tale au fost salvate'), 'nu apare confirmarea salvării');
+    await clickText(s.page, /Reia runda/);
+    let played = 0;
+    while (await phase(s.page)) {
+      await answer(s.page, true);
+      played += 1;
+      await next(s.page);
+      if (await s.page.$('[data-testid=round-summary]')) break;
+    }
+    const results = await storage(s.page, 'scenarioResults');
+    const rounds = await storage(s.page, 'rounds');
+    expect(results.length === 5, `rezultate salvate: ${results.length}, nu 5 (doar cel mai bun per scenariu)`);
+    expect(results.every((r) => r.bestCorrect && r.attempts === 2), 'cel mai bun rezultat nu a înlocuit răspunsul greșit');
+    expect(rounds.length === 2 && rounds.some((r) => r.correct === 0) && rounds.some((r) => r.correct === 5), 'istoricul rundelor e greșit');
+    await s.go('/cont');
+    const text = await bodyText(s.page);
+    expect(text.includes('Ultimele tale încercări') && text.includes('5 din 5') && text.includes('0 din 5'), '„Contul meu” nu arată rundele');
+    await s.go('/categorii/incendii-si-casa');
+    expect((await bodyText(s.page)).includes('✓ Rezolvat'), 'pagina categoriei nu arată „✓ Rezolvat”');
+    expect(played === 5, `a doua rundă a avut ${played} scenarii`);
+    await s.close();
+  }],
+
+  ['Simulator: „Scenarii aleatorii” amestecă scenarii din mai multe categorii', async ({ browser, url, viewport }) => {
+    const categories = new Set();
+    for (let attempt = 0; attempt < 6 && categories.size < 2; attempt += 1) {
+      const s = await openPage(browser, url, viewport);
+      await s.go('/exerseaza');
+      await clickText(s.page, /Începe runda/);
+      while (await phase(s.page)) {
+        const category = await s.page.$eval('article[data-phase]', (el) => el.dataset.category);
+        categories.add(category);
+        await answer(s.page, true);
+        await next(s.page);
+        if (await s.page.$('[data-testid=round-summary]')) break;
+      }
+      await s.close();
+    }
+    expect(categories.size >= 2, `runda amestecată a avut scenarii dintr-o singură categorie: ${[...categories].join(', ')}`);
+  }],
+
+  ['Simulator: se poate juca doar din tastatură', async ({ browser, url, viewport, name }) => {
+    if (name !== 'desktop') return 'doar pe desktop';
+    const s = await openPage(browser, url, viewport);
+    await s.go('/categorii/incendii-si-casa/exerseaza');
+    await s.page.focus('main button');
+    await s.page.keyboard.press('Enter');
+    await s.page.waitForSelector('article[data-phase=reading]');
+    await s.page.focus('article[data-phase] button');
+    await s.page.keyboard.press('Enter');
+    await s.page.waitForSelector('[data-option-index]');
+    const focused = await s.page.evaluate(() => document.activeElement?.textContent);
+    expect(focused === 'Ce faci?', `după „Sunt gata!” focusul e pe „${focused}”, nu pe „Ce faci?”`);
+    await s.page.keyboard.press('Tab');
+    await s.page.keyboard.press('Enter');
+    await s.page.waitForSelector('[data-result]');
+    await s.close();
+  }],
+];
+
+async function answerChapterQuiz(page) {
+  await page.waitForSelector('fieldset');
+  const count = (await page.$$('fieldset')).length;
+  // elementele se caută din nou la fiecare pas: React poate reafișa quiz-ul între două clicuri
+  for (let i = 0; i < count; i += 1) {
+    await page.waitForFunction((index) => document.querySelectorAll('fieldset')[index]?.querySelector('input[type=radio]'), {}, i);
+    await page.evaluate((index) => document.querySelectorAll('fieldset')[index].querySelector('input[type=radio]').click(), i);
+  }
+  await clickText(page, /Verifică răspunsurile/);
+  await page.waitForFunction(() => document.body.innerText.includes('Scor:'));
+}
+
+async function countRound(page) {
+  let count = 0;
+  while (await phase(page)) {
+    await answer(page, true);
+    count += 1;
+    await next(page);
+    if (await page.$('[data-testid=round-summary]')) break;
+  }
+  return count;
+}
+
+// ——— Rulare ———
+async function main() {
+  mkdirSync(OUTPUT, { recursive: true });
+  const server = await preview({ root, logLevel: 'silent', preview: { port: 4317, strictPort: true } });
+  const url = 'http://localhost:4317/eu-stiu';
+  const browser = await launchChrome();
+  const started = Date.now();
+  let passed = 0;
+  let skipped = 0;
+  const failures = [];
+
+  const selected = TESTS.filter(([title]) => !filter || title.toLowerCase().includes(filter));
+  for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+    console.log(`\n${name === 'desktop' ? '🖥️ ' : '📱'} ${name} (${viewport.width}×${viewport.height})`);
+    for (const [title, run] of selected) {
+      const t0 = Date.now();
+      try {
+        const note = await run({ browser, url, viewport, name });
+        if (typeof note === 'string') {
+          skipped += 1;
+          console.log(`  –  ${title} (sărit: ${note})`);
+        } else {
+          passed += 1;
+          console.log(`  ✓  ${title} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+        }
+      } catch (error) {
+        failures.push({ name, title, message: error.message });
+        console.log(`  ✗  ${title}\n       → ${error.message}`);
+        if (process.env.DEBUG) console.log(error.stack);
+      }
+    }
+  }
+
+  await browser.close();
+  await new Promise((resolve) => server.httpServer.close(resolve));
+  const seconds = ((Date.now() - started) / 1000).toFixed(0);
+  console.log(`\n${failures.length === 0 ? '✅' : '❌'} ${passed} trecute, ${failures.length} picate, ${skipped} sărite — ${seconds} s`);
+  process.exit(failures.length === 0 ? 0 : 1);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

@@ -1,0 +1,46 @@
+{
+  "id": "scn-hol-fum",
+  "categoryId": "cat-incendii",
+  "slug": "iesire-prin-fum",
+  "title": "Trebuie să ieși printr-un hol cu fum",
+  "difficulty": "avansat",
+  "timeLimitSec": 25,
+  "situation": "Ești la o petrecere într-o casă. Din bucătărie a izbucnit un incendiu. Ușa de ieșire e la capătul unui hol în care fumul coboară dinspre tavan, până la nivelul pieptului.",
+  "options": [
+    {
+      "text": "Merg aplecat, aproape de podea, cu gura acoperită",
+      "isCorrect": true,
+      "consequence": "Aproape de podea aerul e mai curat și mai rece. Ajungi la ușă și închizi ușile în urma ta, ca să încetinești focul."
+    },
+    {
+      "text": "Alerg în picioare, cât pot de repede, spre ușă",
+      "isCorrect": false,
+      "consequence": "La înălțimea capului fumul e cel mai gros și mai fierbinte. Câteva respirații te pot ameți înainte să ajungi la ușă."
+    },
+    {
+      "text": "Mă întorc în cameră după telefon și geacă",
+      "isCorrect": false,
+      "consequence": "Fiecare secundă pierdută lasă fumul să coboare. Lucrurile se înlocuiesc, tu nu."
+    },
+    {
+      "text": "Aștept în hol să se risipească fumul",
+      "isCorrect": false,
+      "consequence": "Fumul nu se risipește, se îngroașă. În câteva minute holul devine de netrecut."
+    }
+  ],
+  "timeoutConsequence": "Fumul coboară până la podea. Holul devine de netrecut și rămâi blocat în casă.",
+  "explanation": "Fumul fierbinte urcă și se adună sub tavan, apoi coboară treptat. Deplasarea aplecată sau de-a bușilea, cu gura acoperită cu o țesătură, te ține în stratul de aer mai respirabil. Nu te întorci după lucruri.",
+  "sources": [
+    {
+      "title": "Fii Pregătit — recomandări în caz de incendiu",
+      "url": "https://fiipregatit.ro/",
+      "publisher": "Departamentul pentru Situații de Urgență (DSU)"
+    },
+    {
+      "title": "Inspectoratul General pentru Situații de Urgență",
+      "url": "https://www.igsu.ro/",
+      "publisher": "IGSU"
+    }
+  ],
+  "isDraft": true
+}

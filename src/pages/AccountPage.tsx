@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useLogout } from '../hooks/useLogout';
-import { formatDate } from '../utils/format';
+import { LessonRepository } from '../repositories/LessonRepository';
+import { progressService } from '../services/progressService';
+import { scenarioService } from '../services/scenarioService';
+import { formatDate, formatDateTime } from '../utils/format';
 
 const upcoming = [
-  { icon: '📊', title: 'Scor de pregătire', text: 'Cât de pregătit ești, pe fiecare categorie.' },
+  { icon: '📊', title: 'Scor de pregătire', text: 'Cât de pregătit ești, pe fiecare categorie, cu grafice.' },
   { icon: '🏅', title: 'Insigne', text: 'Le câștigi exersând scenarii și terminând lecții.' },
   { icon: '🎒', title: 'Plan de urgență', text: 'Contacte, puncte de întâlnire și trusa ta de urgență.' },
 ];
@@ -13,6 +16,13 @@ export function AccountPage() {
   const { user, isAdmin } = useAuth();
   const handleLogout = useLogout();
   if (!user) return null;
+
+  const rounds = scenarioService.recentRounds(user.id);
+  const lessons = progressService.completedList(user.id).flatMap((progress) => {
+    const lesson = LessonRepository.getLessonById(progress.lessonId);
+    const category = lesson ? LessonRepository.getCategoryById(lesson.categoryId) : undefined;
+    return lesson && category ? [{ lesson, category, progress }] : [];
+  });
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
@@ -30,6 +40,53 @@ export function AccountPage() {
           Ieși din cont
         </button>
       </header>
+
+      <div className="mt-10 grid gap-6 md:grid-cols-2">
+        <section aria-labelledby="incercari-titlu" className="rounded-3xl border border-navy-100 bg-white p-5 shadow-sm">
+          <h2 id="incercari-titlu" className="text-lg font-bold text-navy-900"><span aria-hidden="true">🎯 </span>Ultimele tale încercări</h2>
+          {rounds.length > 0 ? (
+            <ul className="mt-3 divide-y divide-navy-100">
+              {rounds.map((round) => {
+                const category = round.categoryId ? LessonRepository.getCategoryById(round.categoryId) : undefined;
+                const perfect = round.correct === round.total;
+                return (
+                  <li key={round.id} className="flex items-center justify-between gap-3 py-3">
+                    <span>
+                      <span className="block font-medium text-navy-900">
+                        {category ? `${category.icon} ${category.title}` : '🎲 Scenarii aleatorii'}
+                      </span>
+                      <span className="text-xs text-navy-500">{formatDateTime(round.finishedAt)}</span>
+                    </span>
+                    <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${perfect ? 'bg-emerald-100 text-emerald-800' : 'bg-navy-50 text-navy-800'}`}>
+                      {round.correct} din {round.total}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-navy-700">Nicio rundă încă. Prima ta rundă apare aici imediat ce o termini.</p>
+          )}
+        </section>
+
+        <section aria-labelledby="lectii-terminate-titlu" className="rounded-3xl border border-navy-100 bg-white p-5 shadow-sm">
+          <h2 id="lectii-terminate-titlu" className="text-lg font-bold text-navy-900"><span aria-hidden="true">📖 </span>Lecții terminate</h2>
+          {lessons.length > 0 ? (
+            <ul className="mt-3 divide-y divide-navy-100">
+              {lessons.map(({ lesson, category, progress }) => (
+                <li key={lesson.id} className="py-3">
+                  <Link to={`/categorii/${category.slug}/${lesson.slug}`} className="font-medium text-navy-900 hover:text-accent-700 hover:underline">
+                    ✓ {lesson.title}
+                  </Link>
+                  <span className="block text-xs text-navy-500">{category.title} · {formatDate(progress.lastAttemptAt)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-navy-700">O lecție e terminată după ce verifici quiz-urile din toate capitolele.</p>
+          )}
+        </section>
+      </div>
 
       <h2 className="mt-10 text-xl font-bold text-navy-900">În curând aici</h2>
       <ul className="mt-4 grid gap-4 sm:grid-cols-3">

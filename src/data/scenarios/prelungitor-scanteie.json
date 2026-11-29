@@ -1,0 +1,46 @@
+{
+  "id": "scn-prelungitor",
+  "categoryId": "cat-incendii",
+  "slug": "prelungitor-scanteie",
+  "title": "Fum din prelungitor",
+  "difficulty": "mediu",
+  "timeLimitSec": 30,
+  "situation": "Seara, în sufragerie, simți miros de plastic ars. Prelungitorul în care sunt băgate televizorul, consola și un radiator scoate fum și o flacără mică.",
+  "options": [
+    {
+      "text": "Arunc o cană cu apă peste prelungitor",
+      "isCorrect": false,
+      "consequence": "Apa conduce curentul: te poți electrocuta, iar scurtcircuitul poate întinde focul."
+    },
+    {
+      "text": "Deschid geamul ca să iasă fumul, apoi văd ce fac",
+      "isCorrect": false,
+      "consequence": "Aerul proaspăt hrănește flacăra, iar prelungitorul rămâne sub tensiune și continuă să ardă."
+    },
+    {
+      "text": "Scot din priză sau opresc siguranța, apoi sufoc flacăra",
+      "isCorrect": true,
+      "consequence": "Fără curent, flacăra mică se stinge ușor cu un stingător cu pulbere sau o pătură. Dacă nu se stinge, ieși și suni la 112."
+    },
+    {
+      "text": "Trag repede de cablu, să-l scot din priză",
+      "isCorrect": false,
+      "consequence": "Smucitul cablului încins poate rupe izolația și te poate electrocuta; flacăra rămâne lângă mâna ta."
+    }
+  ],
+  "timeoutConsequence": "Flacăra trece la covor și la perdele, iar fumul toxic de la plastic umple camera. Trebuie să ieși și să suni la 112.",
+  "explanation": "La un foc electric, primul pas e oprirea curentului (de la siguranță, dacă priza e greu accesibilă). Abia apoi se stinge flacăra — niciodată cu apă. Prelungitoarele supraîncărcate (mai ales cu radiatoare) sunt o cauză frecventă de incendii.",
+  "sources": [
+    {
+      "title": "Fii Pregătit — recomandări în caz de incendiu",
+      "url": "https://fiipregatit.ro/",
+      "publisher": "Departamentul pentru Situații de Urgență (DSU)"
+    },
+    {
+      "title": "Inspectoratul General pentru Situații de Urgență",
+      "url": "https://www.igsu.ro/",
+      "publisher": "IGSU"
+    }
+  ],
+  "isDraft": true
+}

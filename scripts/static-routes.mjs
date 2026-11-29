@@ -20,9 +20,14 @@ const lessons = readdirSync(lessonsDir)
   .filter((name) => name.endsWith('.json'))
   .map((name) => readJson(join(lessonsDir, name)));
 
-const routes = ['categorii', 'autentificare', 'inregistrare', 'cont', 'admin'];
+// „exerseaza” e rezervat pentru runda de scenarii a categoriei (vezi src/App.tsx)
+const RESERVED_LESSON_SLUGS = ['exerseaza'];
+const clash = lessons.find((lesson) => RESERVED_LESSON_SLUGS.includes(lesson.slug));
+if (clash) throw new Error(`Lecția „${clash.title}” folosește un slug rezervat: ${clash.slug}`);
+
+const routes = ['categorii', 'autentificare', 'inregistrare', 'cont', 'admin', 'exerseaza'];
 for (const category of categories) {
-  routes.push(`categorii/${category.slug}`);
+  routes.push(`categorii/${category.slug}`, `categorii/${category.slug}/exerseaza`);
   for (const lesson of lessons.filter((item) => item.categoryId === category.id)) {
     routes.push(`categorii/${category.slug}/${lesson.slug}`);
   }
