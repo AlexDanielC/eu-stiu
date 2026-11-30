@@ -586,7 +586,8 @@ ordonare cu tragere de mouse + săgeți, imagine adnotată, lecție terminată c
 - `components/Logo.tsx` rescris: mâna din kit (SVG inline) în locul bifei; textul „Eu Știu!” cu Plus Jakarta Sans 800
   (clasa `font-brand` din `index.css`); variante `dark` / `light`, mărimi `sm` / `md` / `lg`; `LogoMark` = doar iconița.
 - Logo-ul apare în header (ca înainte) și acum și în footer (în locul textului simplu).
-- `public/favicon.svg` înlocuit cu favicon-ul din kit (mâna albă pe portocaliu).
+- `public/favicon.svg` înlocuit cu favicon-ul din kit (mâna albă pe portocaliu); apoi, la cererea autorului, cu varianta
+  pe albastru închis (`#12203F`, mâna albă) — 30.11.2026.
 - Dependență nouă: `@fontsource/plus-jakarta-sans` (doar grosimea 800, importată în `main.tsx`).
 - **Inter inclus în proiect** (`@fontsource/inter`, grosimile 400–800): înainte fontul Inter era doar cerut în CSS, dar nu era
   încărcat, așa că textul apărea cu fontul sistemului (San Francisco / Segoe UI / Roboto) — arăta diferit de la un dispozitiv

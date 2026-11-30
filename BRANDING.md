@@ -17,7 +17,7 @@
   | „Eu” | `#FFFFFF` | `#12203F` |
   | „Știu!” | `#F0954F` | `#C2611D` |
 - **Unde apare:** header (link spre pagina principală) și footer.
-- **Fișiere:** `public/favicon.svg` (favicon), `src/assets/brand/logo-icon.svg` (iconița), `src/assets/brand/hand-mark.svg`
+- **Fișiere:** `public/favicon.svg` (favicon: mâna albă pe pătrat albastru închis `#12203F` — ales de autor, 30.11.2026), `src/assets/brand/logo-icon.svg` (iconița), `src/assets/brand/hand-mark.svg`
   (doar mâna, în `currentColor`).
 - **Reguli:** numele se scrie mereu „Eu Știu!” (Ș mare, cu semnul exclamării, cu diacritice); nu se deformează mâna,
   nu se desenează doar din contur, nu se schimbă culorile logo-ului.
