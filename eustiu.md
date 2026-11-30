@@ -154,6 +154,10 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
     a lecțiilor din platformă.
 21. **Blocuri v1:** Text + Reține, Imagine adnotată / Găsește pericolele, Ordonează pașii, Adevărat/Fals, Quiz.
     Dacă rămâne timp: Ține apăsat, Înainte/După, Potrivește perechile.
+22. **Branding (30.11.2026):** kit-ul vizual e în `BRANDING.md` (+ `src/assets/brand/`), dar din el se aplică **doar logo-ul**
+    (mâna ridicată pe pătrat portocaliu, componenta `<Logo variant="dark|light" size="sm|md|lg" />`), **favicon-ul** și
+    **fontul textului „Eu Știu!” din logo** (Plus Jakarta Sans 800, inclus în proiect prin `@fontsource`, fără Google Fonts).
+    Restul site-ului (culori, fonturi, emoji, componente) rămâne cum e — decizia autorului.
 
 ## ROADMAP
 > Replanificat la 29.11.2026. „Etapele” nu sunt date fixe: termenul de predare nu e stabilit, autorul lucrează
@@ -574,6 +578,14 @@ ordonare cu tragere de mouse + săgeți, imagine adnotată, lecție terminată c
 - Ilustrațiile SVG sunt simple („flat”). Le păstrăm sau le înlocuim mai târziu (fotografii / alte ilustrații)?
 - Blocurile extra (Ține apăsat, Înainte/După, Potrivește perechile) — la „Dacă rămâne timp”.
 - Lecția de test și lecția „ulei aprins” se verifică / înlocuiesc când redactăm conținutul real.
+
+### Logo nou (30.11.2026, înainte de etapa 5)
+- `BRANDING.md` adăugat în proiect (copiat identic din kit-ul autorului); iconițele kit-ului în `src/assets/brand/`.
+- `components/Logo.tsx` rescris: mâna din kit (SVG inline) în locul bifei; textul „Eu Știu!” cu Plus Jakarta Sans 800
+  (clasa `font-brand` din `index.css`); variante `dark` / `light`, mărimi `sm` / `md` / `lg`; `LogoMark` = doar iconița.
+- Logo-ul apare în header (ca înainte) și acum și în footer (în locul textului simplu).
+- `public/favicon.svg` înlocuit cu favicon-ul din kit (mâna albă pe portocaliu).
+- Dependență nouă: `@fontsource/plus-jakarta-sans` (doar grosimea 800, importată în `main.tsx`).
 
 ### Schimbare de poziționare (18.11.2026, după etapa 1)
 Platforma devine una de pregătire prin scenarii ipotetice, cu Simulatorul de scenarii ca funcție principală (vezi SYSTEM, SCOPE, DECIZII 8–12).
