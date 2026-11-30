@@ -595,6 +595,12 @@ ordonare cu tragere de mouse + săgeți, imagine adnotată, lecție terminată c
   `index.css`, culorile de stare, tipografia (Inter + Plus Jakarta Sans), butoanele, colțurile, umbrele, lățimile, iconițele
   (emoji), ilustrațiile, animațiile și accesibilitatea. Informațiile din kit care nu se aplică au fost înlocuite.
 
+### Fundal alb la tragerea peste margine (30.11.2026, găsit de autor)
+- Când pagina era trasă peste capăt (efectul „elastic” din Chrome/Safari), apărea fundal alb deasupra header-ului /
+  sub footer. Reparat în `index.css`: efectul e oprit (`overscroll-behavior-y: none` pe `html` și `body`), iar fundalul din
+  spate (`html`) e `navy-900`, culoarea header-ului, pentru browserele care îl arată totuși. Paginile păstrează fundalul
+  deschis. În `index.html`: `<meta name="theme-color" content="#0b223d">` — bara browserului pe telefon are culoarea header-ului.
+
 ### Schimbare de poziționare (18.11.2026, după etapa 1)
 Platforma devine una de pregătire prin scenarii ipotetice, cu Simulatorul de scenarii ca funcție principală (vezi SYSTEM, SCOPE, DECIZII 8–12).
 Aplicat deja pe site: textele din Home (hero „Ghidurile îți spun ce să faci. «Eu Știu!» te pregătește să reacționezi”, buton „Începe să exersezi”, secțiunea

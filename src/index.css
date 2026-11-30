@@ -51,7 +51,15 @@
   }
 }
 
+/* La tragerea peste marginea paginii („elastic”) nu mai apare fundal alb: efectul e oprit, iar dacă un browser
+   îl arată totuși, în spate e albastrul închis al header-ului. Paginile au în continuare fundalul deschis (body). */
+html {
+  background-color: var(--color-navy-900);
+  overscroll-behavior-y: none;
+}
+
 body {
+  overscroll-behavior-y: none;
   background-color: var(--color-surface);
   color: var(--color-navy-950);
 }
