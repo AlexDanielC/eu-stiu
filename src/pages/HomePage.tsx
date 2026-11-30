@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CategoryGrid } from '../components/CategoryGrid';
+import { HeroIllustration } from '../components/hero/HeroIllustration';
 
 const features = [
   { icon: '🎯', title: 'Scenarii din viața reală', text: 'Te pui în situație și alegi ce faci, în loc să citești varianta ideală.' },
@@ -11,8 +12,16 @@ const features = [
 export function HomePage() {
   return (
     <>
-      <section className="bg-navy-900 text-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-[1.4fr_1fr] md:items-center md:py-20">
+      <section className="relative overflow-hidden bg-navy-900 text-white">
+        {/* fundal discret: un model de puncte + o lumină caldă în colț */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{ backgroundImage: 'radial-gradient(rgba(214, 226, 240, 0.09) 1px, transparent 1px)', backgroundSize: '22px 22px' }}
+          aria-hidden="true"
+        />
+        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-accent-500/10 blur-3xl" aria-hidden="true" />
+
+        <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-14 md:grid-cols-[1.25fr_1fr] md:items-center md:py-20">
           <div>
             <p className="inline-flex rounded-full bg-navy-800 px-3 py-1 text-sm font-medium text-accent-400">
               Gratuit · În limba română
@@ -40,13 +49,9 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-navy-800 p-6 shadow-xl">
-            <p className="text-sm font-semibold uppercase tracking-wide text-navy-300">În caz de urgență</p>
-            <p className="mt-2 text-6xl font-extrabold text-accent-400">112</p>
-            <p className="mt-3 leading-relaxed text-navy-100">
-              Platforma completează resursele oficiale, nu le înlocuiește. Pentru dezastre majore, urmează
-              instrucțiunile autorităților.
-            </p>
+          <div>
+            <HeroIllustration />
+            <Emergency112 />
           </div>
         </div>
       </section>
@@ -76,5 +81,18 @@ export function HomePage() {
         </ul>
       </section>
     </>
+  );
+}
+
+/** „În caz de urgență: 112” — card mic sub ilustrație. */
+function Emergency112() {
+  return (
+    <div className="mx-auto mt-8 flex max-w-md items-center gap-4 rounded-2xl border border-navy-700 bg-navy-800/70 p-4 backdrop-blur-sm">
+      <span className="text-4xl font-extrabold leading-none text-accent-400">112</span>
+      <p className="text-sm leading-snug text-navy-100">
+        <span className="block text-xs font-semibold uppercase tracking-wide text-navy-300">În caz de urgență</span>
+        Platforma completează resursele oficiale, nu le înlocuiește. Pentru dezastre majore, urmează instrucțiunile autorităților.
+      </p>
+    </div>
   );
 }

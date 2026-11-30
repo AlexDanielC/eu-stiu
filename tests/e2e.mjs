@@ -39,6 +39,8 @@ const TESTS = [
       const title = await textOf(s.page, 'h1');
       expect(title?.includes(h1), `${path}: titlul h1 e „${title}”, mă așteptam la „${h1}”`);
       await checkLayoutAndA11y(s.page).catch((e) => { throw new Error(`${path}: ${e.message}`); });
+      const select = await s.page.evaluate(() => getComputedStyle(document.body).userSelect);
+      expect(select === 'none', `${path}: textul paginii se poate selecta (user-select: ${select})`);
       expect(s.errors.length === 0, `${path}: erori în consolă: ${s.errors.join(' | ')}`);
       await s.close();
     }
@@ -100,6 +102,8 @@ const TESTS = [
   ['Cont: validări, înregistrare, parolă nesalvată în clar, ieșire, login', async ({ browser, url, viewport }) => {
     const s = await openPage(browser, url, viewport);
     await s.go('/inregistrare');
+    const inputSelect = await s.page.$eval('form input', (el) => getComputedStyle(el).userSelect);
+    expect(inputSelect !== 'none', 'câmpurile de formular nu se mai pot selecta');
     await s.page.click('form button[type=submit]');
     const errors = await s.page.$$eval('[aria-invalid=true]', (els) => els.length);
     expect(errors >= 4, `formularul gol ar trebui să arate erori la toate câmpurile (are ${errors})`);

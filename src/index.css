@@ -30,6 +30,7 @@
   --animate-pop: pop 0.35s ease-out both;
   --animate-shake: shake 0.4s ease-in-out both;
   --animate-urgent: urgent 1s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(10px); }
@@ -44,6 +45,10 @@
     0%, 100% { transform: none; }
     20%, 60% { transform: translateX(-5px); }
     40%, 80% { transform: translateX(5px); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
   }
   @keyframes urgent {
     0%, 100% { opacity: 1; }
@@ -75,8 +80,10 @@ body {
   outline: none;
 }
 
-/* Conținutul blocurilor nu se poate selecta, copia sau trage (cerința autorului): selecția accidentală
-   la apăsări repetate încurca blocurile interactive. Pe iPhone dispare și meniul de la „ține apăsat”. */
+/* Textul site-ului nu se poate selecta / evidenția și imaginile nu se pot trage (cerința autorului): selecția
+   accidentală la apăsări repetate încurca paginile. Pe iPhone dispare și meniul de la „ține apăsat”.
+   Câmpurile de formular rămân selectabile, ca textul scris să poată fi selectat, copiat și lipit. */
+body,
 .no-select,
 .no-select * {
   -webkit-user-select: none;
@@ -84,8 +91,17 @@ body {
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
-.no-select img {
+img,
+svg {
   -webkit-user-drag: none;
+}
+input,
+textarea,
+select,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 /* Blocurile lecțiilor apar animat când ajung pe ecran (src/blocks/BlockView.tsx) — doar cu animații permise */

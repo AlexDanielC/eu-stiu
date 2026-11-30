@@ -601,6 +601,21 @@ ordonare cu tragere de mouse + săgeți, imagine adnotată, lecție terminată c
   spate (`html`) e `navy-900`, culoarea header-ului, pentru browserele care îl arată totuși. Paginile păstrează fundalul
   deschis. În `index.html`: `<meta name="theme-color" content="#0b223d">` — bara browserului pe telefon are culoarea header-ului.
 
+### Banner nou pe pagina principală + fără selecție de text pe tot site-ul (30.11.2026)
+- **Banner (hero) refăcut** la cererea autorului („prea simplu”), fără video / animații grele — doar HTML/CSS/SVG.
+  Au fost construite două variante pentru comparație („Ilustrație mare” și „Scenariu în acțiune”); autorul a ales
+  **ilustrația**, cealaltă a fost ștearsă.
+  - `components/hero/HeroIllustration.tsx` (nou): mâna din logo în centru, cu o lumină caldă în spate; cele 6 teme
+    (iconița + numele scurt al categoriei, din datele categoriilor) pe o „orbită”, plutind ușor (`animate-float`, oprit la
+    „mișcare redusă”); numele temelor se ascund pe ecrane foarte mici.
+  - `HomePage.tsx`: fundal cu model discret de puncte + lumină caldă în colț; cardul 112 a devenit mai compact, sub ilustrație.
+    Textul și butoanele din stânga au rămas neschimbate.
+- **Fără selecție de text pe tot site-ul** (cerința autorului; înainte era doar în blocurile lecțiilor): `user-select: none`
+  pe `body`, imaginile nu se mai pot trage, fără meniul „ține apăsat” pe iPhone. **Câmpurile de formular rămân selectabile**
+  (altfel nu s-ar mai putea selecta / lipi textul scris). Testele verifică ambele lucruri.
+  Limitare de știut: blochează evidențierea accidentală, dar nu e o protecție reală împotriva copierii (textul rămâne în
+  codul paginii).
+
 ### Schimbare de poziționare (18.11.2026, după etapa 1)
 Platforma devine una de pregătire prin scenarii ipotetice, cu Simulatorul de scenarii ca funcție principală (vezi SYSTEM, SCOPE, DECIZII 8–12).
 Aplicat deja pe site: textele din Home (hero „Ghidurile îți spun ce să faci. «Eu Știu!» te pregătește să reacționezi”, buton „Începe să exersezi”, secțiunea
