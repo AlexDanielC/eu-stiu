@@ -157,7 +157,9 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 22. **Branding (30.11.2026):** kit-ul vizual e în `BRANDING.md` (+ `src/assets/brand/`), dar din el se aplică **doar logo-ul**
     (mâna ridicată pe pătrat portocaliu, componenta `<Logo variant="dark|light" size="sm|md|lg" />`), **favicon-ul** și
     **fontul textului „Eu Știu!” din logo** (Plus Jakarta Sans 800, inclus în proiect prin `@fontsource`, fără Google Fonts).
-    Restul site-ului (culori, fonturi, emoji, componente) rămâne cum e — decizia autorului.
+    Restul site-ului (culori, emoji, componente) rămâne cum e — decizia autorului. Tot textul site-ului folosește **Inter**,
+    inclus în proiect (`@fontsource/inter`), ca să arate la fel pe orice dispozitiv (cerința autorului, 30.11.2026).
+    `BRANDING.md` a fost rescris ca să descrie aspectul **real** al platformei.
 
 ## ROADMAP
 > Replanificat la 29.11.2026. „Etapele” nu sunt date fixe: termenul de predare nu e stabilit, autorul lucrează
@@ -586,6 +588,12 @@ ordonare cu tragere de mouse + săgeți, imagine adnotată, lecție terminată c
 - Logo-ul apare în header (ca înainte) și acum și în footer (în locul textului simplu).
 - `public/favicon.svg` înlocuit cu favicon-ul din kit (mâna albă pe portocaliu).
 - Dependență nouă: `@fontsource/plus-jakarta-sans` (doar grosimea 800, importată în `main.tsx`).
+- **Inter inclus în proiect** (`@fontsource/inter`, grosimile 400–800): înainte fontul Inter era doar cerut în CSS, dar nu era
+  încărcat, așa că textul apărea cu fontul sistemului (San Francisco / Segoe UI / Roboto) — arăta diferit de la un dispozitiv
+  la altul. Acum arată identic peste tot.
+- **`BRANDING.md` rescris** după aspectul real al platformei: logo (componenta, mărimi, culori, fișiere), paleta din
+  `index.css`, culorile de stare, tipografia (Inter + Plus Jakarta Sans), butoanele, colțurile, umbrele, lățimile, iconițele
+  (emoji), ilustrațiile, animațiile și accesibilitatea. Informațiile din kit care nu se aplică au fost înlocuite.
 
 ### Schimbare de poziționare (18.11.2026, după etapa 1)
 Platforma devine una de pregătire prin scenarii ipotetice, cu Simulatorul de scenarii ca funcție principală (vezi SYSTEM, SCOPE, DECIZII 8–12).
