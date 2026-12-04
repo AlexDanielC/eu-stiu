@@ -14,9 +14,13 @@ interface Cache {
   progress: LessonProgress[];
   results: ScenarioResult[];
   rounds: RoundRecord[];
+  /** Planul de urgență, așa cum e salvat (JSON); null = contul nu are plan. Îl citește PlanRepository. */
+  plan: unknown;
+  /** Planul nu s-a putut încărca → nu-l suprascriem cu unul gol. */
+  planFailed: boolean;
 }
 
-export const cache: Cache = { userId: null, progress: [], results: [], rounds: [] };
+export const cache: Cache = { userId: null, progress: [], results: [], rounds: [], plan: null, planFailed: false };
 
 // ——— Starea legăturii cu serverul (pentru avertisment) ———
 
@@ -111,22 +115,24 @@ export const rows = {
 export async function loadUserData(userId: string): Promise<void> {
   clearUserData();
   cache.userId = userId;
-  const [progress, results, rounds] = await Promise.all([
+  const [progress, results, rounds, plan] = await Promise.all([
     supabase.from('lesson_progress').select('*').eq('user_id', userId),
     supabase.from('scenario_results').select('*').eq('user_id', userId),
     supabase.from('rounds').select('*').eq('user_id', userId).order('finished_at', { ascending: false }).limit(200),
+    supabase.from('plans').select('data').eq('user_id', userId).maybeSingle(),
   ]);
   if (cache.userId !== userId) return; // între timp s-a schimbat contul
-  const error = progress.error ?? results.error ?? rounds.error;
+  const error = progress.error ?? results.error ?? rounds.error ?? plan.error;
   if (error) {
     console.error('Datele contului nu s-au putut încărca:', error);
     setStatus('error');
-    return;
   }
-  cache.progress = (progress.data as ProgressRow[]).map(rows.progressFrom);
-  cache.results = (results.data as ResultRow[]).map(rows.resultFrom);
-  cache.rounds = (rounds.data as RoundRow[]).map(rows.roundFrom);
-  setStatus('ok');
+  if (!progress.error) cache.progress = (progress.data as ProgressRow[]).map(rows.progressFrom);
+  if (!results.error) cache.results = (results.data as ResultRow[]).map(rows.resultFrom);
+  if (!rounds.error) cache.rounds = (rounds.data as RoundRow[]).map(rows.roundFrom);
+  cache.plan = plan.error ? null : (plan.data as { data: unknown } | null)?.data ?? null;
+  cache.planFailed = Boolean(plan.error);
+  if (!error) setStatus('ok');
 }
 
 export function clearUserData(): void {
@@ -134,5 +140,7 @@ export function clearUserData(): void {
   cache.progress = [];
   cache.results = [];
   cache.rounds = [];
+  cache.plan = null;
+  cache.planFailed = false;
   setStatus('ok');
 }

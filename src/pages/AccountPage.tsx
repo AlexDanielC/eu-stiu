@@ -10,7 +10,6 @@ import { formatDate, formatDateTime } from '../utils/format';
 const upcoming = [
   { icon: '📊', title: 'Scor de pregătire', text: 'Cât de pregătit ești, pe fiecare categorie, cu grafice.' },
   { icon: '🏅', title: 'Insigne', text: 'Le câștigi exersând scenarii și terminând lecții.' },
-  { icon: '🎒', title: 'Plan de urgență', text: 'Contacte, puncte de întâlnire și trusa ta de urgență.' },
 ];
 
 export function AccountPage() {
@@ -89,8 +88,17 @@ export function AccountPage() {
         </section>
       </div>
 
+      <Link to="/plan" className="mt-10 flex items-center gap-4 rounded-3xl bg-gradient-to-br from-accent-500 to-accent-600 p-5 text-navy-950 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <span className="text-4xl" aria-hidden="true">🎒</span>
+        <span className="flex-1">
+          <span className="block text-lg font-bold">Planul meu de urgență</span>
+          <span className="block text-sm font-medium">Contacte, puncte de întâlnire, rucsacul de urgență și „Casa mea”.</span>
+        </span>
+        <span className="font-bold" aria-hidden="true">→</span>
+      </Link>
+
       <h2 className="mt-10 text-xl font-bold text-navy-900">În curând aici</h2>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
         {upcoming.map((item) => (
           <li key={item.title} className="rounded-2xl border border-dashed border-navy-200 bg-white p-5">
             <span className="text-2xl" aria-hidden="true">{item.icon}</span>

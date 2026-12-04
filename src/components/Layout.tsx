@@ -4,9 +4,11 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { ErrorBoundary } from './ErrorBoundary';
 import { SyncBanner } from './SyncBanner';
+import { usePlanSync } from '../hooks/usePlan';
 
 export function Layout() {
   const { pathname } = useLocation();
+  usePlanSync();
 
   useEffect(() => {
     window.scrollTo(0, 0);

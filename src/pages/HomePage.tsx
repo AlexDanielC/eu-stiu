@@ -68,6 +68,23 @@ export function HomePage() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-4 pb-14" aria-labelledby="plan-titlu">
+        <Link to="/plan" className="group relative flex flex-col gap-5 overflow-hidden rounded-3xl bg-navy-900 p-6 text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:flex-row sm:items-center sm:p-8">
+          <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-accent-500/25 blur-3xl" />
+          <span className="flex gap-2 text-4xl sm:text-5xl" aria-hidden="true">
+            {['📞', '📍', '🎒', '🏠'].map((icon, i) => (
+              <span key={icon} className="motion-safe:animate-float" style={{ animationDelay: `${i * 0.4}s` }}>{icon}</span>
+            ))}
+          </span>
+          <span className="relative flex-1">
+            <span className="block text-sm font-bold uppercase tracking-wide text-accent-400">Nou · Planul meu</span>
+            <span id="plan-titlu" className="mt-1 block text-2xl font-extrabold sm:text-3xl">Fă-ți planul de urgență în 4 pași</span>
+            <span className="mt-1 block text-navy-100">Pe cine suni, unde vă întâlniți, ce e în rucsac și unde sunt robinetele. Cu card de portofel și memento pentru ce expiră.</span>
+          </span>
+          <span className="relative self-start rounded-2xl bg-accent-500 px-5 py-3 font-bold text-navy-950 group-hover:bg-accent-400 sm:self-center">Încearcă acum →</span>
+        </Link>
+      </section>
+
       <section className="mx-auto max-w-6xl px-4" aria-labelledby="cum-titlu">
         <h2 id="cum-titlu" className="text-3xl font-bold text-navy-900">Cum funcționează</h2>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

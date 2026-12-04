@@ -2,6 +2,7 @@ import type { AuthError, User as AuthUser } from '@supabase/supabase-js';
 import type { PublicUser } from '../types';
 import { supabase } from '../lib/supabase';
 import { ProfileRepository } from '../repositories/ProfileRepository';
+import { PlanRepository } from '../repositories/PlanRepository';
 import { clearUserData, loadUserData } from '../repositories/userData';
 import { normalizeEmail } from '../utils/validation';
 
@@ -75,6 +76,7 @@ export const authService = {
   },
 
   async logout(): Promise<void> {
+    PlanRepository.flush(); // o modificare a planului încă netrimisă pleacă înainte de ieșire
     clearUserData();
     // „local”: sesiunea se șterge din browser imediat, înaintea cererii la server; celelalte dispozitive rămân conectate.
     const { error } = await supabase.auth.signOut({ scope: 'local' });

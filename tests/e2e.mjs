@@ -27,6 +27,7 @@ const PAGES = [
   ['/exerseaza', 'Scenarii aleatorii'],
   ['/autentificare', 'Autentificare'],
   ['/inregistrare', 'Creează cont'],
+  ['/plan', 'Planul de urgență al familiei'],
 ];
 
 /** Fiecare test primește { browser, url, viewport, name } și aruncă o eroare dacă ceva nu e în regulă. */
@@ -704,7 +705,192 @@ const TESTS = [
     expect(s.dbWrites.length === 0, `progresul s-a salvat fără cont: ${s.dbWrites.join(', ')}`);
     await s.close();
   }],
+
+  // ——— Planul meu (etapa 5b) ———
+  ['Plan: fără cont — ghid, contact, rucsac, „Casa mea”; planul de test rămâne în browser', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/plan');
+    expect((await bodyText(s.page)).includes('Încearcă liber!'), 'fără cont nu apare bannerul „Mod de test”');
+    await clickText(s.page, /Începe planul/);
+    await addContact(s.page, 'Mama', '0722 123 456');
+    await addContact(s.page, '', '0722 12'); // număr românesc incomplet → eroare
+    expect((await bodyText(s.page)).includes('are 10 cifre'), 'numărul românesc incomplet nu e semnalat');
+    await addContact(s.page, 'Unchiul (Germania)', '+49 (151) abc 2345 6789'); // filtrul păstrează doar cifre, spații, +
+    await s.page.waitForFunction(() => document.body.innerText.includes('+49 151 2345 6789'));
+    if (!viewport.isMobile) expect((await bodyText(s.page)).includes('Principal'), 'primul contact nu devine principal');
+    await clickText(s.page, /Mai departe/);
+    await clickText(s.page, /Mai departe/);
+    await s.page.waitForFunction(() => document.body.innerText.includes('produse în rucsac'));
+    await toggleKitItem(s.page, 'Lanternă');
+    await s.page.waitForFunction(() => document.body.innerText.includes('1 din 25 produse în rucsac'));
+    await clickText(s.page, /Mai departe/);
+    const homeInput = await s.page.waitForSelector('main li input');
+    await homeInput.type('Lângă contor');
+    await s.page.waitForFunction(() => document.body.innerText.includes('1 din 6 locuri știute'));
+    await checkLayoutAndA11y(s.page);
+    await clickText(s.page, /Termină/);
+    await clickText(s.page, /Vezi panoul/);
+    await s.page.waitForFunction(() => document.body.innerText.includes('completat'));
+
+    const saved = await storage(s.page, 'guestPlan');
+    expect(saved?.contacts?.[0]?.phone === '0722 123 456' && saved.contacts[0].isPrimary, 'contactul nu s-a salvat în planul de test');
+    expect(saved.kitItems.some((i) => i.name === 'Lanternă' && i.checked) && saved.wizardDone, 'rucsacul / ghidul nu s-au salvat');
+    await s.go('/plan');
+    expect((await bodyText(s.page)).includes('Mama'), 'după reîncărcare planul de test se pierde');
+    expect(s.dbWrites.length === 0, `planul de test s-a trimis la server: ${s.dbWrites.join(', ')}`);
+    await checkLayoutAndA11y(s.page);
+    await s.close();
+  }],
+
+  ['Plan: puncte de întâlnire — județ, localitate cu diacritice, hartă cu marcaj', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await seedGuestPlan(s, { wizardDone: true });
+    await clickText(s.page, /Puncte de întâlnire/);
+    await clickText(s.page, /Alege locul/);
+    await s.page.type('input[placeholder^="ex. Parcul"]', 'Parcul din fața blocului');
+    await s.page.waitForFunction(() => document.querySelectorAll('main select option').length > 40);
+    await s.page.select('main select', 'Timiș');
+    const locality = await s.page.waitForSelector('input[role=combobox]:not([disabled])');
+    await locality.type('timisoara');
+    const option = await s.page.waitForSelector('[role=listbox] button');
+    expect((await option.evaluate((el) => el.textContent)) === 'Timișoara', 'căutarea fără diacritice nu găsește „Timișoara”');
+    await option.click();
+    await s.page.waitForSelector('.leaflet-marker-icon');
+    await clickText(s.page, /Salvează punctul/);
+    await s.page.waitForFunction(() => document.body.innerText.includes('Timișoara, Timiș'));
+    const point = (await storage(s.page, 'guestPlan')).meetingPoints[0];
+    expect(point.type === 'langa-casa' && Math.abs(point.lat - 45.75) < 0.2 && Math.abs(point.lng - 21.23) < 0.2, `coordonatele punctului sunt greșite: ${JSON.stringify(point)}`);
+    await s.close();
+  }],
+
+  ['Plan: produse expirate — punct roșu în meniu, alerte, fișier de calendar', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    const day = (offset) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    await seedGuestPlan(s, { wizardDone: true }, (plan, d) => {
+      plan.kitItems[0].checked = true;
+      plan.kitItems[0].expiresAt = d.expired;
+      plan.kitItems[1].expiresAt = d.soon;
+      plan.kitItems[2].expiresAt = d.later;
+    }, { expired: day(-3), soon: day(10), later: day(200) });
+    const text = await bodyText(s.page);
+    expect(text.includes('Ai produse expirate în rucsac') && text.includes('a expirat acum 3 zile') && text.includes('expiră în 10 zile'), 'alertele de expirare lipsesc sau sunt greșite');
+    expect(!text.includes('în 200'), 'un produs care expiră peste 200 de zile apare la „curând”');
+    const navAlert = await s.page.evaluate(() => document.querySelector('header')?.innerText.includes('2 produse expiră sau au expirat')
+      || [...document.querySelectorAll('header .sr-only')].some((el) => el.textContent.includes('2 produse')));
+    expect(navAlert, 'meniul nu anunță produsele care expiră');
+    await s.page.evaluate(() => {
+      window.__downloads = [];
+      const original = URL.createObjectURL;
+      URL.createObjectURL = (blob) => { window.__downloads.push(blob); return original.call(URL, blob); };
+      HTMLAnchorElement.prototype.click = function click() {};
+    });
+    await clickText(s.page, /Adaugă toate în calendar/);
+    const ics = await s.page.evaluate(() => window.__downloads[0]?.text());
+    expect(ics?.includes('BEGIN:VCALENDAR') && (ics.match(/BEGIN:VEVENT/g) ?? []).length === 2 && ics.includes('TRIGGER:-P7D'),
+      'fișierul de calendar e greșit');
+    await checkLayoutAndA11y(s.page);
+    await s.close();
+  }],
+
+  ['Plan: la crearea contului, planul de test se mută în cont (în baza de date)', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/plan');
+    await clickText(s.page, /Începe planul/);
+    await addContact(s.page, 'Vecina de la 3', '0733 000 111');
+    await s.page.waitForFunction(() => localStorage.getItem('eustiu.guestPlan')?.includes('0733 000 111'));
+    await registerUser(s);
+    await s.go('/plan');
+    const text = await bodyText(s.page);
+    expect(text.includes('Vecina de la 3') && !text.includes('Încearcă liber!'), 'planul de test nu s-a mutat în cont');
+    expect((await storage(s.page, 'guestPlan')) === null, 'planul de test a rămas în browser după mutare');
+    const rows = (await db(s.page, 'plans')).rows;
+    expect(rows.length === 1 && rows[0].data.contacts[0].phone === '0733 000 111', `planul nu e în baza de date: ${JSON.stringify(rows)}`);
+    await s.close();
+  }],
+
+  ['Plan: cont cu plan + plan de test diferit → utilizatorul alege pe care îl păstrează', async ({ browser, url, viewport, name }) => {
+    if (name !== 'desktop') return 'doar pe desktop (același mecanism)';
+    const s = await openPage(browser, url, viewport);
+    const credentials = await step('înregistrare', () => registerUser(s));
+    await step('planul din cont', async () => {
+      await s.go('/plan');
+      await clickText(s.page, /Începe planul/);
+      await addContact(s.page, 'Din cont', '0711 111 111');
+      await s.page.waitForFunction(() => document.body.innerText.includes('Din cont'));
+      await wait(1200); // salvarea pleacă după o scurtă pauză
+      await s.page.waitForNetworkIdle({ idleTime: 300 });
+    });
+    await step('ieșirea din cont', async () => {
+      await s.page.evaluate(() => [...document.querySelectorAll('header button')].find((b) => /Ieși/.test(b.textContent)).click());
+      await s.page.waitForFunction(() => location.pathname.endsWith('/eu-stiu/'));
+    });
+    await step('planul de test', async () => {
+      await s.go('/plan');
+      await clickText(s.page, /Începe planul/);
+      await addContact(s.page, 'Din test', '0722 222 222');
+      await s.page.waitForFunction(() => localStorage.getItem('eustiu.guestPlan')?.includes('Din test'));
+    });
+    await step('autentificarea', async () => {
+      await s.go('/autentificare');
+      const inputs = await s.page.$$('form input');
+      await inputs[0].type(credentials.email);
+      await inputs[1].type(credentials.password);
+      await s.page.click('form button[type=submit]');
+      await s.page.waitForFunction(() => location.pathname.endsWith('/cont') || document.querySelector('[role=alert]'));
+      expect(s.page.url().endsWith('/cont'), `autentificarea a eșuat: ${await textOf(s.page, '[role=alert]')}`);
+    });
+    await step('alegerea', async () => {
+      await s.go('/plan');
+      expect((await bodyText(s.page)).includes('Ai două planuri'), 'nu apare alegerea între cele două planuri');
+      await clickText(s.page, /Păstrez planul de test/);
+      await s.page.waitForFunction(() => !document.body.innerText.includes('Ai două planuri'));
+    });
+    const rows = (await db(s.page, 'plans')).rows;
+    expect(rows[0]?.data.contacts[0]?.name === 'Din test', 'planul ales nu a înlocuit planul din cont');
+    expect((await storage(s.page, 'guestPlan')) === null, 'planul de test a rămas în browser după alegere');
+    await s.close();
+  }],
 ];
+
+/** Rulează un pas al unui test lung; la eroare, mesajul spune în ce pas a picat. */
+async function step(label, run) {
+  try {
+    return await run();
+  } catch (error) {
+    throw new Error(`[pasul „${label}”] ${error.message}`);
+  }
+}
+
+/** Adaugă un contact din formularul de jos al secțiunii Contacte. */
+async function addContact(page, name, phone) {
+  const forms = await page.$$('main form');
+  const form = forms[forms.length - 1];
+  const [nameInput, phoneInput] = await form.$$('input:not([type=radio])');
+  await nameInput.click({ clickCount: 3 });
+  await nameInput.type(name);
+  await phoneInput.click({ clickCount: 3 });
+  await phoneInput.type(phone);
+  await (await form.$('button[type=submit]')).click();
+  await wait(150);
+}
+
+async function toggleKitItem(page, name) {
+  await page.evaluate((n) => [...document.querySelectorAll('main button[aria-pressed]')].find((b) => b.textContent.includes(n)).click(), name);
+}
+
+/** Pune în browser un plan de test (plan gol + modificări) și deschide /plan. */
+async function seedGuestPlan(s, extra, change = () => {}, arg = null) {
+  await s.go('/plan');
+  await clickText(s.page, /Începe planul/);
+  await s.page.waitForFunction(() => localStorage.getItem('eustiu.guestPlan'));
+  await s.page.evaluate((patch, changeSource, changeArg) => {
+    const plan = { ...JSON.parse(localStorage.getItem('eustiu.guestPlan')), ...patch };
+    // eslint-disable-next-line no-new-func
+    new Function('plan', 'd', changeSource)(plan, changeArg);
+    localStorage.setItem('eustiu.guestPlan', JSON.stringify(plan));
+  }, extra, `(${change.toString()})(plan, d)`, arg);
+  await s.go('/plan');
+}
 
 const TEST_LESSON = '/categorii/incendii-si-casa/bucataria-si-stingatorul';
 

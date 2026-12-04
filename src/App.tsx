@@ -19,6 +19,7 @@ const PracticePage = page('PracticePage', () => import('./pages/PracticePage'));
 const AccountPage = page('AccountPage', () => import('./pages/AccountPage'));
 const AdminPage = page('AdminPage', () => import('./pages/AdminPage'));
 const NotFoundPage = page('NotFoundPage', () => import('./pages/NotFoundPage'));
+const PlanPage = page('PlanPage', () => import('./pages/PlanPage'));
 
 export function App() {
   const { ready } = useAuth();
@@ -35,6 +36,7 @@ export function App() {
         <Route path="exerseaza" element={<PracticePage />} />
         <Route path="autentificare" element={<LoginPage />} />
         <Route path="inregistrare" element={<RegisterPage />} />
+        <Route path="plan" element={<PlanPage />} />
         <Route path="cont" element={<RequireAuth><AccountPage /></RequireAuth>} />
         <Route path="admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
         <Route path="*" element={<NotFoundPage />} />

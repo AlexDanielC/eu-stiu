@@ -2,12 +2,16 @@ import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useLogout } from '../hooks/useLogout';
+import { usePlan } from '../hooks/usePlan';
+import { expiryAlerts } from '../services/planService';
 import { Logo } from './Logo';
 
 interface NavItem {
   to: string;
   label: string;
   end?: boolean;
+  /** Punct roșu: produse expirate / care expiră curând în rucsac. */
+  alert?: string;
 }
 
 function navClass({ isActive }: { isActive: boolean }): string {
@@ -25,6 +29,9 @@ export function Header() {
   const location = useLocation();
   const { user, isAdmin } = useAuth();
   const logout = useLogout();
+  const { plan } = usePlan();
+  const alerts = expiryAlerts(plan);
+  const alertCount = alerts.expired.length + alerts.soon.length;
 
   useEffect(() => {
     setOpen(false);
@@ -33,6 +40,7 @@ export function Header() {
   const items: NavItem[] = [
     { to: '/', label: 'Acasă', end: true },
     { to: '/categorii', label: 'Categorii' },
+    { to: '/plan', label: 'Planul meu', alert: alertCount ? `${alertCount} ${alertCount === 1 ? 'produs expiră' : 'produse expiră'} sau au expirat` : undefined },
     ...(user ? [{ to: '/cont', label: 'Contul meu' }] : []),
     ...(isAdmin ? [{ to: '/admin', label: 'Admin' }] : []),
   ];
@@ -48,7 +56,15 @@ export function Header() {
         {items.map((item) => (
           <li key={item.to}>
             <NavLink to={item.to} end={item.end} className={navClass}>
-              {item.label}
+              <span className="relative">
+                {item.label}
+                {item.alert && (
+                  <>
+                    <span aria-hidden="true" className="absolute -right-2.5 -top-1 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-navy-900 motion-safe:animate-urgent" />
+                    <span className="sr-only"> ({item.alert})</span>
+                  </>
+                )}
+              </span>
             </NavLink>
           </li>
         ))}

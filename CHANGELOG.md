@@ -10,6 +10,31 @@ folosește site-ul (sau ce contează pentru datele lui) — nu fiecare fișier m
 
 ---
 
+## 04.12.2026 — Planul meu de urgență
+*Etapa 5b*
+
+**Nou**
+- **„Planul meu”** în meniu: un ghid în 4 pași care te ajută să-ți faci planul de urgență al familiei, cu un rezumat
+  care se construiește pe ecran pe măsură ce completezi.
+- **Contacte:** 112 mereu primul, contactele tale cu avatare colorate, apel cu o atingere, contact principal ⭐.
+- **Puncte de întâlnire:** alegi județul și localitatea (toate localitățile din țară), apoi locul exact pe hartă.
+- **Rucsacul de urgență:** lista recomandată de Fii Pregătit; bifezi ce ai și rucsacul se umple. Poți pune data de
+  expirare și adăuga produse proprii.
+- **Casa mea:** unde sunt robinetele, tabloul electric, stingătorul, ieșirile și rucsacul — se aprind pe o casă ilustrată.
+- **Memento:** un punct roșu în meniu și o listă cu ce a expirat sau expiră în 30 de zile; „Adaugă în calendar”, cu
+  alertă cu o săptămână înainte.
+- **Card de portofel** (imagine pentru telefon sau de printat) și **planul complet pe A4**.
+- Poți încerca planul și fără cont; la crearea contului se mută automat în cont.
+- La final (și pe panou), platforma îți spune sincer cât de gata e planul și ce merită făcut mai întâi, cu un buton
+  care te duce direct acolo.
+- Numerele de telefon: doar cifre, din România sau din străinătate (cu prefixul țării).
+
+**Siguranță**
+- Planul se salvează doar în contul tău și doar tu îl poți vedea. Îl poți șterge oricând, definitiv.
+- „Cum îmi sunt protejate datele?”: explicații simple, întrebare cu întrebare, chiar pe pagina planului.
+
+---
+
 ## 04.12.2026 — Conturi reale și autentificare cu Google
 *Etapa 5a*
 
@@ -29,7 +54,7 @@ folosește site-ul (sau ce contează pentru datele lui) — nu fiecare fișier m
 **Siguranță**
 - Parola o verifică doar serverul; nu mai stă în browser.
 - Fiecare utilizator își vede doar datele lui; un vizitator fără cont nu vede nimic din baza de date.
-- Datele stau pe un server din Uniunea Europeană (Frankfurt).
+- Datele stau pe un server din Uniunea Europeană (Irlanda).
 
 **Reparat**
 - Două salvări rapide pentru aceeași lecție nu se mai pot suprascrie una pe alta.
