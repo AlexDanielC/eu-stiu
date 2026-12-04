@@ -5,6 +5,9 @@
 >
 > **Pentru agent, la reluarea lucrului:** citește întâi secțiunea **STARE PROIECT** (la final) — „Unde am rămas”,
 > „Mod de lucru”, jurnalul etapelor și „Următorul pas”. Restul fișierului e specificația de referință.
+>
+> Fișiere însoțitoare: **`DEZVOLTARE.md`** (ghid tehnic: servicii externe și setările lor, comenzi, publicare, teste,
+> ce mai e de configurat) · **`CHANGELOG.md`** (actualizările pe date, pe limba oricui) · `BRANDING.md` (aspectul vizual).
 
 ## SYSTEM
 Platformă web gratuită, în limba română, care **pregătește** oamenii pentru situații de urgență și situații dificile: incendii, cutremur,
@@ -54,13 +57,14 @@ Ulterior: Autoapărare (doar prevenție), Orientare și supraviețuire.
 | Teste (extra) | Teste end-to-end automate în `tests/` (`npm run test:e2e`), desktop + telefon, din etapa 3 |
 
 ## TECH STACK
-- React 18 + Vite + TypeScript (strict)
-- Tailwind CSS
-- React Router
-- Recharts
-- Persistență: localStorage, acces DOAR prin `src/repositories/*`
-- Parole: hash SHA-256 + salt cu Web Crypto API (limitare cunoscută: aplicație client-side, educațională)
-- Fără backend în v1
+> Actualizat 04.12.2026 (etapa 5a). Detalii, versiuni și setări: `DEZVOLTARE.md`.
+- React 18 + Vite + TypeScript (strict), Tailwind CSS 4, React Router 6
+- Conținutul (lecții, scenarii): JSON în `src/data/` (până la etapa 7)
+- Conturi + datele utilizatorilor: **Supabase** (Auth cu email + parolă și Google; Postgres cu reguli RLS), server în UE;
+  acces DOAR prin `src/repositories/*` și `services/authService.ts`
+- Preferințele browserului: localStorage (tot prin repositories)
+- Grafice (etapa 6): Recharts
+- Găzduire: GitHub Pages (site static), publicare prin GitHub Actions
 
 ## STRUCTURĂ FOLDERE
 ```
@@ -193,7 +197,7 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 | 6 | Dashboard (scor de pregătire, insigne, grafice) + căutare și filtre |
 | 7 | Editorul admin (lecții pe blocuri, scenarii, categorii); conținutul se mută în Supabase |
 | 8 | Conținut: restul categoriilor (scenarii + lecții) |
-| 9 | Teste, securitate (inclusiv React Router), accesibilitate, README final + emailuri (confirmare cont, resetare parolă) + criptarea completă a Planului („lacăt”) |
+| 9 | Teste, securitate (inclusiv React Router), accesibilitate, README final + emailuri (confirmare cont, resetare parolă; paginile „Am uitat parola” și „Schimbă parola”) + criptarea completă a Planului („lacăt”) |
 | Dacă rămâne timp | Blocuri extra, scenarii pe mai mulți pași, categorii noi (Autoapărare — doar prevenție, Orientare și supraviețuire) |
 
 ## STARE PROIECT (jurnal pe etape)
@@ -231,6 +235,8 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
   schimbare mare sau la un bug care atinge mai multe părți ale site-ului.
 - Verificare înainte de predare: `npm run build` + test vizual în Chrome (desktop și lățime de telefon) + consola fără erori.
 - Publicare: vezi „Etapa 2” (comanda `subtree push`); GitHub Actions construiește și publică automat în ~1 minut.
+- **Documentare la fiecare actualizare publicată:** intrare nouă, sus, în `CHANGELOG.md` (pe limba oricui); la orice
+  schimbare de configurare (Supabase, Google, publicare, servicii noi) se actualizează `DEZVOLTARE.md` — 04.12.2026.
 - **Comenzile npm se scriu mereu `npm.cmd` / `npx.cmd`** (PowerShell-ul autorului blochează `npm`) — 04.12.2026.
 - Local (`npm.cmd run dev`), site-ul stă la `http://localhost:5173/` — partea `/eu-stiu/` există doar pe GitHub Pages
   și la `npm.cmd run preview`.

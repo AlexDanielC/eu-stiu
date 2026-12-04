@@ -1,0 +1,86 @@
+# Jurnal de actualizări — „Eu Știu!”
+
+Ce s-a schimbat pe platformă, de la cea mai nouă actualizare la cea mai veche, pe limba oricui.
+Detaliile tehnice (fișiere, decizii, probleme găsite) sunt în `eustiu.md`, la etapa respectivă.
+Site-ul publicat: https://alexdanielc.github.io/eu-stiu/
+
+**Cum se completează:** la fiecare actualizare publicată se adaugă o intrare nouă **sus**, cu data, un titlu scurt
+și ce s-a schimbat, grupat pe: **Nou**, **Schimbat**, **Reparat**, **Siguranță**. Doar ce observă cineva care
+folosește site-ul (sau ce contează pentru datele lui) — nu fiecare fișier modificat.
+
+---
+
+## 04.12.2026 — Conturi reale și autentificare cu Google
+*Etapa 5a*
+
+**Nou**
+- Conturi reale, păstrate online: intri în cont de pe telefon sau de pe calculator și îți găsești progresul la lecții,
+  rezultatele la scenarii și rundele jucate.
+- „Continuă cu Google” pe paginile de autentificare și de înregistrare.
+- „Șterge contul și toate datele”, în Contul meu, cu o confirmare înainte.
+- Un avertisment galben apare sub meniu dacă serverul nu răspunde (de exemplu fără internet), ca să știi că progresul
+  s-ar putea să nu se salveze.
+
+**Schimbat**
+- Site-ul se încarcă mai repede: paginile mari (lecțiile, simulatorul) se descarcă doar când le deschizi.
+- „Ieși din cont” te scoate doar de pe dispozitivul curent; celelalte rămân conectate.
+- Conturile de test și progresul salvate înainte în browser au fost șterse (contul se face din nou, o singură dată).
+
+**Siguranță**
+- Parola o verifică doar serverul; nu mai stă în browser.
+- Fiecare utilizator își vede doar datele lui; un vizitator fără cont nu vede nimic din baza de date.
+- Datele stau pe un server din Uniunea Europeană (Frankfurt).
+
+**Reparat**
+- Două salvări rapide pentru aceeași lecție nu se mai pot suprascrie una pe alta.
+
+---
+
+## 30.11.2026 — Logo nou și pagină principală ilustrată
+
+**Nou**
+- Logo nou: mâna ridicată pe pătrat portocaliu, în meniu și în subsol; iconița din tab-ul browserului, pe albastru închis.
+- Pagina principală are o ilustrație: logo-ul în centru, cu cele 6 teme plutind în jurul lui.
+
+**Schimbat**
+- Textul arată la fel pe orice dispozitiv (fontul Inter e inclus în site).
+- Textul nu se mai poate selecta din greșeală (câmpurile de formular rămân selectabile).
+
+**Reparat**
+- Nu mai apare fundal alb când pagina e trasă peste margine, pe telefon.
+
+---
+
+## 29.11.2026 — Simulatorul de scenarii și lecțiile interactive
+*Etapele 3 și 4*
+
+**Nou**
+- **Simulatorul de scenarii:** runde de 5 scenarii inspirate din viața reală, cu 3–4 variante și cronometru. După fiecare
+  răspuns vezi consecința alegerii, varianta corectă și „De ce?”. Timpul expirat contează ca răspuns greșit.
+- Runde pe categorie sau „Scenarii aleatorii”, din toate categoriile; „Exersează doar ce ai greșit” și „Reia runda”.
+- Cronometrul se oprește cât ești plecat din tab; pe telefon, vibrații la 30 s și în ultimele 5 s (se pot opri).
+- **Lecții din blocuri interactive:** Text, Reține, Quiz, Ordonează pașii, Adevărat / Fals (cu glisare),
+  Găsește pericolele din imagine, Imagine adnotată.
+- Progresul la lecții: „Activități terminate X din Y”, capitolele terminate cu ✓, confetti la final.
+- Cu cont: „Ultimele tale încercări” și „Lecții terminate” în Contul meu; „✓ Rezolvat” la scenarii și „✓ Terminată” la lecții.
+- Lecție de test „Bucătăria și stingătorul”, cu câte un exemplu din fiecare tip de bloc.
+
+**Reparat**
+- Linkurile directe către o pagină (de exemplu o categorie) răspund corect pe GitHub Pages.
+- Ordinea titlurilor pe pagina Categorii și „Categorii” în traseul de navigare al lecției (accesibilitate).
+
+---
+
+## 18.11.2026 — Prima versiune publicată
+
+**Nou**
+- Platforma online, pe GitHub Pages.
+- Pagina principală, cele 6 categorii (în ordinea importanței), pagina de categorie și pagina de lecție cu capitole,
+  „Reține” și quiz.
+- Prima lecție: „Ce faci dacă ia foc uleiul în tigaie”.
+- Conturi (înregistrare, autentificare, Contul meu) și pagina de admin (deocamdată goală).
+- Pagina 404 ca mini-scenariu glumeț, cu insigna „Evacuare reușită”.
+
+**Schimbat**
+- Platforma a devenit una de **pregătire prin scenarii** („Ghidurile îți spun ce să faci. «Eu Știu!» te pregătește
+  să reacționezi”), nu o bibliotecă de ghiduri.

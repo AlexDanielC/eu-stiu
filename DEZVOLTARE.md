@@ -1,0 +1,150 @@
+# Ghid tehnic — „Eu Știu!”
+
+Tot ce trebuie știut ca să lucrezi la platformă: cu ce e construită, ce servicii externe folosește și cum sunt setate,
+comenzile, testele, publicarea și ce mai e de configurat. Se actualizează la fiecare schimbare de configurare.
+
+- **Ce s-a schimbat și când:** `CHANGELOG.md`
+- **Specificația, deciziile și jurnalul pe etape:** `eustiu.md`
+- **Aspectul vizual (logo, culori, fonturi):** `BRANDING.md`
+- **Prezentarea proiectului și pornirea rapidă:** `Readme.md`
+
+*Ultima actualizare: 04.12.2026 (etapa 5a).*
+
+---
+
+## 1. Pe scurt
+
+| | |
+|---|---|
+| Site publicat | https://alexdanielc.github.io/eu-stiu/ |
+| Cod — repo curs | `orosandrei/uvt-paia-2026`, branch `Daniel-Chișea`, folderul `Chișea Alex Daniel/Eu stiu` |
+| Cod — repo public | `AlexDanielC/eu-stiu` (din el se publică site-ul) |
+| Bază de date + conturi | Supabase, proiectul `eu-stiu`, regiunea Frankfurt (UE) |
+| Autentificare Google | Google Cloud, proiectul `Eu Stiu` |
+| Găzduire | GitHub Pages, publicare automată prin GitHub Actions |
+
+## 2. Cu ce e construită
+
+- **Interfață:** React 18 + TypeScript (strict) + Vite, Tailwind CSS 4, React Router 6.
+- **Conținut:** lecțiile și scenariile sunt fișiere JSON în `src/data/` (până la editorul admin, etapa 7).
+- **Date ale utilizatorilor + conturi:** Supabase (`@supabase/supabase-js`) — vezi secțiunea 4.
+- **Blocuri interactive:** `@dnd-kit` (tragere), `react-markdown` (text). Fonturi incluse: Inter, Plus Jakarta Sans.
+- **Teste:** Puppeteer (`puppeteer-core`) + `axe-core` (accesibilitate), în Chrome-ul instalat.
+
+Reguli de cod importante (detalii în `eustiu.md` → CONVENȚII):
+- Componentele nu ating direct stocarea: doar prin `src/repositories/`.
+- Fără `any`, fără `innerHTML` cu date de la utilizator. Texte în română, cod în engleză.
+
+## 3. Comenzi
+
+> Pe calculatorul autorului, comenzile se scriu cu **`npm.cmd`** / **`npx.cmd`** (PowerShell blochează `npm` simplu).
+> Toate se rulează din folderul `Eu stiu`.
+
+| Comandă | Ce face |
+|---|---|
+| `npm.cmd install` | Instalează dependențele (prima dată sau după ce se schimbă `package.json`) |
+| `npm.cmd run dev` | Pornește site-ul local la **http://localhost:5173/** (fără `/eu-stiu/`) |
+| `npm.cmd run build` | Construiește site-ul în `dist/` (+ copiile paginilor pentru linkuri directe) |
+| `npm.cmd run preview` | Servește build-ul la http://localhost:4173/eu-stiu/ |
+| `npm.cmd run test:e2e` | Build + toate testele (~3–4 minute) |
+| `node tests/e2e.mjs simulator` | Doar testele al căror nume conține „simulator” (după un build) |
+
+Testarea site-ului publicat (PowerShell): `$env:E2E_URL="https://alexdanielc.github.io/eu-stiu"; node tests/e2e.mjs`
+
+## 4. Supabase (bază de date și conturi)
+
+**Panou:** https://supabase.com/dashboard → proiectul `eu-stiu`.
+
+| Setare | Valoare | Unde |
+|---|---|---|
+| Project URL | `https://vasyzjgdmhljmsfxcjgr.supabase.co` | `src/config.ts` |
+| Cheia publishable | `sb_publishable_…` (publică prin natura ei) | `src/config.ts` |
+| Regiune | Central EU (Frankfurt) | — |
+| Confirm email | **oprit** (până la serviciul de email) | Authentication → Sign In / Providers → Email |
+| Site URL | `https://alexdanielc.github.io/eu-stiu/` | Authentication → URL Configuration |
+| Redirect URLs | `https://alexdanielc.github.io/eu-stiu/**`, `http://localhost:5173/**` | Authentication → URL Configuration |
+| Google | activat (Client ID + Client secret din Google Cloud) | Authentication → Sign In / Providers → Google |
+
+**Tabele** (create cu `supabase/schema.sql`, rulat o singură dată în SQL Editor):
+
+| Tabel | Ce ține |
+|---|---|
+| `profiles` | numele și rolul (`user` / `admin`) fiecărui cont; creat automat la înregistrare |
+| `lesson_progress` | progresul la fiecare lecție (blocuri terminate, scoruri la quiz) |
+| `scenario_results` | cel mai bun rezultat la fiecare scenariu |
+| `rounds` | rundele terminate (istoric) |
+
+Plus funcția `delete_own_account()` (butonul „Șterge contul”).
+
+**Siguranță:** fiecare tabel are reguli de acces (RLS) — un cont își vede și își modifică doar rândurile lui; vizitatorii
+fără cont nu au acces la nimic; rolul nu poate fi schimbat din site.
+
+> ⚠️ Cheia **secret / service_role** (`sb_secret_…`) **nu** se pune niciodată în proiect: ocolește toate regulile.
+> Parola bazei de date nu e necesară pentru site.
+
+**Operații de administrare** (SQL Editor):
+- Cont nou de admin:
+  ```sql
+  update public.profiles set role = 'admin'
+  where id = (select id from auth.users where email = 'adresa@exemplu.ro');
+  ```
+- Parolă uitată (până la emailuri — butonul „Send password recovery” din panou nu merge fără serviciu de email):
+  autorul setează o parolă nouă și i-o comunică utilizatorului (un buton „Schimbă parola” în site vine în etapa 9):
+  ```sql
+  update auth.users set encrypted_password = extensions.crypt('parola-temporara', extensions.gen_salt('bf'))
+  where email = 'adresa@exemplu.ro';
+  ```
+  (Cine intră cu Google nu are parolă de uitat.)
+- Schimbări în structura bazei: un fișier SQL nou în `supabase/` (ex. `supabase/002-plan.sql`), rulat o dată în SQL Editor,
+  notat aici și în `eustiu.md`.
+
+**Limite ale planului gratuit:** proiectul se pune pe **pauză după 7 zile fără activitate** (se repornește din panou,
+„Restore project”); emailurile incluse: doar 2 pe oră și doar către membrii echipei (de aceea sunt oprite).
+
+## 5. Google Cloud (autentificare cu Google)
+
+**Consolă:** https://console.cloud.google.com → proiectul `Eu Stiu` → Google Auth Platform.
+
+| Setare | Valoare |
+|---|---|
+| Tip client | Web application („Eu Stiu - site”) |
+| Authorized JavaScript origins | `https://alexdanielc.github.io`, `http://localhost:5173` |
+| Authorized redirect URIs | `https://vasyzjgdmhljmsfxcjgr.supabase.co/auth/v1/callback` |
+| Audience | External, aplicația **publicată** (oricine se poate autentifica) |
+| Date cerute | doar numele și emailul (nu e nevoie de verificarea aplicației) |
+
+Client secret stă **doar** în Supabase (secțiunea 4), nu în proiect.
+Pe pagina Google apare „continue to vasyzjgdmhljmsfxcjgr.supabase.co”; pentru „Eu Știu!” e nevoie de domeniu propriu (secțiunea 8).
+
+## 6. Publicare
+
+1. Commit pe branch-ul `Daniel-Chișea` (doar în folderul `Eu stiu`), după confirmarea autorului.
+   Înainte: verificat că emailul autorului nu apare în fișiere (repo-ul e public).
+2. `git push origin Daniel-Chișea`
+3. Din **rădăcina** repo-ului cursului:
+   ```
+   git -c core.quotePath=false subtree push --prefix "Chișea Alex Daniel/Eu stiu" eustiu main
+   ```
+   (Prima dată pe un calculator nou: `git remote add eustiu https://github.com/AlexDanielC/eu-stiu.git`.)
+4. GitHub Actions (`.github/workflows/deploy.yml`) construiește și publică site-ul în ~1 minut.
+5. Verificare: testele pe site-ul publicat (secțiunea 3).
+
+## 7. Teste
+
+- `tests/e2e.mjs` (testele) + `tests/helpers.mjs` (unelte comune). Fiecare test rulează pe desktop și pe telefon.
+- Testele cu cont creează conturi reale în Supabase (`test.…@exemplu.ro`) și **le șterg singure** la final.
+  Dacă un test e oprit la jumătate, poate rămâne un cont de test: se șterge din Authentication → Users.
+- Datele salvate se verifică direct în bază, cu sesiunea contului de test (`db()` în `helpers.mjs`).
+- Regulă: la o modificare mică se rulează doar testele acelui element; suita completă — la finalul etapei.
+- Ultimul rezultat: **53 trecute, 0 picate, 3 sărite** (04.12.2026, local și pe site-ul publicat).
+
+## 8. De configurat mai târziu
+
+| Ce | Când | Detalii |
+|---|---|---|
+| **Serviciu de email** | etapa 9 | Necesar pentru confirmarea contului și resetarea parolei. Variante: Brevo (gratuit, ~300 emailuri/zi, de pe o adresă Gmail dedicată — pot ajunge în Spam) sau domeniu propriu (emailuri de la `noreply@…`, ajung în Inbox). Pași: contul la furnizor → Supabase → Authentication → SMTP Settings (custom SMTP) → repornit „Confirm email” → pagină „Am uitat parola” în site. |
+| Domeniu propriu (opțional) | etapa 9 | Ex. `eustiu.ro` (~10–15 €/an): adresa site-ului, emailuri care nu ajung în Spam și numele „Eu Știu!” pe pagina Google. Necesită actualizarea adreselor din secțiunile 4 și 5. |
+| React Router 7 | etapa 9 | Repară o vulnerabilitate moderată (open redirect); risc practic mic la noi. |
+| Criptarea completă a Planului („lacăt”) | etapa 9 | Planul criptat pe dispozitiv, înainte de trimitere (decizia 26). |
+| Testele automat pe GitHub | etapa 9 | Să ruleze la fiecare publicare (GitHub Actions). |
+| Conținutul în Supabase | etapa 7 | Lecții, scenarii și imagini, pentru editorul admin. |
