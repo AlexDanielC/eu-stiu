@@ -1,21 +1,18 @@
 import type { RoundRecord } from '../types';
-import { readJson, writeJson } from '../utils/storage';
+import { supabase } from '../lib/supabase';
+import { cache, persist, rows } from './userData';
 
-const KEY = 'rounds';
-
-function readAll(): RoundRecord[] {
-  return readJson<RoundRecord[]>(KEY, []);
-}
-
+/** Rundele terminate: citite din memorie, salvate în Supabase (tabelul rounds). */
 export const RoundRepository = {
   /** Rundele utilizatorului, cele mai recente primele. */
   getByUser(userId: string): RoundRecord[] {
-    return readAll()
+    return cache.rounds
       .filter((round) => round.userId === userId)
       .sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
   },
 
   add(round: RoundRecord): void {
-    writeJson(KEY, [...readAll(), round]);
+    cache.rounds = [round, ...cache.rounds];
+    persist(`round:${round.id}`, () => supabase.from('rounds').insert(rows.roundTo(round)));
   },
 };

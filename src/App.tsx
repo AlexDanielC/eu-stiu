@@ -1,18 +1,28 @@
+import { lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
+import { LoadingScreen } from './components/LoadingScreen';
+import { useAuth } from './hooks/useAuth';
 import { RequireAdmin, RequireAuth } from './components/RequireAuth';
 import { HomePage } from './pages/HomePage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { CategoryPage } from './pages/CategoryPage';
-import { LessonPage } from './pages/LessonPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
-import { AccountPage } from './pages/AccountPage';
-import { AdminPage } from './pages/AdminPage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { PracticePage } from './pages/PracticePage';
+
+// Paginile mari (lecțiile cu blocuri interactive, simulatorul, contul, 404) se descarcă doar când sunt deschise,
+// ca prima încărcare a site-ului să fie mai rapidă (vezi <Suspense> din Layout).
+const page = <K extends string>(name: K, load: () => Promise<Record<K, () => JSX.Element | null>>) =>
+  lazy(() => load().then((module) => ({ default: module[name] })));
+const LessonPage = page('LessonPage', () => import('./pages/LessonPage'));
+const PracticePage = page('PracticePage', () => import('./pages/PracticePage'));
+const AccountPage = page('AccountPage', () => import('./pages/AccountPage'));
+const AdminPage = page('AdminPage', () => import('./pages/AdminPage'));
+const NotFoundPage = page('NotFoundPage', () => import('./pages/NotFoundPage'));
 
 export function App() {
+  const { ready } = useAuth();
+  if (!ready) return <LoadingScreen />;
   return (
     <Routes>
       <Route element={<Layout />}>

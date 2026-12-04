@@ -31,6 +31,8 @@
   --animate-shake: shake 0.4s ease-in-out both;
   --animate-urgent: urgent 1s ease-in-out infinite;
   --animate-float: float 6s ease-in-out infinite;
+  /* Ecranul de încărcare apare doar dacă încărcarea durează (altfel nu „clipește” la fiecare vizită) */
+  --animate-appear-late: appear 0.3s ease-out 0.4s both;
 
   @keyframes rise {
     from { opacity: 0; transform: translateY(10px); }
@@ -49,6 +51,10 @@
   @keyframes float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-8px); }
+  }
+  @keyframes appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
   @keyframes urgent {
     0%, 100% { opacity: 1; }

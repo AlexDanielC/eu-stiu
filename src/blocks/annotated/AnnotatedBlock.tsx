@@ -1,3 +1,4 @@
+import { INTERACTIVE_TYPES } from '../interactive';
 import { useEffect, useState } from 'react';
 import type { AnnotatedBlock as AnnotatedBlockData } from '../../types';
 import { assetUrl } from '../../utils/assets';
@@ -93,7 +94,7 @@ export const annotatedBlock: BlockDefinition<AnnotatedBlockData> = {
   label: 'Imagine adnotată',
   icon: '🖼️',
   description: 'O imagine cu puncte numerotate; la atingere, fiecare punct își arată explicația.',
-  interactive: false,
+  interactive: INTERACTIVE_TYPES.annotated,
   fields: [
     { key: 'title', label: 'Titlu', type: 'text' },
     { key: 'image', label: 'Imaginea', type: 'image', required: true },

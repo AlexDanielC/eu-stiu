@@ -1,4 +1,4 @@
-import type { Block, BlockType, Lesson } from '../types';
+import type { Block, BlockType } from '../types';
 import { annotatedBlock } from './annotated/AnnotatedBlock';
 import { hazardsBlock } from './hazards/HazardsBlock';
 import { keyPointsBlock } from './keyPoints/KeyPointsBlock';
@@ -39,8 +39,4 @@ export function isInteractive(block: Block): boolean {
   return isKnownBlock(block) && definitionOf(block).interactive;
 }
 
-/** Id-urile blocurilor interactive dintr-o lecție (cele care contează la terminare). */
-export function interactiveBlockIds(lesson: Lesson, chapterIndex?: number): string[] {
-  const chapters = chapterIndex === undefined ? lesson.chapters : lesson.chapters.slice(chapterIndex, chapterIndex + 1);
-  return chapters.flatMap((chapter) => chapter.blocks.filter(isInteractive).map((block) => block.id));
-}
+export { interactiveBlockIds } from './interactive';

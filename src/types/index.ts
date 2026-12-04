@@ -132,21 +132,12 @@ export interface Lesson {
 
 export type Role = 'user' | 'admin';
 
-export interface User {
+/** Contul autentificat, așa cum îl vede interfața (parola o verifică doar Supabase). */
+export interface PublicUser {
   id: string;
   name: string;
   email: string;
-  passwordHash: string;
-  salt: string;
   role: Role;
-  createdAt: string;
-}
-
-/** Utilizatorul fără date sensibile — ce se expune în interfață. */
-export type PublicUser = Omit<User, 'passwordHash' | 'salt'>;
-
-export interface Session {
-  userId: string;
   createdAt: string;
 }
 

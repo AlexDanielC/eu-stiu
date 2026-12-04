@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
 import {
   addTestCategory, answer, bodyText, checkLayoutAndA11y, clickText, expect, launchChrome, next, nextChapter, openPage, phase,
-  playRound, registerUser, storage, textOf, VIEWPORTS, wait,
+  db, deleteAccount, playRound, registerUser, storage, textOf, VIEWPORTS, wait,
 } from './helpers.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -109,9 +109,11 @@ const TESTS = [
     expect(errors >= 4, `formularul gol ar trebui să arate erori la toate câmpurile (are ${errors})`);
 
     const { email, password } = await registerUser(s);
-    const users = await storage(s.page, 'users');
-    expect(users.length === 1 && !JSON.stringify(users).includes(password), 'parola apare în clar în localStorage');
-    expect(users[0].role === 'user', 'contul nou nu are rolul „user”');
+    const saved = await s.page.evaluate(() => JSON.stringify({ ...localStorage }));
+    expect(!saved.includes(password), 'parola apare în clar în browser');
+    const profiles = await db(s.page, 'profiles');
+    expect(profiles.rows.length === 1 && profiles.rows[0].role === 'user' && profiles.rows[0].name === 'Test Automat',
+      `profilul contului nou e greșit: ${JSON.stringify(profiles.rows)}`);
 
     await clickText(s.page, /Ieși din cont/);
     await s.page.waitForFunction(() => location.pathname.endsWith('/eu-stiu/'));
@@ -145,6 +147,17 @@ const TESTS = [
     await s.page.click('form button[type=submit]');
     await s.page.waitForSelector('[role=alert]');
     expect((await textOf(s.page, '[role=alert]')).includes('Există deja'), 'emailul duplicat nu e semnalat');
+
+    // „Șterge contul”: după ștergere, autentificarea cu aceleași date nu mai merge.
+    s.cleanups.length = 0;
+    await deleteAccount(s, { email, password });
+    await s.go('/autentificare');
+    const login = await s.page.$$('form input');
+    await login[0].type(email);
+    await login[1].type(password);
+    await s.page.click('form button[type=submit]');
+    await s.page.waitForSelector('[role=alert]');
+    expect((await textOf(s.page, '[role=alert]')).includes('greșită'), 'contul șters încă permite autentificarea');
     await s.close();
   }],
 
@@ -154,7 +167,7 @@ const TESTS = [
     await s.go('/categorii/incendii-si-casa/ulei-aprins-in-tigaie');
     await answerChapterQuiz(s.page);
     expect((await bodyText(s.page)).includes('Scor:'), 'quiz-ul nu afișează scorul');
-    expect((await storage(s.page, 'lessonProgress')) === null, 'progresul s-a salvat fără cont');
+    expect(s.dbWrites.length === 0, `progresul s-a salvat fără cont: ${s.dbWrites.join(', ')}`);
     await s.close();
   }],
 
@@ -168,8 +181,8 @@ const TESTS = [
     await s.page.waitForFunction(() => document.body.innerText.toLowerCase().includes('capitolul 2 din 2'));
     await answerChapterQuiz(s.page);
     await s.page.waitForFunction(() => document.body.innerText.includes('Ai terminat lecția'));
-    const progress = await storage(s.page, 'lessonProgress');
-    expect(progress?.[0]?.completed === true, 'progresul salvat nu e „completed”');
+    const progress = (await db(s.page, 'lesson_progress')).rows;
+    expect(progress?.[0]?.completed === true, 'progresul salvat în baza de date nu e „completed”');
 
     await s.go('/categorii/incendii-si-casa');
     expect((await bodyText(s.page)).includes('✓ Terminată'), 'cardul lecției nu arată „✓ Terminată”');
@@ -308,7 +321,7 @@ const TESTS = [
     expect(heading === '2 din 5 corecte', `rezumatul arată „${heading}”`);
     expect((await s.page.$$('[data-testid=round-summary] ol > li')).length === 5, 'lista din rezumat nu are 5 scenarii');
     expect((await bodyText(s.page)).includes('Exersezi fără cont'), 'fără cont, invitația nu apare în rezumat');
-    expect((await storage(s.page, 'rounds')) === null && (await storage(s.page, 'scenarioResults')) === null, 's-a salvat ceva fără cont');
+    expect(s.dbWrites.length === 0, `s-a salvat ceva fără cont: ${s.dbWrites.join(', ')}`);
     await checkLayoutAndA11y(s.page);
 
     await clickText(s.page, /Exersează doar ce ai greșit/);
@@ -335,10 +348,10 @@ const TESTS = [
       await next(s.page);
       if (await s.page.$('[data-testid=round-summary]')) break;
     }
-    const results = await storage(s.page, 'scenarioResults');
-    const rounds = await storage(s.page, 'rounds');
+    const results = (await db(s.page, 'scenario_results')).rows;
+    const rounds = (await db(s.page, 'rounds')).rows;
     expect(results.length === 5, `rezultate salvate: ${results.length}, nu 5 (doar cel mai bun per scenariu)`);
-    expect(results.every((r) => r.bestCorrect && r.attempts === 2), 'cel mai bun rezultat nu a înlocuit răspunsul greșit');
+    expect(results.every((r) => r.best_correct && r.attempts === 2), 'cel mai bun rezultat nu a înlocuit răspunsul greșit');
     expect(rounds.length === 2 && rounds.some((r) => r.correct === 0) && rounds.some((r) => r.correct === 5), 'istoricul rundelor e greșit');
     await s.go('/cont');
     const text = await bodyText(s.page);
@@ -346,6 +359,25 @@ const TESTS = [
     await s.go('/categorii/incendii-si-casa');
     expect((await bodyText(s.page)).includes('✓ Rezolvat'), 'pagina categoriei nu arată „✓ Rezolvat”');
     expect(played === 5, `a doua rundă a avut ${played} scenarii`);
+
+    // Siguranță (decizia 26): alt cont și un vizitator fără cont nu văd nimic din datele acestui cont.
+    const other = await openPage(browser, url, viewport);
+    await registerUser(other, 'Alt Cont');
+    // Contul nou nu a jucat nimic, deci orice rând văzut ar fi al altcuiva.
+    for (const table of ['rounds', 'scenario_results']) {
+      const seen = (await db(other.page, table)).rows;
+      expect(seen.length === 0, `alt cont vede ${seen.length} rânduri străine în „${table}”`);
+    }
+    const otherProfiles = (await db(other.page, 'profiles')).rows;
+    expect(otherProfiles.length === 1 && otherProfiles[0].name === 'Alt Cont', 'alt cont vede profilurile altor utilizatori');
+    await other.close();
+    const guest = await openPage(browser, url, viewport);
+    await guest.go('/');
+    for (const table of ['rounds', 'scenario_results', 'lesson_progress', 'profiles']) {
+      const seen = await db(guest.page, table);
+      expect(seen.rows.length === 0, `un vizitator fără cont vede ${seen.rows.length} rânduri din „${table}”`);
+    }
+    await guest.close();
     await s.close();
   }],
 
@@ -652,9 +684,9 @@ const TESTS = [
     await s.page.waitForSelector('[data-testid=confetti]');
     await s.page.waitForFunction(() => document.body.innerText.includes('Ai terminat lecția! Progresul tău a fost salvat.'));
     expect((await textOf(s.page, '[data-testid=lesson-progress]')).includes('4 din 4'), 'progresul nu ajunge la 4 din 4');
-    const saved = await storage(s.page, 'lessonProgress');
-    expect(saved?.[0]?.completed && saved[0].doneBlocks.length === 4, 'progresul nu s-a salvat complet');
-    expect(Object.keys(saved[0].quizScores).length === 1, 'scorul quiz-ului nu s-a salvat');
+    const saved = (await db(s.page, 'lesson_progress')).rows;
+    expect(saved?.[0]?.completed && saved[0].done_blocks.length === 4, 'progresul nu s-a salvat complet în baza de date');
+    expect(Object.keys(saved[0].quiz_scores).length === 1, 'scorul quiz-ului nu s-a salvat');
     await s.go(TEST_LESSON);
     expect((await textOf(s.page, '[data-testid=lesson-progress]')).includes('4 din 4'), 'după reîncărcare progresul se pierde');
     expect((await s.page.$$('nav[aria-label="Capitolele lecției"] [aria-label=terminat]')).length === 2, 'capitolele nu au ✓');
@@ -669,7 +701,7 @@ const TESTS = [
     await s.page.waitForFunction(() => document.body.innerText.includes('Ai terminat lecția!'));
     expect((await bodyText(s.page)).includes('ca să-ți salvezi progresul'), 'fără cont nu apare invitația de salvare');
     expect(!(await s.page.$('[data-testid=confetti]')), 'confetti apare deși e cerută „mișcare redusă”');
-    expect((await storage(s.page, 'lessonProgress')) === null, 'progresul s-a salvat fără cont');
+    expect(s.dbWrites.length === 0, `progresul s-a salvat fără cont: ${s.dbWrites.join(', ')}`);
     await s.close();
   }],
 ];

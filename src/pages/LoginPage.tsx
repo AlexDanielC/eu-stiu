@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AuthCard, FormError, SubmitButton } from '../components/AuthCard';
 import { FormField } from '../components/FormField';
+import { GoogleButton, oauthErrorFromUrl } from '../components/GoogleButton';
 import { useAuth } from '../hooks/useAuth';
 import { validateEmail } from '../utils/validation';
 
@@ -18,7 +19,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string | null; password?: string | null }>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(oauthErrorFromUrl);
   const [busy, setBusy] = useState(false);
 
   if (user) return <Navigate to={target} replace />;
@@ -39,6 +40,7 @@ export function LoginPage() {
 
   return (
     <AuthCard title="Autentificare" subtitle="Bine ai revenit! Intră în cont ca să-ți continui progresul.">
+      <GoogleButton returnPath={target} onError={setFormError} />
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <FormError message={formError} />
         <FormField label="Email" type="email" autoComplete="email" inputMode="email" value={email} error={errors.email}

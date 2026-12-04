@@ -160,6 +160,23 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
     Restul site-ului (culori, emoji, componente) rămâne cum e — decizia autorului. Tot textul site-ului folosește **Inter**,
     inclus în proiect (`@fontsource/inter`), ca să arate la fel pe orice dispozitiv (cerința autorului, 30.11.2026).
     `BRANDING.md` a fost rescris ca să descrie aspectul **real** al platformei.
+23. **Stocare: Supabase (04.12.2026)** — server în UE (Frankfurt), plan gratuit; site-ul rămâne pe GitHub Pages.
+    Înlocuiește decizia 1 pentru **datele utilizatorilor** (conturi, progres, rezultate, runde, Plan). Lecțiile și scenariile
+    rămân în fișierele proiectului (seed) până la etapa 7. Componentele lucrează tot prin repositories.
+24. **Conturi: Supabase Auth**, cu email + parolă și **Google**. Deocamdată fără confirmare pe email și fără resetare de parolă
+    (serviciul de email inclus în Supabase trimite doar către membrii echipei proiectului; un serviciu de email propriu se
+    adaugă în etapa 9). Până atunci, parola uitată se rezolvă manual de autor, din panoul Supabase.
+    Adminul = coloana `role` din tabelul `profiles`, setată manual, verificată de regulile bazei (înlocuiește decizia 15).
+25. **Datele vechi din browser** (conturile de test, progresul) se șterg la prima vizită după actualizare.
+26. **Siguranța datelor:** reguli de acces în bază (RLS) — fiecare utilizator își vede doar datele lui; criptare standard
+    (pe drum și pe server). Datele din Plan (contacte, adrese, locații) sunt **confidențiale**. Criptarea completă
+    („lacăt”) → etapa 9.
+27. **Planul utilizatorilor cu cont se salvează mereu online, în cont** (disponibil pe orice dispozitiv). Fără opțiunea
+    „doar pe acest dispozitiv” (decizia autorului: prea complicat). Transparență: mesaj 🔒 lângă date + „Cum funcționează?”,
+    cu limitele spuse cinstit; sugestia de a avea planul și pe hârtie. Date minime (fără nume de familie; la contact doar
+    telefonul e obligatoriu). Butoane „Șterge tot planul” și „Șterge contul și toate datele”; pagină de confidențialitate.
+28. **Planul fără cont (varianta de test):** funcționează complet, salvat temporar în browser, cu banner care amintește că
+    e nevoie de cont. La înregistrare se mută automat în cont; dacă contul are deja un plan, utilizatorul alege pe care îl păstrează.
 
 ## ROADMAP
 > Replanificat la 29.11.2026. „Etapele” nu sunt date fixe: termenul de predare nu e stabilit, autorul lucrează
@@ -169,26 +186,30 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 |---|---|
 | 1 | ✅ Setup Vite + TS + Tailwind, routing, layout, Home + Categorie + Lecție cu date mock |
 | 2 | ✅ Auth (register/login/roluri) + repositories, publicare online |
-| 3 | Simulatorul de scenarii — Incendii și casă |
-| 4 | Blocuri interactive v1 + lecțiile trecute pe blocuri |
-| 5 | Plan de urgență (CRUD) + memento expirare trusă |
+| 3 | ✅ Simulatorul de scenarii — Incendii și casă |
+| 4 | ✅ Blocuri interactive v1 + lecțiile trecute pe blocuri |
+| 5a | Baza de date online (Supabase) + conturi reale (email + parolă, Google); datele utilizatorilor pe orice dispozitiv |
+| 5b | Planul meu (ghid + panou, contacte, puncte de întâlnire cu hartă, rucsacul-trusă, Casa mea, memento, card de portofel) |
 | 6 | Dashboard (scor de pregătire, insigne, grafice) + căutare și filtre |
-| 7 | Decizia de stocare + editorul admin (lecții pe blocuri, scenarii, categorii) |
+| 7 | Editorul admin (lecții pe blocuri, scenarii, categorii); conținutul se mută în Supabase |
 | 8 | Conținut: restul categoriilor (scenarii + lecții) |
-| 9 | Teste, securitate (inclusiv React Router), accesibilitate, README final |
+| 9 | Teste, securitate (inclusiv React Router), accesibilitate, README final + emailuri (confirmare cont, resetare parolă) + criptarea completă a Planului („lacăt”) |
 | Dacă rămâne timp | Blocuri extra, scenarii pe mai mulți pași, categorii noi (Autoapărare — doar prevenție, Orientare și supraviețuire) |
 
 ## STARE PROIECT (jurnal pe etape)
 > Secțiune actualizată pe parcursul și la finalul fiecărei etape. Agentul o citește întâi, ca să știe ce s-a făcut și ce urmează.
 
-### Unde am rămas (actualizat 29.11.2026)
+### Unde am rămas (actualizat 04.12.2026)
+- **04.12.2026:** Etapa 5 împărțită în **5a — Supabase + conturi reale** și **5b — Planul meu** (deciziile 23–28,
+  detaliile în „Etapa 5a / 5b — decizii”).
+- **Etapa 5a — Supabase + conturi reale: ✅ finalizată (04.12.2026)**, confirmată de autor, cu commit, push și publicată online.
+- Următorul pas: **Etapa 5b — Planul meu** (deciziile stabilite deja, vezi „Etapa 5a / 5b — decizii”).
 - Etapele 1 și 2 sunt ✅ finalizate, confirmate de autor, cu commit (ultimul: `e157544`), push și publicate online.
 - Online: https://alexdanielc.github.io/eu-stiu/ · cod: branch `Daniel-Chișea` (repo curs) + repo public `AlexDanielC/eu-stiu`.
 - 29.11.2026: verificare completă a platformei + corecturi (vezi „Corecturi după verificarea platformei”).
 - **Etapa 3 — Simulatorul de scenarii: ✅ finalizată (29.11.2026)**, confirmată de autor, cu commit, push și publicată online.
 - **Etapa 4 — Blocuri interactive v1: ✅ finalizată (29.11.2026)**, confirmată de autor, cu commit, push și publicată online.
-- Următorul pas: **Etapa 5 — Plan de urgență (CRUD) + memento pentru produsele din trusă care expiră**. Se începe cu întrebări
-  de clarificare, apoi codul.
+- ~~Următorul pas: Etapa 5 — Plan de urgență~~ → împărțită în 5a + 5b (vezi primul punct).
 - Roadmap replanificat la 29.11.2026 (vezi ROADMAP) + decizia „lecții din blocuri” (deciziile 18–21).
 
 ### Mod de lucru stabilit cu autorul
@@ -210,6 +231,9 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
   schimbare mare sau la un bug care atinge mai multe părți ale site-ului.
 - Verificare înainte de predare: `npm run build` + test vizual în Chrome (desktop și lățime de telefon) + consola fără erori.
 - Publicare: vezi „Etapa 2” (comanda `subtree push`); GitHub Actions construiește și publică automat în ~1 minut.
+- **Comenzile npm se scriu mereu `npm.cmd` / `npx.cmd`** (PowerShell-ul autorului blochează `npm`) — 04.12.2026.
+- Local (`npm.cmd run dev`), site-ul stă la `http://localhost:5173/` — partea `/eu-stiu/` există doar pe GitHub Pages
+  și la `npm.cmd run preview`.
 
 ### Detalii mici stabilite (de respectat)
 - Numele: mereu „Eu Știu!” (Ș mare, semnul exclamării). Folderul rămâne `Eu stiu`, linkul public `/eu-stiu/`.
@@ -227,9 +251,8 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
   → se refac în proiect în etapa 3 (`tests/`).
 
 ### Întrebări deschise (pentru tot proiectul)
-- **Stocarea** (lecții, scenarii, imagini): (a) localStorage + export JSON publicat în proiect sau (b) bază de date online
-  (Supabase). Se decide înainte de editorul admin (etapa 7). Limitare: localStorage are ~5 MB — imaginile nu încap acolo.
-  Tot de aici: reîncărcarea seed-ului (`SEED_VERSION`) suprascrie editările locale.
+- ~~**Stocarea**~~ → **rezolvată 04.12.2026: Supabase** (decizia 23). Datele utilizatorilor se mută în etapa 5a,
+  conținutul (lecții, scenarii, imagini) în etapa 7.
 - **Termenul de predare:** nu e fix; autorul lucrează cât poate, uneori mai multe etape odată.
 - **Redactarea scenariilor** (cine le scrie, în ce format): se stabilește când ajungem la conținutul lor.
 
@@ -580,6 +603,98 @@ ordonare cu tragere de mouse + săgeți, imagine adnotată, lecție terminată c
 - Ilustrațiile SVG sunt simple („flat”). Le păstrăm sau le înlocuim mai târziu (fotografii / alte ilustrații)?
 - Blocurile extra (Ține apăsat, Înainte/După, Potrivește perechile) — la „Dacă rămâne timp”.
 - Lecția de test și lecția „ulei aprins” se verifică / înlocuiesc când redactăm conținutul real.
+
+### Etapa 5a / 5b — decizii (stabilite cu autorul pe 04.12.2026)
+**De ce două părți:** autorul vrea ca planul și progresul să fie disponibile pe orice dispozitiv (telefon azi, calculator
+mâine), deci e nevoie de bază de date online și conturi reale înainte de Plan. Decizia de stocare a fost mutată din etapa 7.
+
+**5a — Supabase + conturi reale** (deciziile 23–26)
+- Autorul creează proiectul Supabase (regiunea Frankfurt) și dă agentului **Project URL** + cheia **publishable / anon**
+  (publică prin natura ei). Cheia **secret / service_role** nu ajunge niciodată la agent sau în cod.
+- Conturi: email + parolă și Google (configurarea Google Cloud se face împreună, pas cu pas).
+- Fără emailuri (confirmare / resetare) până în etapa 9 — motiv: serviciul inclus Supabase trimite doar 2 emailuri/oră și
+  doar membrilor echipei; e nevoie de un serviciu propriu (de ex. Brevo sau domeniu propriu).
+- În bază: doar datele utilizatorilor (profiluri, progres, rezultate scenarii, runde, Plan). Datele vechi din browser se șterg.
+
+**5b — Planul meu** (deciziile 27–28)
+- Adresa `/plan`, „Planul meu” în meniul principal (vizibil și fără cont) + card de invitație pe pagina principală.
+- **Prima completare = ghid animat în 5 pași:** Contacte → Puncte de întâlnire → Trusă → Casa mea → Gata!, cu o „carte de
+  plan” care se construiește pe ecran; la final confetti + cardul de portofel. **Apoi = panou** cu carduri și cercuri de
+  progres pe secțiuni + procentul total (refolosit la scorul de pregătire, etapa 6). Ghidul se poate relua.
+- **Contacte:** 112 fix, primul, cu puls; avatare cu inițiale colorate după relație (familie, prieten, vecin, medic, altul);
+  apel cu o atingere (`tel:`); contact principal ⭐ (primul după 112). Secțiunea se poate sări.
+- **Puncte de întâlnire:** tipurile „lângă casă” / „în afara cartierului”; județ → localitate din liste (toate cele ~13.850
+  de localități, inclusiv satele; fișiere JSON pe județ, încărcate la cerere; sursa: `catalin87/baza-de-date-localitati-romania`,
+  licență Unlicense, cu diacritice și coordonate); hartă OpenStreetMap (`leaflet` + `react-leaflet`) deschisă pe localitate,
+  cu marcaj animat care se mută pe locul exact; căutare după adresă opțională (Nominatim), doar la apăsarea butonului,
+  cu nota că adresa se trimite la OpenStreetMap.
+- **Trusa = rucsacul care se umple:** lista recomandată de Fii Pregătit (cu sursă) + produse proprii; la bifare iconița
+  „zboară” în rucsac, rucsacul se umflă, indicatorul crește; la 100% rucsacul se închide + confetti. Cantitate și dată de
+  expirare (calendar sau butoane rapide +6 luni / +1 an / +2 ani).
+- **Casa mea:** casă ilustrată cu robinetul de gaz, tabloul electric, robinetul de apă, stingătorul, ieșirile, locul trusei;
+  fiecare loc completat se „aprinde”; legături către lecțiile Incendii / Cutremur.
+- **Notă liberă** pe panou.
+- **Memento expirare:** punct roșu pe „Planul meu” în meniu; pe panou „Expiră curând” (≤ 30 de zile, portocaliu) și
+  „Expirate” (roșu); buton „Adaugă în calendar” (fișier `.ics`, Google / Apple Calendar, alertă cu 7 zile înainte),
+  pentru un produs sau pentru toate.
+- **Plan gata:** card de portofel (contacte + puncte de întâlnire + logo; imagine sau printare la mărimea unui card bancar)
+  și printare completă A4 (inclusiv trusa).
+- **Confidențialitate:** vezi decizia 27.
+- Modelul `Plan` se extinde: `meetingPoints` primesc `type`, `county`, `locality`, `lat`, `lng`; câmp nou `home` (locurile
+  din „Casa mea”); contactele primesc `isPrimary`.
+- Accesibilitate: „mișcare redusă” oprește animațiile; totul se poate folosi din tastatură.
+- Ordinea de lucru: date și salvare (inclusiv mutarea planului de test în cont) → contacte → trusă + memento → puncte de
+  întâlnire + hartă → Casa mea → ghid + panou → card de portofel + printare → teste.
+
+### Etapa 5a — ✅ finalizată (04.12.2026): Supabase + conturi reale
+
+#### Modificări (Etapa 5a) — 04.12.2026
+- **Supabase:** proiectul `eu-stiu` (Frankfurt), creat de autor. `supabase/schema.sql` (rulat o dată în SQL Editor):
+  tabelele `profiles`, `lesson_progress`, `scenario_results`, `rounds`; reguli de acces RLS (fiecare utilizator doar
+  rândurile lui; vizitatorii fără cont — rolul `anon` — fără acces); trigger care creează profilul la fiecare cont nou
+  (numele din formular sau de la Google); funcția `delete_own_account()`. Rolul nu poate fi schimbat din site (doar numele).
+- `src/config.ts`: Project URL + cheia publishable (publice prin natura lor). `src/lib/supabase.ts`: clientul
+  (sesiunea în browser, PKCE la întoarcerea de la Google). Dependență nouă: `@supabase/supabase-js`.
+- **Conturi:** `services/authService.ts` rescris pe Supabase Auth — email + parolă, Google (`signInWithOAuth`),
+  ieșire doar de pe dispozitivul curent (`scope: 'local'`), ștergerea contului; mesajele de eroare traduse.
+  Șterse: `UserRepository`, `SessionRepository`, hash-urile de admin (decizia 15 → 24) și funcțiile de parolă din
+  `utils/crypto.ts`. Admin = `profiles.role` (setat din SQL Editor, adresa nu apare în cod). `ProfileRepository` nou.
+- `context/AuthContext.tsx`: starea `ready` (sesiunea salvată + datele contului încărcate înainte de afișare),
+  evenimentele Supabase (ieșire în alt tab, întoarcerea de la Google), `deleteAccount`.
+- **Date:** `repositories/userData.ts` — datele contului se încarcă o dată la autentificare și se citesc din memorie;
+  salvările pleacă în fundal, la rând pentru același rând din bază. `ProgressRepository`, `ScenarioResultRepository`,
+  `RoundRepository` păstrează aceeași interfață, deci paginile nu s-au schimbat.
+- **Interfață:** `LoadingScreen` (apare doar dacă încărcarea durează peste 0,4 s); `SyncBanner` (avertisment galben sub
+  meniu dacă serverul nu răspunde); `GoogleButton` — „Continuă cu Google” pe autentificare și înregistrare (la
+  înregistrare cu mențiunea educativă, decizia 16); `DeleteAccount` — „Șterge contul și toate datele” în Contul meu,
+  cu confirmare; textul de la înregistrare: contul se păstrează online, pe orice dispozitiv. `RequireAuth` păstrează
+  parametrii din adresă (eroarea de la Google ajunge pe pagina de autentificare).
+- **Decizia 25:** `repositories/legacy.ts` șterge din browser conturile și progresul vechi (preferințele rămân).
+- **Performanță:** paginile mari (lecție, simulator, cont, admin, 404) se descarcă doar când sunt deschise (`lazy` +
+  `Suspense` în `Layout`); lista blocurilor interactive mutată în `blocks/interactive.ts` (sursa unică, folosită și de
+  definițiile blocurilor), ca progresul să nu mai încarce componentele blocurilor. Fișierul principal: 704 → 479 KB
+  (210 → 141 KB comprimat).
+- **Teste:** verifică datele direct în bază (`db()` în `tests/helpers.mjs`, cu sesiunea contului de test); fără cont se
+  verifică faptul că nu pleacă nicio scriere spre bază; test nou de siguranță (alt cont și un vizitator nu văd datele
+  contului); test pentru ștergerea contului; conturile create de teste se șterg singure la final.
+  Suita: 53 trecute, 0 picate, 3 sărite (rulează doar pe desktop / doar pe telefon).
+- **Configurat de autor:** Supabase — „Confirm email” oprit, Site URL + Redirect URLs (GitHub Pages și localhost);
+  Google Cloud — proiect „Eu Stiu”, client Web (origini GitHub Pages + localhost, redirect spre Supabase), aplicația
+  publicată; Google activat în Supabase. Autentificarea cu Google testată de autor.
+
+#### Probleme găsite (Etapa 5a)
+- Testele cu cont picau cu „email rate limit exceeded”: „Confirm email” era încă pornit în Supabase → oprit de autor.
+- După „Ieși din cont”, o reîncărcare rapidă te readucea în cont (sesiunea se ștergea abia după răspunsul serverului)
+  → ieșire „locală”: sesiunea se șterge din browser înaintea cererii la server.
+- Două salvări rapide ale aceleiași lecții puteau ajunge la server în ordine inversă (cea veche o suprascria pe cea
+  nouă) → salvările aceluiași rând stau la rând (`persist` cu cheie).
+- În instrucțiuni, adresa locală dată greșit (`/eu-stiu/`) → corect: `http://localhost:5173/`.
+
+#### Întrebări pentru mai târziu (Etapa 5a)
+- Pagina Google afișează „continue to vasyzjgdmhljmsfxcjgr.supabase.co”; pentru „Eu Știu!” e nevoie de domeniu
+  propriu (etapa 9, împreună cu emailurile de confirmare / resetare).
+- Planul gratuit Supabase pune proiectul pe pauză după 7 zile fără activitate; se repornește din panou.
+- O salvare se poate pierde dacă tabul se închide în mai puțin de o secundă după un răspuns (risc mic).
 
 ### Logo nou (30.11.2026, înainte de etapa 5)
 - `BRANDING.md` adăugat în proiect (copiat identic din kit-ul autorului); iconițele kit-ului în `src/assets/brand/`.

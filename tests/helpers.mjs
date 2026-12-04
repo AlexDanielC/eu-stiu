@@ -9,6 +9,13 @@ import puppeteer from 'puppeteer-core';
 const require = createRequire(import.meta.url);
 const AXE_SOURCE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
+/** Adresa și cheia publică Supabase, citite din src/config.ts (aceleași ca ale site-ului). */
+const CONFIG_SOURCE = readFileSync(new URL('../src/config.ts', import.meta.url), 'utf8');
+const SUPABASE = {
+  url: CONFIG_SOURCE.match(/SUPABASE_URL = '([^']+)'/)[1],
+  key: CONFIG_SOURCE.match(/SUPABASE_PUBLISHABLE_KEY = '([^']+)'/)[1],
+};
+
 export const VIEWPORTS = {
   desktop: { width: 1366, height: 900 },
   telefon: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
@@ -52,6 +59,14 @@ export async function openPage(browser, baseUrl, viewport, options = {}) {
   page.setDefaultTimeout(8000);
 
   const errors = [];
+  // Scrierile în baza de date (Supabase REST), ca să verificăm că fără cont nu se salvează nimic.
+  const dbWrites = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/rest/v1/') && !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {
+      dbWrites.push(`${request.method()} ${request.url()}`);
+    }
+  });
+  const cleanups = [];
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(`console: ${message.text()}`);
@@ -86,8 +101,13 @@ export async function openPage(browser, baseUrl, viewport, options = {}) {
   const go = async (path) => {
     await page.goto(baseUrl + path, { waitUntil: 'networkidle0' });
   };
-  const close = () => context.close();
-  return { page, errors, go, close };
+  const close = async () => {
+    for (const cleanup of cleanups) {
+      await cleanup().catch((error) => console.log(`       (curățenie eșuată: ${error.message})`));
+    }
+    await context.close();
+  };
+  return { page, errors, dbWrites, cleanups, go, close };
 }
 
 /** Apasă primul buton/link din <main> al cărui text se potrivește. */
@@ -170,7 +190,41 @@ export async function registerUser(session, name = 'Test Automat') {
   await inputs[4].click();
   await session.page.click('form button[type=submit]');
   await session.page.waitForFunction(() => location.pathname.endsWith('/cont'));
+  // La final, contul de test se șterge (altfel baza de date s-ar umple de conturi de test).
+  session.cleanups.push(() => deleteAccount(session, { email, password }));
   return { email, password };
+}
+
+/** Șterge contul din pagina „Contul meu” (se autentifică întâi, dacă e nevoie). */
+export async function deleteAccount(session, credentials) {
+  await session.go('/cont');
+  if (session.page.url().includes('/autentificare')) {
+    if (!credentials) return;
+    const inputs = await session.page.$$('form input');
+    await inputs[0].type(credentials.email);
+    await inputs[1].type(credentials.password);
+    await session.page.click('form button[type=submit]');
+    await session.page.waitForFunction(() => location.pathname.endsWith('/cont'));
+  }
+  await clickText(session.page, /Șterge contul și toate datele/);
+  await clickText(session.page, /Da, șterge definitiv/);
+  await session.page.waitForFunction(() => location.pathname.endsWith('/eu-stiu/'));
+}
+
+/**
+ * Citește un tabel din baza de date cu sesiunea din pagină — exact ce are voie să vadă contul
+ * autentificat (fără sesiune: ca vizitator anonim). Câmpurile sunt cele din bază (snake_case).
+ */
+export async function db(page, table) {
+  await page.waitForNetworkIdle({ idleTime: 300 }).catch(() => {});
+  return page.evaluate(async ({ url, key }, tableName) => {
+    const sessionKey = Object.keys(localStorage).find((k) => k.startsWith('sb-') && k.endsWith('-auth-token'));
+    const token = sessionKey ? JSON.parse(localStorage.getItem(sessionKey)).access_token : null;
+    const response = await fetch(`${url}/rest/v1/${tableName}?select=*`, {
+      headers: { apikey: key, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    });
+    return { status: response.status, rows: response.ok ? await response.json() : [] };
+  }, SUPABASE, table);
 }
 
 // ——— Simulator ———

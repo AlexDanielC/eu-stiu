@@ -1,5 +1,5 @@
 import type { Lesson, LessonProgress } from '../types';
-import { interactiveBlockIds } from '../blocks/registry';
+import { interactiveBlockIds } from '../blocks/interactive';
 import { ProgressRepository } from '../repositories/ProgressRepository';
 
 /**

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { AuthCard, FormError, SubmitButton } from '../components/AuthCard';
 import { FormField } from '../components/FormField';
+import { GoogleButton, oauthErrorFromUrl } from '../components/GoogleButton';
 import { useAuth } from '../hooks/useAuth';
 import {
   PASSWORD_MIN_LENGTH,
@@ -25,7 +26,7 @@ export function RegisterPage() {
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
   const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(oauthErrorFromUrl);
   const [busy, setBusy] = useState(false);
 
   if (user) return <Navigate to="/cont" replace />;
@@ -61,6 +62,8 @@ export function RegisterPage() {
 
   return (
     <AuthCard title="Creează cont" subtitle="Cu un cont îți salvezi progresul, scorul și Planul de urgență.">
+      <GoogleButton returnPath="/cont" onError={setFormError}
+        note="Continuând cu Google, confirmi că ai citit: informațiile de pe „Eu Știu!” au scop educativ și nu înlocuiesc instruirea oficială. În caz de urgență sunați la 112." />
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <FormError message={formError} />
         <FormField label="Nume" autoComplete="name" value={form.name} error={errors.name}
@@ -76,7 +79,7 @@ export function RegisterPage() {
         <div>
           <p className="rounded-xl bg-navy-50 p-3 text-sm text-navy-800">
             Informațiile de pe „Eu Știu!” au scop educativ și nu înlocuiesc instruirea oficială. În caz de urgență sunați la 112.
-            Contul tău se păstrează doar în acest browser.
+            Contul tău se păstrează în siguranță online, așa că îl poți folosi de pe orice dispozitiv.
           </p>
           <label className="mt-3 flex items-start gap-3 text-sm text-navy-900">
             <input type="checkbox" className="mt-0.5 h-5 w-5 accent-accent-600" checked={accepted}

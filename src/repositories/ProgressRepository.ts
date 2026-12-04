@@ -1,23 +1,20 @@
 import type { LessonProgress } from '../types';
-import { readJson, writeJson } from '../utils/storage';
+import { supabase } from '../lib/supabase';
+import { cache, persist, rows } from './userData';
 
-const KEY = 'lessonProgress';
-
-function readAll(): LessonProgress[] {
-  return readJson<LessonProgress[]>(KEY, []);
-}
-
+/** Progresul la lecții: citit din memorie, salvat în Supabase (tabelul lesson_progress). */
 export const ProgressRepository = {
   getByUser(userId: string): LessonProgress[] {
-    return readAll().filter((progress) => progress.userId === userId);
+    return cache.progress.filter((progress) => progress.userId === userId);
   },
 
   get(userId: string, lessonId: string): LessonProgress | undefined {
-    return readAll().find((progress) => progress.userId === userId && progress.lessonId === lessonId);
+    return cache.progress.find((progress) => progress.userId === userId && progress.lessonId === lessonId);
   },
 
   save(progress: LessonProgress): void {
-    const others = readAll().filter((item) => !(item.userId === progress.userId && item.lessonId === progress.lessonId));
-    writeJson(KEY, [...others, progress]);
+    const others = cache.progress.filter((item) => !(item.userId === progress.userId && item.lessonId === progress.lessonId));
+    cache.progress = [...others, progress];
+    persist(`progress:${progress.lessonId}`, () => supabase.from('lesson_progress').upsert(rows.progressTo(progress)));
   },
 };

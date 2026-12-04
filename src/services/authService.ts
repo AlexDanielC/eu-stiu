@@ -1,19 +1,16 @@
-import type { PublicUser, Role, User } from '../types';
-import { SessionRepository } from '../repositories/SessionRepository';
-import { UserRepository } from '../repositories/UserRepository';
-import { generateId, generateSalt, hashPassword, sha256Hex } from '../utils/crypto';
+import type { AuthError, User as AuthUser } from '@supabase/supabase-js';
+import type { PublicUser } from '../types';
+import { supabase } from '../lib/supabase';
+import { ProfileRepository } from '../repositories/ProfileRepository';
+import { clearUserData, loadUserData } from '../repositories/userData';
 import { normalizeEmail } from '../utils/validation';
 
 /**
- * Hash-uri SHA-256 ale email-urilor de admin (email normalizat: fără spații, litere mici).
- * În cod NU se păstrează adresa propriu-zisă, pentru că repo-ul este public.
- * Pentru a adăuga un admin: echo -n "email@exemplu.ro" | shasum -a 256
+ * Conturi reale, prin Supabase Auth (decizia 24): parola nu ajunge niciodată în browser sau în cod,
+ * o verifică serverul Supabase. Adminul = rolul din tabelul profiles (setat manual, vezi supabase/schema.sql).
  */
-const ADMIN_EMAIL_HASHES: readonly string[] = [
-  '834d0956518a7425b898c92d82b0016436981de684c0875201552d022d9154b4',
-];
 
-export type AuthResult = { ok: true; user: PublicUser } | { ok: false; error: string };
+export type AuthResult = { ok: true; authUser: AuthUser } | { ok: false; error: string };
 
 export interface RegisterInput {
   name: string;
@@ -21,56 +18,105 @@ export interface RegisterInput {
   password: string;
 }
 
-function toPublic(user: User): PublicUser {
-  return { id: user.id, name: user.name, email: user.email, role: user.role, createdAt: user.createdAt };
-}
-
-async function roleFor(email: string): Promise<Role> {
-  return ADMIN_EMAIL_HASHES.includes(await sha256Hex(email)) ? 'admin' : 'user';
-}
-
-function startSession(user: User): void {
-  SessionRepository.save({ userId: user.id, createdAt: new Date().toISOString() });
+/** Mesajele Supabase, traduse pentru utilizator. */
+function messageFor(error: AuthError): string {
+  switch (error.code) {
+    case 'user_already_exists':
+    case 'email_exists':
+      return 'Există deja un cont cu această adresă de email. Autentifică-te.';
+    case 'invalid_credentials':
+      return 'Email sau parolă greșită.';
+    case 'weak_password':
+      return 'Parola e prea slabă. Alege una mai lungă.';
+    case 'email_address_invalid':
+      return 'Adresa de email nu pare validă.';
+    case 'over_request_rate_limit':
+    case 'over_email_send_rate_limit':
+      return 'Prea multe încercări într-un timp scurt. Mai încearcă peste câteva minute.';
+    case 'email_not_confirmed':
+      return 'Contul nu a fost confirmat pe email.';
+    default:
+      return error.status === 0 || error.name === 'AuthRetryableFetchError'
+        ? 'Nu ne-am putut conecta la server. Verifică internetul și mai încearcă.'
+        : 'A apărut o eroare. Mai încearcă o dată.';
+  }
 }
 
 export const authService = {
   async register(input: RegisterInput): Promise<AuthResult> {
-    const email = normalizeEmail(input.email);
-    if (UserRepository.findByEmail(email)) {
-      return { ok: false, error: 'Există deja un cont cu această adresă de email. Autentifică-te.' };
+    const { data, error } = await supabase.auth.signUp({
+      email: normalizeEmail(input.email),
+      password: input.password,
+      options: { data: { name: input.name.trim() } },
+    });
+    if (error) return { ok: false, error: messageFor(error) };
+    // Fără sesiune = confirmarea pe email e încă pornită în Supabase (trebuie oprită, decizia 24).
+    if (!data.user || !data.session) {
+      return { ok: false, error: 'Contul a fost creat, dar trebuie confirmat pe email. Contactează administratorul.' };
     }
-    const salt = generateSalt();
-    const user: User = {
-      id: generateId(),
-      name: input.name.trim(),
-      email,
-      passwordHash: await hashPassword(input.password, salt),
-      salt,
-      role: await roleFor(email),
-      createdAt: new Date().toISOString(),
-    };
-    UserRepository.create(user);
-    startSession(user);
-    return { ok: true, user: toPublic(user) };
+    return { ok: true, authUser: data.user };
   },
 
   async login(emailInput: string, password: string): Promise<AuthResult> {
-    const user = UserRepository.findByEmail(normalizeEmail(emailInput));
-    const hash = user ? await hashPassword(password, user.salt) : null;
-    if (!user || hash !== user.passwordHash) {
-      return { ok: false, error: 'Email sau parolă greșită.' };
+    const { data, error } = await supabase.auth.signInWithPassword({ email: normalizeEmail(emailInput), password });
+    if (error) return { ok: false, error: messageFor(error) };
+    return { ok: true, authUser: data.user };
+  },
+
+  /**
+   * Autentificare cu Google: browserul pleacă la Google și se întoarce pe `returnPath` (ex. „/cont”).
+   * Contul se creează automat la prima autentificare (numele vine de la Google).
+   */
+  async loginWithGoogle(returnPath: string): Promise<{ ok: false; error: string } | { ok: true }> {
+    const redirectTo = new URL(import.meta.env.BASE_URL + returnPath.replace(/^\//, ''), window.location.origin).href;
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+    if (error) return { ok: false, error: messageFor(error) };
+    return { ok: true };
+  },
+
+  async logout(): Promise<void> {
+    clearUserData();
+    // „local”: sesiunea se șterge din browser imediat, înaintea cererii la server; celelalte dispozitive rămân conectate.
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    if (error) console.error('Ieșirea din cont a eșuat pe server:', error);
+  },
+
+  /** Șterge definitiv contul și toate datele lui (decizia 27). */
+  async deleteAccount(): Promise<{ ok: boolean; error?: string }> {
+    const { error } = await supabase.rpc('delete_own_account');
+    if (error) {
+      console.error('Ștergerea contului a eșuat:', error);
+      return { ok: false, error: 'Contul nu a putut fi șters. Verifică internetul și mai încearcă.' };
     }
-    startSession(user);
-    return { ok: true, user: toPublic(user) };
+    clearUserData();
+    await supabase.auth.signOut({ scope: 'local' });
+    return { ok: true };
   },
 
-  logout(): void {
-    SessionRepository.clear();
+  /** Contul din sesiunea salvată în browser, dacă există (fără cerere la server). */
+  async currentAuthUser(): Promise<AuthUser | null> {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.user ?? null;
   },
 
-  getCurrentUser(): PublicUser | null {
-    const session = SessionRepository.get();
-    const user = session ? UserRepository.findById(session.userId) : undefined;
-    return user ? toPublic(user) : null;
+  /** Pregătește contul pentru interfață: profilul + datele lui. Nu aruncă erori. */
+  async hydrate(authUser: AuthUser): Promise<PublicUser> {
+    const [profile] = await Promise.all([ProfileRepository.get(authUser.id), loadUserData(authUser.id)]);
+    const metadata = authUser.user_metadata as { name?: string; full_name?: string };
+    return {
+      id: authUser.id,
+      name: profile?.name || metadata.name || metadata.full_name || 'prietene',
+      email: authUser.email ?? '',
+      role: profile?.role ?? 'user',
+      createdAt: profile?.createdAt ?? authUser.created_at,
+    };
+  },
+
+  onSessionChange(callback: (authUser: AuthUser | null) => void): () => void {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Recomandarea Supabase: fără alte cereri direct în acest callback → le amânăm.
+      setTimeout(() => callback(session?.user ?? null), 0);
+    });
+    return () => data.subscription.unsubscribe();
   },
 };

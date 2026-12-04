@@ -1,3 +1,4 @@
+import { INTERACTIVE_TYPES } from '../interactive';
 import type { TextBlock as TextBlockData, TextVariant } from '../../types';
 import { MarkdownContent } from '../../components/MarkdownContent';
 import { assetUrl } from '../../utils/assets';
@@ -46,7 +47,7 @@ export const textBlock: BlockDefinition<TextBlockData> = {
   label: 'Text',
   icon: '📝',
   description: 'Text formatat, cu titlu și imagine opționale. Variante colorate: Atenție, Sfat, Mit.',
-  interactive: false,
+  interactive: INTERACTIVE_TYPES.text,
   fields: [
     {
       key: 'variant', label: 'Stil', type: 'select', required: true,

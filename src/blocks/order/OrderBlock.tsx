@@ -1,3 +1,4 @@
+import { INTERACTIVE_TYPES } from '../interactive';
 import { useState } from 'react';
 import {
   DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent,
@@ -193,7 +194,7 @@ export const orderBlock: BlockDefinition<OrderBlockData> = {
   label: 'Ordonează pașii',
   icon: '🔢',
   description: 'Utilizatorul trage pașii în ordinea corectă (sau îi mută cu săgețile).',
-  interactive: true,
+  interactive: INTERACTIVE_TYPES.order,
   fields: [
     { key: 'instruction', label: 'Cerința', type: 'text', required: true },
     { key: 'steps', label: 'Pașii, în ordinea corectă', type: 'stringList', required: true, min: 3, max: 8, help: 'Platforma îi amestecă automat.' },

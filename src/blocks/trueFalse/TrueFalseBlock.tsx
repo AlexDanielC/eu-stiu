@@ -1,3 +1,4 @@
+import { INTERACTIVE_TYPES } from '../interactive';
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { TrueFalseBlock as TrueFalseBlockData } from '../../types';
 import type { BlockDefinition, BlockProps } from '../types';
@@ -193,7 +194,7 @@ export const trueFalseBlock: BlockDefinition<TrueFalseBlockData> = {
   label: 'Adevărat / Fals',
   icon: '🃏',
   description: 'Cartonașe cu afirmații: utilizatorul glisează dreapta (Adevărat) sau stânga (Fals).',
-  interactive: true,
+  interactive: INTERACTIVE_TYPES.trueFalse,
   fields: [
     { key: 'instruction', label: 'Cerința', type: 'text', required: true },
     {

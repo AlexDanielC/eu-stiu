@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { DeleteAccount } from '../components/DeleteAccount';
 import { useAuth } from '../hooks/useAuth';
 import { useLogout } from '../hooks/useLogout';
 import { LessonRepository } from '../repositories/LessonRepository';
@@ -102,6 +103,8 @@ export function AccountPage() {
       <Link to="/categorii" className="mt-8 inline-block rounded-xl bg-accent-700 px-5 py-3 font-semibold text-white hover:bg-accent-600">
         Începe să exersezi
       </Link>
+
+      <DeleteAccount />
     </div>
   );
 }

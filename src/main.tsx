@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { AuthProvider } from './context/AuthContext';
+import { removeLegacyAccountData } from './repositories/legacy';
 // Fonturile sunt incluse în proiect (fără Google Fonts), ca site-ul să arate la fel pe orice dispozitiv:
 // Inter pentru tot textul (grosimile folosite: 400, 500, 600, 700, 800), Plus Jakarta Sans 800 pentru logo.
 import '@fontsource/inter/400.css';
@@ -12,6 +13,8 @@ import '@fontsource/inter/700.css';
 import '@fontsource/inter/800.css';
 import '@fontsource/plus-jakarta-sans/800.css';
 import './index.css';
+
+removeLegacyAccountData();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Elementul #root lipsește din index.html');

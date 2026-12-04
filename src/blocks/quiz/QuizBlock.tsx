@@ -1,3 +1,4 @@
+import { INTERACTIVE_TYPES } from '../interactive';
 import type { QuizBlock as QuizBlockData } from '../../types';
 import { ChapterQuiz } from '../../components/ChapterQuiz';
 import type { BlockDefinition, BlockProps } from '../types';
@@ -12,7 +13,7 @@ export const quizBlock: BlockDefinition<QuizBlockData> = {
   label: 'Quiz',
   icon: '🧠',
   description: 'Întrebări cu variante de răspuns și explicații.',
-  interactive: true,
+  interactive: INTERACTIVE_TYPES.quiz,
   fields: [
     {
       key: 'questions', label: 'Întrebări', type: 'list', required: true, min: 1,

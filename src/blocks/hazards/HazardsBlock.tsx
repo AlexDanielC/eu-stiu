@@ -1,3 +1,4 @@
+import { INTERACTIVE_TYPES } from '../interactive';
 import { useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import type { HazardsBlock as HazardsBlockData } from '../../types';
 import { assetUrl } from '../../utils/assets';
@@ -203,7 +204,7 @@ export const hazardsBlock: BlockDefinition<HazardsBlockData> = {
   label: 'Găsește pericolele',
   icon: '🔍',
   description: 'O imagine în care utilizatorul caută și atinge pericolele.',
-  interactive: true,
+  interactive: INTERACTIVE_TYPES.hazards,
   fields: [
     { key: 'instruction', label: 'Cerința', type: 'text', required: true },
     { key: 'image', label: 'Imaginea', type: 'image', required: true },
