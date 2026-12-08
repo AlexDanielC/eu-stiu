@@ -1,5 +1,13 @@
 export type Difficulty = 'usor' | 'mediu' | 'avansat';
 
+/** Insigna unei categorii, denumită de mână (etapa 6); în etapa 7 se completează din editor. */
+export interface CategoryBadge {
+  /** Id stabil (max. 40 de caractere), ex. „stapan-pe-foc”. Nu se schimbă după publicare. */
+  id: string;
+  title: string;
+  icon: string;
+}
+
 export interface Category {
   id: string;
   slug: string;
@@ -7,6 +15,8 @@ export interface Category {
   description: string;
   icon: string;
   order: number;
+  /** Lipsă = categoria nu are insignă (nu se generează una automat). */
+  badge?: CategoryBadge;
 }
 
 export interface QuizQuestion {
@@ -212,4 +222,11 @@ export interface LessonProgress {
   completed: boolean;
   attempts: number;
   lastAttemptAt: string;
+}
+
+/** O insignă câștigată (etapa 6). Definițiile insignelor sunt în services/badgeService.ts. */
+export interface Achievement {
+  userId: string;
+  badgeId: string;
+  earnedAt: string;
 }

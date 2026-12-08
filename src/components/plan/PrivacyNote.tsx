@@ -5,7 +5,7 @@ interface Answer { icon: string; question: string; answer: string }
 /** Pentru cine are cont: planul stă online, în cont. Explicat pe înțelesul oricui (decizia 27). */
 const ACCOUNT: Answer[] = [
   { icon: '📍', question: 'Unde e păstrat planul meu?',
-    answer: 'Într-o bază de date online, pe un server din Uniunea Europeană (în Irlanda). De aceea îl găsești pe orice telefon sau calculator pe care intri în cont.' },
+    answer: 'Într-o bază de date online, pe un server din Uniunea Europeană. De aceea îl găsești pe orice telefon sau calculator pe care intri în cont.' },
   { icon: '👤', question: 'Cine îl poate vedea?',
     answer: 'Doar tu, după ce intri în cont. Alți utilizatori și vizitatorii site-ului nu îl pot deschide: baza de date verifică la fiecare cerere că planul e al tău și refuză pe oricine altcineva.' },
   { icon: '🔒', question: 'Pot fi „furate” datele pe drum?',

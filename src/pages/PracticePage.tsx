@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type { Category, Scenario, ScenarioAnswer } from '../types';
 import { AccountInvite } from '../components/AccountInvite';
@@ -7,7 +7,9 @@ import { Disclaimer } from '../components/Disclaimer';
 import { RoundSummary } from '../components/RoundSummary';
 import { ScenarioPlayer } from '../components/ScenarioPlayer';
 import { useAuth } from '../hooks/useAuth';
+import { useLearner } from '../hooks/useLearner';
 import { LessonRepository } from '../repositories/LessonRepository';
+import { badgeService } from '../services/badgeService';
 import { buildRound, ROUND_SIZE, scenarioService, scenariosForCategory } from '../services/scenarioService';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -26,12 +28,18 @@ export function PracticePage() {
 
 function Practice({ category }: { category: Category | null }) {
   const { user } = useAuth();
+  const { learnerId } = useLearner();
   const [pool] = useState(() => scenariosForCategory(category?.id ?? null));
   const [phase, setPhase] = useState<Phase>('intro');
   const [round, setRound] = useState<Scenario[]>([]);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<ScenarioAnswer[]>([]);
   const [roundNo, setRoundNo] = useState(0);
+  const comeback = useRef(false);
+  // Runda părăsită înainte de final: insigna „Nu renunț” se acordă oricum, la ieșire.
+  useEffect(() => () => {
+    if (comeback.current) badgeService.award(learnerId, 'nu-renunt');
+  }, [learnerId]);
 
   const title = category ? category.title : 'Scenarii aleatorii';
   const crumbs = category
@@ -50,7 +58,9 @@ function Practice({ category }: { category: Category | null }) {
 
   function handleAnswered(answer: ScenarioAnswer) {
     setAnswers((current) => [...current, answer]);
-    if (user) scenarioService.recordAnswer(user.id, answer);
+    // Cu cont: în cont; fără cont: temporar în browser (varianta de test, etapa 6).
+    // „Nu renunț” se acordă la finalul rundei, ca anunțul să nu apară peste scenariul următor.
+    if (scenarioService.recordAnswer(learnerId, answer)) comeback.current = true;
   }
 
   function handleNext() {
@@ -59,7 +69,10 @@ function Practice({ category }: { category: Category | null }) {
       window.scrollTo(0, 0);
       return;
     }
-    if (user) scenarioService.recordRound(user.id, category?.id ?? null, answers);
+    scenarioService.recordRound(learnerId, category?.id ?? null, answers);
+    if (comeback.current) badgeService.award(learnerId, 'nu-renunt');
+    comeback.current = false;
+    badgeService.check(learnerId);
     setPhase('summary');
     window.scrollTo(0, 0);
   }

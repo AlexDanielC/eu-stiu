@@ -48,8 +48,11 @@ function isBetter(answer: ScenarioAnswer, previous: ScenarioResult): boolean {
 }
 
 export const scenarioService = {
-  /** Salvează răspunsul (doar cel mai bun rezultat per scenariu). Se apelează doar pentru utilizatori autentificați. */
-  recordAnswer(userId: string, answer: ScenarioAnswer): void {
+  /**
+   * Salvează răspunsul (doar cel mai bun rezultat per scenariu). Cu cont: în cont; fără cont (GUEST_ID): în browser.
+   * Întoarce true dacă un scenariu greșit înainte a fost acum rezolvat corect (insigna „Nu renunț”).
+   */
+  recordAnswer(userId: string, answer: ScenarioAnswer): boolean {
     const now = new Date().toISOString();
     const previous = ScenarioResultRepository.get(userId, answer.scenarioId);
     const timeSec = answer.chosenIndex === null ? null : answer.timeTakenSec;
@@ -57,7 +60,7 @@ export const scenarioService = {
       ScenarioResultRepository.save({
         userId, scenarioId: answer.scenarioId, bestCorrect: answer.isCorrect, bestTimeSec: timeSec, attempts: 1, lastAttemptAt: now,
       });
-      return;
+      return false;
     }
     const better = isBetter(answer, previous);
     ScenarioResultRepository.save({
@@ -67,6 +70,7 @@ export const scenarioService = {
       attempts: previous.attempts + 1,
       lastAttemptAt: now,
     });
+    return !previous.bestCorrect && answer.isCorrect;
   },
 
   /** Salvează rândul scurt al unei runde terminate. */

@@ -3,7 +3,8 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DifficultyBadge } from '../components/DifficultyBadge';
 import { DraftBadge } from '../components/DraftBadge';
 import { LessonCard } from '../components/LessonCard';
-import { useAuth } from '../hooks/useAuth';
+import { useLearner } from '../hooks/useLearner';
+import { useScrollToHash } from '../hooks/useScrollToHash';
 import { LessonRepository } from '../repositories/LessonRepository';
 import { progressService } from '../services/progressService';
 import { ROUND_SIZE, scenarioService, scenariosForCategory } from '../services/scenarioService';
@@ -12,15 +13,17 @@ import { NotFoundPage } from './NotFoundPage';
 
 export function CategoryPage() {
   const { categorySlug = '' } = useParams();
-  const { user } = useAuth();
+  const { learnerId } = useLearner();
+  useScrollToHash(); // linkurile din căutare (#scenarii)
   const category = LessonRepository.getCategoryBySlug(categorySlug);
 
   if (!category) return <NotFoundPage />;
 
   const lessons = LessonRepository.getLessonsByCategory(category.id);
   const scenarios = scenariosForCategory(category.id);
-  const completed = user ? progressService.completedLessonIds(user.id) : null;
-  const results = user ? scenarioService.resultsByScenario(user.id) : null;
+  // Cu cont: din cont; fără cont: din varianta de test (browser).
+  const completed = progressService.completedLessonIds(learnerId);
+  const results = scenarioService.resultsByScenario(learnerId);
   const practiceTo = `/categorii/${category.slug}/exerseaza`;
 
   return (

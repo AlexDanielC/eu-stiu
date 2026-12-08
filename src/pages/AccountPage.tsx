@@ -2,20 +2,23 @@ import { Link } from 'react-router-dom';
 import { DeleteAccount } from '../components/DeleteAccount';
 import { useAuth } from '../hooks/useAuth';
 import { useLogout } from '../hooks/useLogout';
+import { usePlan } from '../hooks/usePlan';
+import { MiniRing } from '../components/progress/ScoreRing';
+import { badgeById, badgeService } from '../services/badgeService';
+import { readiness, takeSnapshot } from '../services/readinessService';
 import { LessonRepository } from '../repositories/LessonRepository';
 import { progressService } from '../services/progressService';
 import { scenarioService } from '../services/scenarioService';
 import { formatDate, formatDateTime } from '../utils/format';
 
-const upcoming = [
-  { icon: '📊', title: 'Scor de pregătire', text: 'Cât de pregătit ești, pe fiecare categorie, cu grafice.' },
-  { icon: '🏅', title: 'Insigne', text: 'Le câștigi exersând scenarii și terminând lecții.' },
-];
-
 export function AccountPage() {
   const { user, isAdmin } = useAuth();
   const handleLogout = useLogout();
+  const { plan } = usePlan();
   if (!user) return null;
+
+  const score = readiness(takeSnapshot(user.id, plan)).total;
+  const badges = badgeService.earned(user.id).slice(0, 4).flatMap((item) => badgeById(item.badgeId) ?? []);
 
   const rounds = scenarioService.recentRounds(user.id);
   const lessons = progressService.completedList(user.id).flatMap((progress) => {
@@ -97,16 +100,24 @@ export function AccountPage() {
         <span className="font-bold" aria-hidden="true">→</span>
       </Link>
 
-      <h2 className="mt-10 text-xl font-bold text-navy-900">În curând aici</h2>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
-        {upcoming.map((item) => (
-          <li key={item.title} className="rounded-2xl border border-dashed border-navy-200 bg-white p-5">
-            <span className="text-2xl" aria-hidden="true">{item.icon}</span>
-            <h3 className="mt-2 font-bold text-navy-900">{item.title}</h3>
-            <p className="mt-1 text-sm text-navy-700">{item.text}</p>
-          </li>
-        ))}
-      </ul>
+      <Link to="/progres" className="group mt-6 flex flex-col gap-4 rounded-3xl border border-navy-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-accent-400 hover:shadow-md sm:flex-row sm:items-center">
+        <MiniRing value={score} />
+        <span className="flex-1">
+          <span className="block text-lg font-bold text-navy-900">Progresul meu</span>
+          <span className="block text-sm text-navy-700">Scorul de pregătire, graficele, insignele și ce poți face mai departe.</span>
+        </span>
+        <span className="flex items-center gap-1" role="img" aria-label={badges.length ? `Ultimele insigne: ${badges.map((badge) => badge.title).join(', ')}` : 'Nicio insignă încă'}>
+          {badges.length > 0
+            ? badges.map((badge) => (
+              <span key={badge.id} title={badge.title} aria-hidden="true"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-accent-400 to-accent-600 text-xl shadow-sm ring-2 ring-white">
+                {badge.icon}
+              </span>
+            ))
+            : <span className="text-sm font-medium text-navy-700" aria-hidden="true">🏅 Nicio insignă încă</span>}
+        </span>
+        <span className="hidden font-bold text-navy-700 group-hover:text-accent-700 sm:inline" aria-hidden="true">→</span>
+      </Link>
 
       <Link to="/categorii" className="mt-8 inline-block rounded-xl bg-accent-700 px-5 py-3 font-semibold text-white hover:bg-accent-600">
         Începe să exersezi

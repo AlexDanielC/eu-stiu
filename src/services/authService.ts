@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { ProfileRepository } from '../repositories/ProfileRepository';
 import { PlanRepository } from '../repositories/PlanRepository';
 import { clearUserData, loadUserData } from '../repositories/userData';
+import { moveGuestProgressToAccount } from './guestProgress';
 import { normalizeEmail } from '../utils/validation';
 
 /**
@@ -104,6 +105,9 @@ export const authService = {
   /** Pregătește contul pentru interfață: profilul + datele lui. Nu aruncă erori. */
   async hydrate(authUser: AuthUser): Promise<PublicUser> {
     const [profile] = await Promise.all([ProfileRepository.get(authUser.id), loadUserData(authUser.id)]);
+    // Progresul făcut fără cont (varianta de test) se mută în cont; mutarea în memorie e imediată,
+    // confirmarea serverului (și ștergerea copiei din browser) vine în fundal.
+    void moveGuestProgressToAccount(authUser.id);
     const metadata = authUser.user_metadata as { name?: string; full_name?: string };
     return {
       id: authUser.id,

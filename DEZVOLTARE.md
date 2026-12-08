@@ -19,7 +19,7 @@ comenzile, testele, publicarea și ce mai e de configurat. Se actualizează la f
 | Site publicat | https://alexdanielc.github.io/eu-stiu/ |
 | Cod — repo curs | `orosandrei/uvt-paia-2026`, branch `Daniel-Chișea`, folderul `Chișea Alex Daniel/Eu stiu` |
 | Cod — repo public | `AlexDanielC/eu-stiu` (din el se publică site-ul) |
-| Bază de date + conturi | Supabase, proiectul `eu-stiu`, regiunea Europa → Irlanda (UE) |
+| Bază de date + conturi | Supabase, proiectul `eu-stiu`, server în Uniunea Europeană |
 | Autentificare Google | Google Cloud, proiectul `Eu Stiu` |
 | Găzduire | GitHub Pages, publicare automată prin GitHub Actions |
 
@@ -33,6 +33,7 @@ comenzile, testele, publicarea și ce mai e de configurat. Se actualizează la f
   căutarea opțională a adresei: OpenStreetMap Nominatim (doar la apăsarea butonului, cel mult o cerere pe secundă).
 - **Localități:** `public/localitati/` (un fișier JSON pe județ), generate cu
   `node scripts/build-localities.mjs calea/spre/localitati.csv` din `catalin87/baza-de-date-localitati-romania` (Unlicense).
+- **Grafice (Progresul meu, etapa 6):** Recharts.
 - **Teste:** Puppeteer (`puppeteer-core`) + `axe-core` (accesibilitate), în Chrome-ul instalat.
 
 Reguli de cod importante (detalii în `eustiu.md` → CONVENȚII):
@@ -63,13 +64,13 @@ Testarea site-ului publicat (PowerShell): `$env:E2E_URL="https://alexdanielc.git
 |---|---|---|
 | Project URL | `https://vasyzjgdmhljmsfxcjgr.supabase.co` | `src/config.ts` |
 | Cheia publishable | `sb_publishable_…` (publică prin natura ei) | `src/config.ts` |
-| Regiune | Europa (la creare se alege doar „Europa”; Supabase a ales Irlanda, `eu-west-1`) | — |
+| Regiune | Uniunea Europeană (la creare se alege „Europa”) | — |
 | Confirm email | **oprit** (până la serviciul de email) | Authentication → Sign In / Providers → Email |
 | Site URL | `https://alexdanielc.github.io/eu-stiu/` | Authentication → URL Configuration |
 | Redirect URLs | `https://alexdanielc.github.io/eu-stiu/**`, `http://localhost:5173/**` | Authentication → URL Configuration |
 | Google | activat (Client ID + Client secret din Google Cloud) | Authentication → Sign In / Providers → Google |
 
-**Tabele** (create cu `supabase/schema.sql` și `supabase/002-plan.sql`, rulate câte o singură dată în SQL Editor):
+**Tabele** (create cu `supabase/schema.sql`, `supabase/002-plan.sql` și `supabase/003-insigne.sql`, rulate câte o singură dată în SQL Editor):
 
 | Tabel | Ce ține |
 |---|---|
@@ -78,6 +79,7 @@ Testarea site-ului publicat (PowerShell): `$env:E2E_URL="https://alexdanielc.git
 | `scenario_results` | cel mai bun rezultat la fiecare scenariu |
 | `rounds` | rundele terminate (istoric) |
 | `plans` | Planul de urgență: un rând pe cont, tot planul într-un câmp JSON (creat cu `supabase/002-plan.sql`) |
+| `achievements` | insignele câștigate: un rând pe insignă, cu data câștigării (creat cu `supabase/003-insigne.sql`, rulat pe 09.12.2026) |
 
 Plus funcția `delete_own_account()` (butonul „Șterge contul”).
 
@@ -155,4 +157,4 @@ Pe pagina Google apare „continue to vasyzjgdmhljmsfxcjgr.supabase.co”; pentr
 | Criptarea completă a Planului („lacăt”) | etapa 9 | Planul criptat pe dispozitiv, înainte de trimitere (decizia 26). |
 | Testele automat pe GitHub | etapa 9 | Să ruleze la fiecare publicare (GitHub Actions). |
 | Conținutul în Supabase | etapa 7 | Lecții, scenarii și imagini, pentru editorul admin. |
-| Pagina de confidențialitate | cel târziu etapa 9 | Decizia 27: ce date se păstrează, unde (Irlanda, UE), cine le vede, cum se șterg. Legată din subsol și de la înregistrare. Pe pagina Planului există deja „Cum îmi sunt protejate datele?”. |
+| Pagina de confidențialitate | cel târziu etapa 9 | Decizia 27: ce date se păstrează, unde (Uniunea Europeană), cine le vede, cum se șterg. Legată din subsol și de la înregistrare. Pe pagina Planului există deja „Cum îmi sunt protejate datele?”. |

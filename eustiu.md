@@ -164,7 +164,7 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
     Restul site-ului (culori, emoji, componente) rămâne cum e — decizia autorului. Tot textul site-ului folosește **Inter**,
     inclus în proiect (`@fontsource/inter`), ca să arate la fel pe orice dispozitiv (cerința autorului, 30.11.2026).
     `BRANDING.md` a fost rescris ca să descrie aspectul **real** al platformei.
-23. **Stocare: Supabase (04.12.2026)** — server în UE (Irlanda: la creare, Supabase a permis doar alegerea „Europa” și a ales Irlanda), plan gratuit; site-ul rămâne pe GitHub Pages.
+23. **Stocare: Supabase (04.12.2026)** — server în Uniunea Europeană, plan gratuit; site-ul rămâne pe GitHub Pages.
     Înlocuiește decizia 1 pentru **datele utilizatorilor** (conturi, progres, rezultate, runde, Plan). Lecțiile și scenariile
     rămân în fișierele proiectului (seed) până la etapa 7. Componentele lucrează tot prin repositories.
 24. **Conturi: Supabase Auth**, cu email + parolă și **Google**. Deocamdată fără confirmare pe email și fără resetare de parolă
@@ -181,6 +181,13 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
     telefonul e obligatoriu). Butoane „Șterge tot planul” și „Șterge contul și toate datele”; pagină de confidențialitate.
 28. **Planul fără cont (varianta de test):** funcționează complet, salvat temporar în browser, cu banner care amintește că
     e nevoie de cont. La înregistrare se mută automat în cont; dacă contul are deja un plan, utilizatorul alege pe care îl păstrează.
+29. **Scorul de pregătire (08.12.2026):** calculat, nu stocat — scenarii 50% (corect 1 punct, încercat 0,5), lecții 25%,
+    Planul 25%, raportat la tot conținutul existent. Detalii: „Etapa 6”.
+30. **Insignele (08–09.12.2026):** 12, cu nume și iconițe alese de mână; o insignă câștigată nu se pierde (tabelul
+    `achievements`). Insignele de categorie stau în datele categoriei (`badge`) și se denumesc din editor; nu se generează automat.
+31. **Varianta de test pentru progres (08.12.2026):** fără cont, rezultatele, lecțiile și insignele se păstrează temporar
+    în browser și se mută automat în cont la autentificare (ca la Plan, decizia 28).
+32. **Locul serverului (09.12.2026):** pe site și în documente se scrie doar „Uniunea Europeană”, fără țară sau oraș.
 
 ## ROADMAP
 > Replanificat la 29.11.2026. „Etapele” nu sunt date fixe: termenul de predare nu e stabilit, autorul lucrează
@@ -194,7 +201,7 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 | 4 | ✅ Blocuri interactive v1 + lecțiile trecute pe blocuri |
 | 5a | ✅ Baza de date online (Supabase) + conturi reale (email + parolă, Google); datele utilizatorilor pe orice dispozitiv |
 | 5b | ✅ Planul meu (ghid + panou, contacte, puncte de întâlnire cu hartă, rucsacul-trusă, Casa mea, memento, card de portofel) |
-| 6 | Dashboard (scor de pregătire, insigne, grafice) + căutare și filtre |
+| 6 | ✅ Dashboard (scor de pregătire, insigne, grafice) + căutare și filtre |
 | 7 | Editorul admin (lecții pe blocuri, scenarii, categorii); conținutul se mută în Supabase |
 | 8 | Conținut: restul categoriilor (scenarii + lecții) |
 | 9 | Teste, securitate (inclusiv React Router), accesibilitate, README final + emailuri (confirmare cont, resetare parolă; paginile „Am uitat parola” și „Schimbă parola”) + criptarea completă a Planului („lacăt”) |
@@ -203,7 +210,10 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 ## STARE PROIECT (jurnal pe etape)
 > Secțiune actualizată pe parcursul și la finalul fiecărei etape. Agentul o citește întâi, ca să știe ce s-a făcut și ce urmează.
 
-### Unde am rămas (actualizat 04.12.2026, seara)
+### Unde am rămas (actualizat 09.12.2026)
+- **Etapa 6 ✅ terminată (09.12.2026):** „Progresul meu” (scor de pregătire, sfaturi, grafice, insigne) + căutare și
+  filtre + varianta de test fără cont pentru rezultate/lecții/insigne. Detalii: secțiunea „Etapa 6” (mai jos).
+  Commit + publicare: după verificarea locală a autorului.
 - **Etapele 1–5 sunt ✅ finalizate**, confirmate de autor, cu commit, push și publicate online.
   - 1–2 (18.11.2026): structura site-ului, conturile · 3–4 (29.11.2026): simulatorul, lecțiile din blocuri ·
     30.11.2026: logo, banner, fonturi · **5a (04.12.2026): Supabase + conturi reale + Google** ·
@@ -211,19 +221,21 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 - 04.12.2026: s-au adăugat și `CHANGELOG.md` (actualizările pe date, pe limba oricui) și `DEZVOLTARE.md` (ghidul tehnic:
   servicii externe și setările lor, comenzi, publicare, teste, ce mai e de configurat).
 - Online: https://alexdanielc.github.io/eu-stiu/ · cod: branch `Daniel-Chișea` (repo curs) + repo public `AlexDanielC/eu-stiu`.
-- Testele automate: **62 trecute, 0 picate, 4 sărite intenționat** (04.12.2026).
-- **Următorul pas: Etapa 6 — Dashboard** (scor de pregătire, insigne, grafice) + căutare și filtre (vezi ROADMAP).
+- Testele automate: 04.12.2026 — 62 trecute; **09.12.2026 — 73 trecute, 1 picat (test fragil, reparat și verificat
+  separat de 3 ori), 4 sărite intenționat**. Suita are acum ~80 de teste (desktop + telefon).
+- **Următorul pas: Etapa 7 — Editorul admin** (lecții pe blocuri, scenarii, categorii; conținutul se mută în Supabase).
+  Autorul vrea ajutor și la **crearea scenariilor**; orice scenariu scris de agent trebuie să poată fi creat identic din editor.
 
 ### Cum reluăm data viitoare (pentru agent)
 1. Citește „Unde am rămas”, „Mod de lucru” și „De făcut / de verificat” de mai jos; pentru detalii tehnice, `DEZVOLTARE.md`.
-2. Spune-i autorului pe scurt unde am rămas și ce urmează (cum s-a făcut și pe 04.12.2026), apoi pornește **Etapa 6** cu
+2. Spune-i autorului pe scurt unde am rămas și ce urmează, apoi pornește **Etapa 7 (editorul admin)** cu
    **întrebări de clarificare** — autorul a spus explicit că pot fi oricâte. De stabilit cel puțin:
-   - **formula „scorului de pregătire”** (decizia din MODELE DE DATE: calculat, nu stocat): cât contează scenariile,
-     lecțiile terminate și **procentul Planului** (`planProgress(plan).total`, deja disponibil);
-   - insignele (care, pentru ce, cum arată; există deja insigna-glumă „Evacuare reușită” de pe pagina 404);
-   - graficele (Recharts e în TECH STACK; înainte de cod se încarcă skill-ul de vizualizare a datelor);
-   - căutarea și filtrele (ce se caută: lecții, scenarii, categorii?);
-   - unde stă dashboard-ul (pagina „Contul meu” are deja secțiunea „În curând aici”: Scor de pregătire, Insigne).
+   - cum se editează lecțiile pe blocuri, scenariile și categoriile (inclusiv **insigna categoriei**: nume + iconiță,
+     câmpul `badge`, decizia 30) și toate câmpurile scenariului (inclusiv `timeoutConsequence`, `explanation`, surse);
+   - mutarea conținutului din `src/data/` în Supabase (tabele noi, reguli: doar adminul scrie, toată lumea citește);
+   - ce se întâmplă cu rutele directe (`scripts/static-routes.mjs` citește acum fișierele JSON);
+   - **regula de bază:** tot ce scrie agentul (scenarii, lecții, categorii, insigne) trebuie să poată fi creat identic,
+     de la zero, din editor; scorul, progresul, insignele și căutarea se calculează deja din conținutul existent.
 3. Așteptările autorului pentru orice funcție nouă (vezi „Mod de lucru”): interactivă, cu efect „WOW”, nu „basic”;
    o variantă de test pentru vizitatorii fără cont, cu mesajul că salvarea cere cont (ca la Planul meu).
 4. Înainte de a scrie cod: arată planul etapei (decizii) și așteaptă confirmarea; după confirmare, notează-l aici.
@@ -304,8 +316,8 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 - **Redactarea scenariilor** (cine le scrie, în ce format): se stabilește când ajungem la conținutul lor.
 
 ### De făcut / de verificat (stabilite pe 04.12.2026)
-- **Contul de admin al autorului:** dacă nu s-a făcut deja, autorul rulează în SQL Editor comanda din `DEZVOLTARE.md`
-  (secțiunea 4, „Cont nou de admin”) cu adresa contului Google. De întrebat la început, data viitoare.
+- ~~**Contul de admin al autorului**~~ → **rezolvat (verificat 08.12.2026):** autorul are rol de admin pe un cont separat,
+  cu email și parolă (adresa universității). Contul Google al autorului rămâne intenționat utilizator obișnuit.
 - **Pagina de confidențialitate** (decizia 27): încă nu există. Pe pagina Planului e deja explicația „Cum îmi sunt protejate
   datele?”; pagina separată (legată din subsol și de la înregistrare) se face cel târziu în etapa 9.
 - **Supabase, planul gratuit:** proiectul se pune pe pauză după 7 zile fără activitate → dacă site-ul arată avertismentul
@@ -671,7 +683,7 @@ ordonare cu tragere de mouse + săgeți, imagine adnotată, lecție terminată c
 mâine), deci e nevoie de bază de date online și conturi reale înainte de Plan. Decizia de stocare a fost mutată din etapa 7.
 
 **5a — Supabase + conturi reale** (deciziile 23–26)
-- Autorul creează proiectul Supabase (regiunea Europa → Irlanda) și dă agentului **Project URL** + cheia **publishable / anon**
+- Autorul creează proiectul Supabase (regiunea Europa, server în UE) și dă agentului **Project URL** + cheia **publishable / anon**
   (publică prin natura ei). Cheia **secret / service_role** nu ajunge niciodată la agent sau în cod.
 - Conturi: email + parolă și Google (configurarea Google Cloud se face împreună, pas cu pas).
 - Fără emailuri (confirmare / resetare) până în etapa 9 — motiv: serviciul inclus Supabase trimite doar 2 emailuri/oră și
@@ -711,7 +723,7 @@ mâine), deci e nevoie de bază de date online și conturi reale înainte de Pla
 ### Etapa 5a — ✅ finalizată (04.12.2026): Supabase + conturi reale
 
 #### Modificări (Etapa 5a) — 04.12.2026
-- **Supabase:** proiectul `eu-stiu` (Europa → Irlanda), creat de autor. `supabase/schema.sql` (rulat o dată în SQL Editor):
+- **Supabase:** proiectul `eu-stiu` (server în UE), creat de autor. `supabase/schema.sql` (rulat o dată în SQL Editor):
   tabelele `profiles`, `lesson_progress`, `scenario_results`, `rounds`; reguli de acces RLS (fiecare utilizator doar
   rândurile lui; vizitatorii fără cont — rolul `anon` — fără acces); trigger care creează profilul la fiecare cont nou
   (numele din formular sau de la Google); funcția `delete_own_account()`. Rolul nu poate fi schimbat din site (doar numele).
@@ -758,6 +770,70 @@ mâine), deci e nevoie de bază de date online și conturi reale înainte de Pla
 - Planul gratuit Supabase pune proiectul pe pauză după 7 zile fără activitate; se repornește din panou.
 - O salvare se poate pierde dacă tabul se închide în mai puțin de o secundă după un răspuns (risc mic).
 
+### Etapa 6 — ✅ terminată (09.12.2026): Progresul meu, insigne, căutare
+
+#### Decizii (stabilite cu autorul pe 08.12.2026; toate variantele recomandate)
+- **Scorul de pregătire** (decizia 29): calculat la fiecare afișare, nu stocat. Scenarii 50% (corect = 1 punct, încercat
+  dar greșit / timp expirat = 0,5), lecții terminate 25%, procentul Planului 25%. Se raportează la tot conținutul existent:
+  conținutul nou îl scade puțin (explicat pe pagină).
+- **Pagina:** „Progresul meu” (`/progres`, în meniu, și pentru vizitatori). „Contul meu”: rezumat (inel mic + ultimele
+  insigne) în locul secțiunii „În curând aici”.
+- **Efect „WOW”:** inel animat cu cifra care crește, insigne câștigate care strălucesc, cele blocate în gri cu
+  „mai ai X pași”, anunț „Insignă nouă!” cu confetti. Totul oprit la „mișcare redusă”.
+- **Grafice (Recharts):** evoluția (% corect pe rundă, cu linia-țintă 80%), progres pe categorii, timp de reacție mediu
+  pe categorii. Fiecare are o stare goală cu buton și un rezumat pentru cititoarele de ecran.
+- **„Următorul pas”:** 1–3 sfaturi în ordinea importanței (rucsac expirat → scenarii greșite → scenarii neîncercate →
+  Plan incomplet → lecții), cu buton direct. Mesajul de lângă scor nu laudă un scor slab.
+- **Insigne (12)** (decizia 30): Primul pas 🎯, Cititor atent 📘, Fără greșeală ✅ (rundă ≥ 3 scenarii, toate corecte),
+  Reacție rapidă ⚡ (corect în < 5 s), Nu renunț 🔁 (un scenariu greșit înainte, rezolvat acum), Stăpân pe foc 🔥,
+  Pregătit la cutremur 🌍, Contacte gata 📞 (≥ 2), Știu unde ne întâlnim 📍, Rucsac pregătit 🎒 (tot bifat, nimic expirat),
+  Pregătit 🏆 (scor ≥ 80%), Evacuare reușită 🛟 (pagina 404, insignă-surpriză).
+- **Căutare** (`/cautare`, lupa din meniu): lecții + scenarii (titlu, rezumat, tot textul blocurilor), fără diacritice și
+  fără litere mari, cuvântul evidențiat, filtre categorie / tip / dificultate / status, totul în adresă (link trimisibil).
+
+#### Decizii luate pe parcurs (09.12.2026)
+- **Insignele au tabelul lor** (`supabase/003-insigne.sql`, rulat de autor): o insignă câștigată rămâne câștigată (ex.
+  „Pregătit” nu se pierde când apare conținut nou și scorul scade).
+- **Insignele de categorie stau în datele categoriei** (câmpul `badge`: `id`, `title`, `icon` în `categories.json`), nu în
+  cod. Autorul a respins insignele generate automat („Expert: …”): **numele se aleg de mână, în același stil**. În etapa 7,
+  editorul îi dă autorului câmpurile „Numele insignei” și „Iconița” la categorie; fără nume = fără insignă.
+- **Tot conținutul trebuie să se poată crea identic din editor** (cerința autorului): scorul, insignele, graficele și căutarea
+  citesc conținutul prin repository-uri, fără liste în cod. Testul „conținut nou (ca din editor)” verifică asta.
+- **Anunțul de insignă stă sus**, sub meniu (jos acoperea variantele din simulator); „Nu renunț” se acordă la finalul rundei.
+- **Meniul de sus** trece în „hamburger” sub 1024 px (lg), pentru că are mai multe elemente.
+- **Locul serverului:** doar „Uniunea Europeană”, fără țară (cerința autorului, reamintită; vezi decizia 32).
+
+#### Modificări (Etapa 6) — 08–09.12.2026
+- **Baza de date:** `supabase/003-insigne.sql` — tabelul `achievements` (`user_id`, `badge_id` ≤ 40 caractere, `earned_at`),
+  RLS „doar titularul”, fără acces pentru vizitatori (verificat în test), șters odată cu contul.
+- **Varianta de test fără cont** (decizia 31): `repositories/userData.ts` (`GUEST_ID`, `guestData` în cheia
+  `eustiu.guestProgress`, `waitForSaves`, `loadFailed`); repository-urile Progress / ScenarioResult / Round / Achievement
+  scriu în browser pentru `GUEST_ID`. `services/guestProgress.ts` mută totul în cont la autentificare (rezultatul mai bun
+  câștigă, blocurile se unesc, rundele nu se dublează); copia din browser se șterge doar după confirmarea serverului.
+  `hooks/useLearner.ts` (cont sau `GUEST_ID`). Paginile Lecție, Exersează și Categorie folosesc acum și varianta de test.
+- **Logică:** `services/readinessService.ts` (snapshot, scor, pe categorii, istoric runde, sfaturi, mesaje),
+  `services/badgeService.ts` (definiții, verificare, acordare, anunț), `services/searchService.ts` (index, căutare fără
+  diacritice, fragment, evidențiere). `scenarioService.recordAnswer` întoarce acum dacă e o „revenire” (Nu renunț).
+- **Interfață:** `pages/ProgressPage.tsx`, `pages/SearchPage.tsx`, `components/progress/` (ScoreRing + MiniRing,
+  ProgressCharts, BadgeGrid), `components/BadgeToast.tsx` (în Layout; verifică insignele la schimbarea paginii, a contului
+  sau a Planului), `hooks/useScrollToHash.ts`, `utils/motion.ts`. Header: lupă + „Progresul meu”. AccountPage: rezumat.
+  NotFoundPage: salvează „Evacuare reușită”. AccountInvite / LessonPage: textele spun că fără cont se salvează temporar.
+- **Rute directe:** `progres` și `cautare` adăugate în `scripts/static-routes.mjs`. Dependență nouă: `recharts` 2.15.
+- **Teste:** 7 teste noi (progres fără cont, rundă + anunț, 404, mutarea în cont + baza de date, căutare, conținut nou
+  ca din editor) + paginile noi în lista „Pagini”; testele vechi „fără cont nu se salvează” → „se salvează doar în browser”.
+
+#### Probleme găsite și rezolvate
+- Anunțul de insignă (jos) acoperea variantele de răspuns din simulator → mutat sus.
+- Căutarea pierdea litere la scris rapid (fiecare literă schimba adresa) → textul se ține în pagină, adresa îl urmează.
+- Pe telefon, filtrele ocupau jumătate de ecran → câte un rând derulabil; evidențierea rupea cuvintele; fragmentul începea
+  în mijlocul unui cuvânt; timpul de reacție de 0 s nu avea bară.
+- Teste fragile reparate: „produse expirate” calcula datele în UTC (pica între 00:00 și 02:00 ora României); „cont cu plan
+  + plan de test” aștepta „rețea liniștită” → acum așteaptă confirmarea salvării Planului.
+- După rularea SQL-ului, un tab deschis dinainte arăta „Nu ne-am putut conecta la server” → dispare la reîncărcare.
+- Pagina Planului spunea „(în Irlanda)” → scos de pe site și din documente.
+- De urmărit: fișierul principal JS are ~508 kB (avertisment de mărime la build, nu eroare).
+
+
 ### Etapa 5b — ✅ finalizată (04.12.2026): Planul meu
 
 #### Modificări (Etapa 5b) — 04.12.2026
@@ -794,8 +870,8 @@ mâine), deci e nevoie de bază de date online și conturi reale înainte de Pla
 - **Explicația despre date** (`PrivacyNote`) rescrisă pe înțelesul oricui, ca întrebări și răspunsuri („Unde e păstrat?”,
   „Cine îl poate vedea?”, „Pot fi «furate» datele pe drum?”, „Le poate vedea cineva care lucrează la platformă?”, „Ce date
   trebuie să scriu?”, „Pot să-l șterg?”, plus harta și sfatul cu hârtia); butonul: „Cum îmi sunt protejate datele?”.
-- **Regiunea serverului:** Irlanda (la crearea proiectului Supabase s-a putut alege doar „Europa”), nu Frankfurt —
-  corectat peste tot.
+- **Locul serverului:** pe site și în documente se scrie doar „Uniunea Europeană”, fără țară sau oraș
+  (cerința autorului, reamintită pe 09.12.2026).
 - **Telefonul** (`utils/phone.ts`): câmpul păstrează doar cifre, spații și „+” la început (orice altceva tastat sau lipit
   dispare); acceptă numere românești (10 cifre, sau +40 + 9 cifre) și din străinătate (+prefix sau 00prefix, 8–15 cifre),
   cu mesaj clar pentru fiecare greșeală; numerele românești se aranjează (0722 123 456); linkul de apel transformă 00 în +.

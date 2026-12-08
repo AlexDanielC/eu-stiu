@@ -10,6 +10,30 @@ folosește site-ul (sau ce contează pentru datele lui) — nu fiecare fișier m
 
 ---
 
+## 09.12.2026 — Progresul meu, insigne și căutare
+*Etapa 6*
+
+**Nou**
+- **„Progresul meu”** în meniu: scorul tău de pregătire, ca un inel care se umple, calculat din scenarii (50%),
+  lecții (25%) și Planul de urgență (25%).
+- **„Următorul pas”:** 1–3 sfaturi concrete, cu buton direct (ex. „Reia runda”, „Completează planul”).
+- **Grafice:** evoluția ta de la o rundă la alta, progresul pe categorii și timpul de reacție.
+- **12 insigne** de câștigat (ex. „Reacție rapidă”, „Stăpân pe foc”, „Rucsac pregătit”), cu anunț și confetti când
+  câștigi una. O insignă câștigată rămâne a ta.
+- **Căutare** (lupa din meniu): în lecții și scenarii, fără să conteze diacriticele, cu filtre pe categorie, tip,
+  dificultate și status.
+
+**Schimbat**
+- **Fără cont**, rezultatele, lecțiile și insignele se păstrează acum temporar în browser; la crearea contului se mută
+  automat în cont.
+- „Contul meu” arată scorul și ultimele insigne, cu legătură spre „Progresul meu”.
+- Insigna-glumă „Evacuare reușită” de pe pagina 404 se salvează acum.
+
+**Siguranță**
+- Pe pagina Planului, locul serverului apare doar ca „Uniunea Europeană”.
+
+---
+
 ## 04.12.2026 — Planul meu de urgență
 *Etapa 5b*
 
@@ -54,7 +78,7 @@ folosește site-ul (sau ce contează pentru datele lui) — nu fiecare fișier m
 **Siguranță**
 - Parola o verifică doar serverul; nu mai stă în browser.
 - Fiecare utilizator își vede doar datele lui; un vizitator fără cont nu vede nimic din baza de date.
-- Datele stau pe un server din Uniunea Europeană (Irlanda).
+- Datele stau pe un server din Uniunea Europeană.
 
 **Reparat**
 - Două salvări rapide pentru aceeași lecție nu se mai pot suprascrie una pe alta.

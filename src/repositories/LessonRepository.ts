@@ -43,6 +43,11 @@ export const LessonRepository = {
     return readLessons().find((lesson) => lesson.slug === slug);
   },
 
+  /** Toate lecțiile (pentru scorul de pregătire și căutare). */
+  getAllLessons(): Lesson[] {
+    return readLessons();
+  },
+
   getLessonById(id: string): Lesson | undefined {
     return readLessons().find((lesson) => lesson.id === id);
   },

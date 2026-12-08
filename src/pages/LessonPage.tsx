@@ -11,7 +11,9 @@ import { Disclaimer } from '../components/Disclaimer';
 import { DraftBadge } from '../components/DraftBadge';
 import { SourceList } from '../components/SourceList';
 import { useAuth } from '../hooks/useAuth';
+import { useLearner } from '../hooks/useLearner';
 import { LessonRepository } from '../repositories/LessonRepository';
+import { badgeService } from '../services/badgeService';
 import { isLessonComplete, progressService } from '../services/progressService';
 import { scenariosForCategory } from '../services/scenarioService';
 import { formatDate } from '../utils/format';
@@ -34,9 +36,10 @@ interface LessonViewProps {
 
 function LessonView({ lesson, categoryId, categorySlug, categoryTitle }: LessonViewProps) {
   const { user } = useAuth();
+  const { learnerId } = useLearner();
   const [current, setCurrent] = useState(0);
-  const [saved] = useState(() => (user ? progressService.get(user.id, lesson.id) : undefined));
-  // Blocurile terminate: din cont (dacă există) + cele terminate în această vizită (și fără cont).
+  const [saved] = useState(() => progressService.get(learnerId, lesson.id));
+  // Blocurile terminate: cele salvate (în cont sau, fără cont, în browser) + cele terminate în această vizită.
   const [doneBlocks, setDoneBlocks] = useState<Set<string>>(() => new Set(saved?.doneBlocks ?? []));
   const [completed, setCompleted] = useState(() => saved?.completed ?? false);
   const [celebrate, setCelebrate] = useState(0);
@@ -58,10 +61,11 @@ function LessonView({ lesson, categoryId, categorySlug, categoryTitle }: LessonV
   function handleBlockDone(blockId: string, score?: number) {
     const next = new Set(doneBlocks).add(blockId);
     setDoneBlocks(next);
-    if (user) progressService.recordBlock(user.id, lesson, blockId, score);
+    progressService.recordBlock(learnerId, lesson, blockId, score);
     if (!completed && isLessonComplete(lesson, next)) {
       setCompleted(true);
       setCelebrate((n) => n + 1);
+      badgeService.check(learnerId);
     }
   }
 
@@ -123,7 +127,7 @@ function LessonView({ lesson, categoryId, categorySlug, categoryTitle }: LessonV
                 <span aria-hidden="true">🎉 </span>Ai terminat lecția!{' '}
                 {user ? 'Progresul tău a fost salvat.' : (
                   <>
-                    <Link to="/inregistrare" className="underline">Creează cont</Link> ca să-ți salvezi progresul.
+                    Progresul e salvat temporar, în acest browser. <Link to="/inregistrare" className="underline">Creează cont</Link> ca să-l păstrezi.
                   </>
                 )}
               </p>

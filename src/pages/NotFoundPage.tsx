@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useLearner } from '../hooks/useLearner';
+import { badgeService } from '../services/badgeService';
 
 interface Option {
   text: string;
@@ -37,6 +39,12 @@ export function NotFoundPage() {
   const [chosen, setChosen] = useState<number | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(TIME_LIMIT);
   const solved = chosen !== null && OPTIONS[chosen]?.isCorrect === true;
+  const { learnerId } = useLearner();
+
+  // Insigna-glumă „Evacuare reușită” se salvează acum (etapa 6), în cont sau, fără cont, în browser.
+  useEffect(() => {
+    if (solved) badgeService.award(learnerId, 'evacuare-reusita');
+  }, [solved, learnerId]);
 
   useEffect(() => {
     if (solved || secondsLeft <= 0) return;

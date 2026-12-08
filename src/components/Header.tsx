@@ -40,6 +40,7 @@ export function Header() {
   const items: NavItem[] = [
     { to: '/', label: 'Acasă', end: true },
     { to: '/categorii', label: 'Categorii' },
+    { to: '/progres', label: 'Progresul meu' },
     { to: '/plan', label: 'Planul meu', alert: alertCount ? `${alertCount} ${alertCount === 1 ? 'produs expiră' : 'produse expiră'} sau au expirat` : undefined },
     ...(user ? [{ to: '/cont', label: 'Contul meu' }] : []),
     ...(isAdmin ? [{ to: '/admin', label: 'Admin' }] : []),
@@ -53,6 +54,16 @@ export function Header() {
   function renderItems(listClass: string) {
     return (
       <ul className={listClass}>
+        <li>
+          <NavLink to="/cautare" className={navClass} aria-label="Caută în lecții și scenarii" title="Caută">
+            <span className="flex items-center gap-2">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />
+              </svg>
+              <span className="lg:sr-only">Caută</span>
+            </span>
+          </NavLink>
+        </li>
         {items.map((item) => (
           <li key={item.to}>
             <NavLink to={item.to} end={item.end} className={navClass}>
@@ -93,13 +104,13 @@ export function Header() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Logo />
 
-        <nav className="hidden md:block" aria-label="Meniu principal">
+        <nav className="hidden lg:block" aria-label="Meniu principal">
           {renderItems('flex items-center gap-1')}
         </nav>
 
         <button
           type="button"
-          className="rounded-lg p-2 text-white hover:bg-navy-800 md:hidden"
+          className="rounded-lg p-2 text-white hover:bg-navy-800 lg:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? 'Închide meniul' : 'Deschide meniul'}
@@ -112,7 +123,7 @@ export function Header() {
       </div>
 
       {open && (
-        <nav id="mobile-menu" className="border-t border-navy-800 md:hidden" aria-label="Meniu principal">
+        <nav id="mobile-menu" className="border-t border-navy-800 lg:hidden" aria-label="Meniu principal">
           {renderItems('mx-auto max-w-6xl space-y-1 px-4 py-3')}
         </nav>
       )}

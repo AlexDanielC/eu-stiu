@@ -4,6 +4,7 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { ErrorBoundary } from './ErrorBoundary';
 import { SyncBanner } from './SyncBanner';
+import { BadgeToast } from './BadgeToast';
 import { usePlanSync } from '../hooks/usePlan';
 
 export function Layout() {
@@ -30,6 +31,7 @@ export function Layout() {
         </ErrorBoundary>
       </main>
       <Footer />
+      <BadgeToast />
     </div>
   );
 }

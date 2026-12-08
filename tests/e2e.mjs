@@ -28,6 +28,8 @@ const PAGES = [
   ['/autentificare', 'Autentificare'],
   ['/inregistrare', 'Creează cont'],
   ['/plan', 'Planul de urgență al familiei'],
+  ['/progres', 'Cât de pregătit ești?'],
+  ['/cautare', 'Ce vrei să exersezi?'],
 ];
 
 /** Fiecare test primește { browser, url, viewport, name } și aruncă o eroare dacă ceva nu e în regulă. */
@@ -48,7 +50,7 @@ const TESTS = [
   }],
 
   ['Linkuri directe: fiecare rută are fișierul ei în dist/ (răspuns 200 pe GitHub Pages)', async () => {
-    const routes = ['categorii', 'exerseaza', 'autentificare', 'inregistrare', 'cont', 'admin',
+    const routes = ['categorii', 'exerseaza', 'autentificare', 'inregistrare', 'cont', 'admin', 'progres', 'cautare',
       'categorii/incendii-si-casa', 'categorii/incendii-si-casa/exerseaza', 'categorii/cutremur/exerseaza',
       'categorii/incendii-si-casa/ulei-aprins-in-tigaie', 'categorii/incendii-si-casa/bucataria-si-stingatorul'];
     for (const route of routes) expect(existsSync(join(root, 'dist', `${route}.html`)), `lipsește dist/${route}.html`);
@@ -163,7 +165,7 @@ const TESTS = [
   }],
 
   // ——— Lecție + progres ———
-  ['Lecție: quiz-ul fără cont nu salvează nimic', async ({ browser, url, viewport }) => {
+  ['Lecție: quiz-ul fără cont nu trimite nimic la server', async ({ browser, url, viewport }) => {
     const s = await openPage(browser, url, viewport);
     await s.go('/categorii/incendii-si-casa/ulei-aprins-in-tigaie');
     await answerChapterQuiz(s.page);
@@ -313,7 +315,7 @@ const TESTS = [
     await s.close();
   }],
 
-  ['Simulator: rezumat, „Exersează doar ce ai greșit”, „Reia runda” — fără cont nu se salvează', async ({ browser, url, viewport }) => {
+  ['Simulator: rezumat, „Exersează doar ce ai greșit”, „Reia runda” — fără cont se salvează doar în browser', async ({ browser, url, viewport }) => {
     const s = await openPage(browser, url, viewport);
     await s.go('/categorii/incendii-si-casa/exerseaza');
     const count = await playRound(s.page, [true, false, true, false, false]);
@@ -322,7 +324,10 @@ const TESTS = [
     expect(heading === '2 din 5 corecte', `rezumatul arată „${heading}”`);
     expect((await s.page.$$('[data-testid=round-summary] ol > li')).length === 5, 'lista din rezumat nu are 5 scenarii');
     expect((await bodyText(s.page)).includes('Exersezi fără cont'), 'fără cont, invitația nu apare în rezumat');
-    expect(s.dbWrites.length === 0, `s-a salvat ceva fără cont: ${s.dbWrites.join(', ')}`);
+    expect(s.dbWrites.length === 0, `s-a trimis ceva la server fără cont: ${s.dbWrites.join(', ')}`);
+    const guest = await storage(s.page, 'guestProgress');
+    expect(guest?.results.length === 5 && guest.rounds.length === 1 && guest.rounds[0].correct === 2,
+      `varianta de test nu a salvat runda în browser: ${JSON.stringify(guest)}`);
     await checkLayoutAndA11y(s.page);
 
     await clickText(s.page, /Exersează doar ce ai greșit/);
@@ -374,7 +379,7 @@ const TESTS = [
     await other.close();
     const guest = await openPage(browser, url, viewport);
     await guest.go('/');
-    for (const table of ['rounds', 'scenario_results', 'lesson_progress', 'profiles']) {
+    for (const table of ['rounds', 'scenario_results', 'lesson_progress', 'profiles', 'achievements']) {
       const seen = await db(guest.page, table);
       expect(seen.rows.length === 0, `un vizitator fără cont vede ${seen.rows.length} rânduri din „${table}”`);
     }
@@ -694,15 +699,119 @@ const TESTS = [
     await s.close();
   }],
 
-  ['Lecție pe blocuri: fără cont nu se salvează; fără confetti la „mișcare redusă”', async ({ browser, url, viewport }) => {
+  ['Lecție pe blocuri: fără cont se salvează doar în browser; fără confetti la „mișcare redusă”', async ({ browser, url, viewport }) => {
     const s = await openPage(browser, url, viewport);
     await s.page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
     await s.go(TEST_LESSON);
     await finishTestLesson(s.page);
     await s.page.waitForFunction(() => document.body.innerText.includes('Ai terminat lecția!'));
-    expect((await bodyText(s.page)).includes('ca să-ți salvezi progresul'), 'fără cont nu apare invitația de salvare');
+    expect((await bodyText(s.page)).includes('ca să-l păstrezi'), 'fără cont nu apare invitația de salvare');
     expect(!(await s.page.$('[data-testid=confetti]')), 'confetti apare deși e cerută „mișcare redusă”');
-    expect(s.dbWrites.length === 0, `progresul s-a salvat fără cont: ${s.dbWrites.join(', ')}`);
+    expect(s.dbWrites.length === 0, `progresul s-a trimis la server fără cont: ${s.dbWrites.join(', ')}`);
+    const guest = await storage(s.page, 'guestProgress');
+    expect(guest?.progress.some((item) => item.completed), 'lecția terminată nu s-a salvat în browser');
+    await s.close();
+  }],
+
+  // ——— Progresul meu, insigne, căutare (etapa 6) ———
+  ['Progres: fără cont — scor 0%, sfaturi, grafice goale, insigne blocate', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/progres');
+    const text = await bodyText(s.page);
+    expect(text.includes('Exersezi fără cont: progresul'), 'fără cont nu apare bannerul „Mod de test”');
+    await s.page.waitForFunction(() => document.querySelector('[data-testid=scor]')?.textContent === '0%');
+    expect(text.includes('Hai să începem!'), 'mesajul pentru scorul 0 lipsește');
+    expect((await s.page.$$('#pas-titlu + ol > li')).length === 3, 'nu apar 3 sfaturi „Următorul pas”');
+    expect(text.includes('Fă prima rundă de scenarii'), 'graficul gol nu explică ce ai de făcut');
+    expect((await s.page.$$('[data-testid=insigna-castigata]')).length === 0, 'apare o insignă câștigată fără nimic făcut');
+    expect(text.includes('Insignă-surpriză'), 'insigna-surpriză nu apare ca surpriză');
+    await checkLayoutAndA11y(s.page);
+    expect(s.errors.length === 0, `erori în consolă: ${s.errors.join(' | ')}`);
+    await s.close();
+  }],
+
+  ['Progres: după o rundă fără cont — scor, anunț „Insignă nouă!”, insignele salvate în browser', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/categorii/incendii-si-casa/exerseaza');
+    await playRound(s.page, [true, true, true, true, true]);
+    await s.page.waitForFunction(() => /Insignă nouă!|insigne noi!/.test(document.body.textContent));
+    const guest = await storage(s.page, 'guestProgress');
+    const ids = guest.achievements.map((item) => item.badgeId);
+    for (const id of ['primul-pas', 'fara-greseala', 'reactie-rapida']) expect(ids.includes(id), `insigna „${id}” nu s-a câștigat: ${ids}`);
+    await clickText(s.page, /Vezi insignele/, '[role=status] a');
+    await s.page.waitForFunction(() => location.pathname.endsWith('/progres'));
+    // 5 din 7 scenarii corecte → 5/7 din partea de 50% ≈ 36%
+    await s.page.waitForFunction(() => document.querySelector('[data-testid=scor]')?.textContent === '36%');
+    expect((await s.page.$$('[data-testid=insigna-castigata]')).length === ids.length, 'pagina nu arată toate insignele câștigate');
+    expect(s.dbWrites.length === 0, `s-a trimis ceva la server fără cont: ${s.dbWrites.join(', ')}`);
+    await s.close();
+  }],
+
+  ['Progres: conținut nou (ca din editor, fără cod) — scorul, graficul și căutarea se actualizează singure', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/categorii/incendii-si-casa/exerseaza');
+    await playRound(s.page, [true, true, true, true, true]);
+    await s.go('/progres');
+    // 5 din 7 scenarii → 36%
+    await s.page.waitForFunction(() => document.querySelector('[data-testid=scor]')?.textContent === '36%');
+    // Un scenariu și o categorie noi, adăugate doar în datele site-ului (cum le va salva editorul), nu în fișierele proiectului.
+    await addTestCategory(s, {}, { id: 'test-insigna', title: 'Testerul curajos', icon: '🧪' });
+    await s.go('/progres');
+    // 5 din 8 scenarii → 31%
+    await s.page.waitForFunction(() => document.querySelector('[data-testid=scor]')?.textContent === '31%');
+    const text = await bodyText(s.page);
+    expect(text.includes('5 din 8 rezolvate'), 'numărul de scenarii nu include scenariul nou');
+    expect(text.includes('Testerul curajos'), 'insigna denumită pentru categoria nouă nu apare');
+    await s.go('/cautare?q=scenariu de test automat');
+    const titles = await s.page.$$eval('[data-testid=rezultat-titlu]', (els) => els.map((el) => el.textContent));
+    expect(titles.includes('Scenariu de test automat'), `căutarea nu găsește scenariul nou: ${titles}`);
+    await s.close();
+  }],
+
+  ['Progres: pagina 404 acordă „Evacuare reușită”', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/adresa-care-nu-exista');
+    await clickText(s.page, /punctul de întâlnire stabilit/);
+    await s.page.waitForFunction(() => localStorage.getItem('eustiu.guestProgress')?.includes('evacuare-reusita'));
+    await s.go('/progres');
+    expect((await bodyText(s.page)).includes('Evacuare reușită'), 'insigna nu apare pe pagina de progres');
+    await s.close();
+  }],
+
+  ['Progres: cu cont — progresul de test se mută în cont, insignele ajung în baza de date', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/categorii/incendii-si-casa/exerseaza');
+    await playRound(s.page, [true, false]);
+    await registerUser(s);
+    await s.page.waitForFunction(() => localStorage.getItem('eustiu.guestProgress') === null, { timeout: 10000 });
+    const results = (await db(s.page, 'scenario_results')).rows;
+    const rounds = (await db(s.page, 'rounds')).rows;
+    expect(results.length === 5 && rounds.length === 1, `progresul nu s-a mutat în cont: ${results.length} rezultate, ${rounds.length} runde`);
+    const badges = (await db(s.page, 'achievements')).rows.map((row) => row.badge_id);
+    expect(badges.includes('primul-pas'), `insignele nu sunt în baza de date: ${badges}`);
+    expect((await bodyText(s.page)).includes('Progresul meu'), '„Contul meu” nu are legătura spre progres');
+    await s.go('/progres');
+    expect(!(await bodyText(s.page)).includes('Exersezi fără cont: progresul'), 'cu cont apare totuși bannerul „Mod de test”');
+    await s.close();
+  }],
+
+  ['Căutare: fără diacritice, evidențiere, filtre în adresă, fără rezultate', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/cautare');
+    await s.page.type('#cautare', 'STINGATOR');
+    await s.page.waitForFunction(() => document.querySelectorAll('main mark').length > 0);
+    const marks = await s.page.$$eval('main mark', (els) => els.map((el) => el.textContent.toLowerCase()));
+    expect(marks.some((mark) => mark.includes('stingător')), `„STINGATOR” nu găsește „stingător”: ${marks}`);
+    expect(s.page.url().includes('q=STINGATOR'), 'căutarea nu apare în adresă');
+    await s.page.click('button[aria-pressed][data-filter="tip-scenariu"]');
+    await s.page.waitForFunction(() => location.search.includes('tip=scenariu'));
+    await s.go('/cautare?q=gaz&tip=scenariu');
+    const titles = await s.page.$$eval('[data-testid=rezultat-titlu]', (els) => els.map((el) => el.textContent));
+    expect(titles.some((title) => title.includes('Miros de gaz')), `filtrul din link nu funcționează: ${titles}`);
+    await s.go('/cautare?q=zzzqqq');
+    expect((await bodyText(s.page)).includes('Nu am găsit nimic'), 'lipsește mesajul pentru „niciun rezultat”');
+    await checkLayoutAndA11y(s.page);
+    expect(s.errors.length === 0, `erori în consolă: ${s.errors.join(' | ')}`);
     await s.close();
   }],
 
@@ -765,7 +874,11 @@ const TESTS = [
 
   ['Plan: produse expirate — punct roșu în meniu, alerte, fișier de calendar', async ({ browser, url, viewport }) => {
     const s = await openPage(browser, url, viewport);
-    const day = (offset) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+    // data LOCALĂ (ca site-ul); cu toISOString (UTC), între 00:00 și 02:00 ora României ieșea ziua de ieri
+    const day = (offset) => {
+      const d = new Date(Date.now() + offset * 86_400_000);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
     await seedGuestPlan(s, { wizardDone: true }, (plan, d) => {
       plan.kitItems[0].checked = true;
       plan.kitItems[0].expiresAt = d.expired;
@@ -815,10 +928,11 @@ const TESTS = [
     await step('planul din cont', async () => {
       await s.go('/plan');
       await clickText(s.page, /Începe planul/);
+      // așteptăm confirmarea serverului pentru salvarea planului (pleacă după o scurtă pauză), nu „rețea liniștită”
+      const saved = s.page.waitForResponse((r) => r.url().includes('/rest/v1/plans') && r.request().method() === 'POST', { timeout: 15000 });
       await addContact(s.page, 'Din cont', '0711 111 111');
       await s.page.waitForFunction(() => document.body.innerText.includes('Din cont'));
-      await wait(1200); // salvarea pleacă după o scurtă pauză
-      await s.page.waitForNetworkIdle({ idleTime: 300 });
+      expect((await saved).ok(), 'salvarea planului în cont a eșuat');
     });
     await step('ieșirea din cont', async () => {
       await s.page.evaluate(() => [...document.querySelectorAll('header button')].find((b) => /Ieși/.test(b.textContent)).click());

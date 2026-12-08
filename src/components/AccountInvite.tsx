@@ -9,8 +9,8 @@ export function AccountInvite({ compact = false }: { compact?: boolean }) {
     >
       <p className="text-sm text-navy-800">
         <span aria-hidden="true">💾 </span>
-        <strong className="font-semibold text-navy-900">Exersezi fără cont.</strong> Poți continua așa, dar rezultatele nu se salvează.
-        Creează un cont gratuit ca să-ți vezi progresul.
+        <strong className="font-semibold text-navy-900">Exersezi fără cont.</strong> Rezultatele se păstrează doar temporar, în acest browser.
+        Creează un cont gratuit ca să le păstrezi și să le ai pe orice dispozitiv: tot ce ai făcut se mută automat în cont.
       </p>
       <div className="flex shrink-0 gap-2">
         <Link to="/inregistrare" className="rounded-xl bg-accent-700 px-4 py-2 text-sm font-semibold text-white hover:bg-accent-600">

@@ -233,17 +233,17 @@ export async function db(page, table) {
  * Adaugă în browser o categorie de test („/categorii/test”) cu un singur scenariu,
  * copiat după unul real și modificat cu `overrides` (ex. { timeLimitSec: 40 }).
  */
-export async function addTestCategory(session, overrides = {}) {
+export async function addTestCategory(session, overrides = {}, badge = undefined) {
   await session.go('/');
-  await session.page.evaluate((extra) => {
+  await session.page.evaluate((extra, categoryBadge) => {
     const scenarios = JSON.parse(localStorage.getItem('eustiu.scenarios'));
     const base = scenarios.find((item) => item.categoryId === 'cat-cutremur');
     const fixture = { ...base, id: 'test-1', slug: 'test-1', title: 'Scenariu de test automat', categoryId: 'cat-test', ...extra };
     localStorage.setItem('eustiu.scenarios', JSON.stringify([...scenarios, fixture]));
     const categories = JSON.parse(localStorage.getItem('eustiu.categories'));
-    const category = { id: 'cat-test', slug: 'test', title: 'Test', description: 'Categorie de test automat', icon: '🧪', order: 99 };
+    const category = { id: 'cat-test', slug: 'test', title: 'Test', description: 'Categorie de test automat', icon: '🧪', order: 99, badge: categoryBadge };
     localStorage.setItem('eustiu.categories', JSON.stringify([...categories, category]));
-  }, overrides);
+  }, overrides, badge);
 }
 
 /** Faza curentă a scenariului afișat: reading | answering | feedback. */

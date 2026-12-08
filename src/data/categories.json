@@ -5,7 +5,12 @@
     "title": "Incendii și casă",
     "description": "Cum previi un incendiu în locuință și ce faci în primele secunde dacă izbucnește unul.",
     "icon": "🔥",
-    "order": 1
+    "order": 1,
+    "badge": {
+      "id": "stapan-pe-foc",
+      "title": "Stăpân pe foc",
+      "icon": "🔥"
+    }
   },
   {
     "id": "cat-cutremur",
@@ -13,7 +18,12 @@
     "title": "Cutremur",
     "description": "Ce faci înainte, în timpul și după un cutremur, acasă, la birou sau pe stradă.",
     "icon": "🏚️",
-    "order": 2
+    "order": 2,
+    "badge": {
+      "id": "pregatit-la-cutremur",
+      "title": "Pregătit la cutremur",
+      "icon": "🌍"
+    }
   },
   {
     "id": "cat-auto",
