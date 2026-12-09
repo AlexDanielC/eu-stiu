@@ -6,7 +6,6 @@ import { useVibration } from '../hooks/useVibration';
 import { LessonRepository } from '../repositories/LessonRepository';
 import { correctIndexOf, DANGER_AT_SEC, shuffledOptionOrder, timeLimitOf, WARNING_AT_SEC } from '../services/scenarioService';
 import { DifficultyBadge } from './DifficultyBadge';
-import { DraftBadge } from './DraftBadge';
 import { ScenarioTimer } from './ScenarioTimer';
 
 type Phase = 'reading' | 'answering' | 'feedback';
@@ -94,7 +93,6 @@ export function ScenarioPlayer({ scenario, category, isLast, onAnswered, onNext 
           {category && <span className="font-semibold text-navy-700">{category.icon} {category.title}</span>}
           <DifficultyBadge difficulty={scenario.difficulty} />
           <span>⏱ {limitSec} s</span>
-          {scenario.isDraft && <DraftBadge />}
         </div>
         <h2 id={`scenariu-${scenario.id}`} className="mt-3 text-2xl font-bold text-navy-900">{scenario.title}</h2>
         {scenario.image && (

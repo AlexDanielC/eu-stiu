@@ -8,8 +8,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preview } from 'vite';
 import {
-  addTestCategory, answer, bodyText, checkLayoutAndA11y, clickText, expect, launchChrome, next, nextChapter, openPage, phase,
-  db, deleteAccount, playRound, registerUser, storage, textOf, VIEWPORTS, wait,
+  addTestCategory, answer, bodyText, checkLayoutAndA11y, clickText, contentRow, expect, launchChrome, next, nextChapter, openPage, phase,
+  projectData, useContentBackend,
+  db, dbWrite, deleteAccount, playRound, registerUser, storage, textOf, VIEWPORTS, wait,
 } from './helpers.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,7 +23,7 @@ const PAGES = [
   ['/categorii/incendii-si-casa', 'Incendii și casă'],
   ['/categorii/conflict-in-public', 'Conflict în public'],
   ['/categorii/incendii-si-casa/ulei-aprins-in-tigaie', 'Ce faci dacă ia foc uleiul în tigaie'],
-  ['/categorii/incendii-si-casa/bucataria-si-stingatorul', 'Lecție de test: bucătăria și stingătorul'],
+  ['/categorii/incendii-si-casa/bucataria-si-stingatorul', 'Bucătăria și stingătorul'],
   ['/categorii/incendii-si-casa/exerseaza', 'Incendii și casă'],
   ['/exerseaza', 'Scenarii aleatorii'],
   ['/autentificare', 'Autentificare'],
@@ -423,33 +424,31 @@ const TESTS = [
     await s.close();
   }],
   // ——— Robustețe ———
-  ['Robustețe: date vechi rămase în browser se refac singure (fără ecran alb)', async ({ browser, url, viewport }) => {
+  ['Robustețe: date vechi sau stricate rămase în browser nu strică site-ul (fără ecran alb)', async ({ browser, url, viewport }) => {
     const s = await openPage(browser, url, viewport);
     await s.go('/');
-    // lecții în formatul de dinainte de etapa 4 (fără blocuri), salvate sub versiunea curentă
+    // copia conținutului din versiunile vechi (înainte de etapa 7) + o copie stricată a conținutului din editor
     await s.page.evaluate(() => {
-      const lessons = JSON.parse(localStorage.getItem('eustiu.lessons'));
-      const old = lessons.map((l) => ({ ...l, chapters: l.chapters.map((c) => ({ title: c.title, body: 'vechi', keyPoints: [], quiz: [] })) }));
-      localStorage.setItem('eustiu.lessons', JSON.stringify(old));
+      localStorage.setItem('eustiu.lessons', JSON.stringify([{ id: 'vechi', chapters: [{ title: 'x', body: 'vechi' }] }]));
+      localStorage.setItem('eustiu.seedVersion', '"vechi"');
+      localStorage.setItem('eustiu.editorContent', JSON.stringify([{ id: 'ed-stricat', kind: 'lesson', status: 'published', data: { chapters: 5 } }, null, 7]));
     });
     await s.go('/categorii/incendii-si-casa/ulei-aprins-in-tigaie');
     expect((await textOf(s.page, 'h1')) === 'Ce faci dacă ia foc uleiul în tigaie', 'lecția nu se afișează după date vechi');
-    expect((await s.page.$$('[data-block-type]')).length > 0, 'blocurile lecției nu s-au refăcut');
+    expect((await s.page.$$('[data-block-type]')).length > 0, 'blocurile lecției nu se afișează');
+    expect(await s.page.evaluate(() => localStorage.getItem('eustiu.lessons') === null), 'copia veche a lecțiilor nu s-a șters din browser');
     expect(s.errors.length === 0, `erori: ${s.errors.join(' | ')}`);
     await s.close();
   }],
 
   ['Robustețe: o eroare într-o pagină arată un mesaj, iar restul site-ului merge', async ({ browser, url, viewport, name }) => {
     const s = await openPage(browser, url, viewport);
-    await s.go('/');
-    // un bloc stricat (quiz fără întrebări) care face pagina lecției să se blocheze
-    await s.page.evaluate(() => {
-      const lessons = JSON.parse(localStorage.getItem('eustiu.lessons'));
-      lessons[0].chapters[0].blocks.unshift({ id: 'stricat', type: 'quiz', questions: null });
-      localStorage.setItem('eustiu.lessons', JSON.stringify(lessons));
-    });
-    const slug = await s.page.evaluate(() => JSON.parse(localStorage.getItem('eustiu.lessons'))[0].slug);
-    await s.go(`/categorii/incendii-si-casa/${slug}`);
+    // o lecție publicată din editor cu un bloc stricat (quiz fără întrebări), care face pagina să se blocheze
+    const lesson = structuredClone(projectData.lessons.find((item) => item.categoryId === 'cat-incendii'));
+    Object.assign(lesson, { id: 'ed-lectie-stricata', slug: 'lectie-stricata', title: 'Lecție stricată' });
+    lesson.chapters[0].blocks.unshift({ id: 'stricat', type: 'quiz', questions: null });
+    await useContentBackend(s, { rows: [contentRow('lesson', lesson)] });
+    await s.go('/categorii/incendii-si-casa/lectie-stricata');
     await s.page.waitForSelector('[data-testid=error-boundary]');
     expect((await bodyText(s.page)).includes('Ceva n-a mers cum trebuie'), 'nu apare mesajul de eroare');
     expect(await s.page.$('header nav, header button'), 'meniul site-ului a dispărut');
@@ -964,7 +963,174 @@ const TESTS = [
     expect((await storage(s.page, 'guestPlan')) === null, 'planul de test a rămas în browser după alegere');
     await s.close();
   }],
+  // ——— Editorul admin (etapa 7) ———
+  ['Editor: un admin creează de la zero o categorie cu insignă și un scenariu — apar pe site, în scor, căutare și insigne', async ({ browser, url, viewport, name }) => {
+    const s = await openPage(browser, url, viewport);
+    const rows = await useContentBackend(s, { admin: true }); // baza de date reală nu se atinge: „serverul” e în memorie
+    await registerUser(s);
+    await s.go('/admin');
+    await s.page.waitForSelector('[data-testid=cifre-admin]');
+    expect((await bodyText(s.page)).includes('Din proiect'), 'conținutul din proiect nu apare în panou');
+
+    await step('categoria nouă, cu insigna denumită și emoji ales', async () => {
+      await clickText(s.page, /\+ Categorie nouă/);
+      await s.page.waitForSelector('#camp-title');
+      await s.page.type('#camp-title', 'Inundații test');
+      expect(await s.page.$eval('#camp-slug', (el) => el.value) === 'inundatii-test', 'adresa nu s-a completat din titlu');
+      await s.page.type('#camp-description', 'Ce faci când apa intră în casă sau pe stradă.');
+      await pickEmoji(s.page, 'icon', '🌊');
+      await s.page.type('#camp-badge-title', 'Stăpân pe ape');
+      await pickEmoji(s.page, 'badge-icon', '🏆');
+      const preview = await textOf(s.page, '[data-testid=previzualizare-insigna]');
+      expect(preview.includes('Stăpân pe ape') && preview.includes('🏆'), `previzualizarea insignei e greșită: ${preview}`);
+      await clickText(s.page, /Publică/);
+      await s.page.waitForFunction(() => document.querySelector('[data-testid=mesaj-editor]')?.textContent.includes('Publicat'));
+    });
+    const category = rows.find((row) => row.kind === 'category');
+    expect(category?.status === 'published', 'categoria nu s-a publicat');
+    expect(JSON.stringify(category.data.badge) === JSON.stringify({ id: 'stapan-pe-ape', title: 'Stăpân pe ape', icon: '🏆' }),
+      `insigna salvată e greșită: ${JSON.stringify(category.data.badge)}`);
+
+    await step('scenariul nou: verificările de dinainte de publicare, apoi publicarea', async () => {
+      await s.go('/admin/scenarii/nou');
+      await s.page.waitForSelector('#camp-title');
+      await clickText(s.page, /Publică/);
+      await s.page.waitForSelector('[data-testid=probleme]');
+      const problems = await textOf(s.page, '[data-testid=probleme]');
+      expect(problems.includes('Completează „Titlu”') && problems.includes('Alege categoria') && problems.includes('sursă oficială'),
+        `lista „Ce mai lipsește” e incompletă: ${problems}`);
+      await s.page.type('#camp-title', 'Apa intră în casă');
+      await s.page.select('#camp-categoryId', category.id);
+      await s.page.select('#camp-difficulty', 'mediu');
+      await s.page.type('#camp-situation', 'Plouă de două zile. Apa începe să intre pe sub ușă, iar curentul e încă pornit.');
+      const options = [
+        ['Ridic lucrurile de pe jos și aștept', 'Apa crește, iar prizele ajung sub apă: risc de electrocutare.'],
+        ['Opresc curentul de la tablou și urc mai sus', 'Fără curent nu există risc de electrocutare, iar tu ești la adăpost.'],
+        ['Ies cu mașina să văd cât de mare e apa', 'Mașina poate fi luată de apă chiar la 30 de centimetri adâncime.'],
+      ];
+      for (const [index, [text, consequence]] of options.entries()) {
+        await s.page.type(`#camp-options-${index}-text`, text);
+        await s.page.type(`#camp-options-${index}-consequence`, consequence);
+      }
+      await s.page.$$eval('[data-testid=varianta-editor] input[type=radio]', (els) => els[1].click());
+      expect(await s.page.$$eval('[data-testid=varianta-editor] input[type=radio]', (els) => els[1].checked), 'varianta B nu s-a putut bifa ca fiind corectă');
+      await s.page.type('#camp-timeoutConsequence', 'Apa continuă să crească în casă, iar instalația electrică rămâne sub tensiune.');
+      await s.page.type('#camp-explanation', 'La inundații, primul pericol din casă este curentul electric. Îl oprești și urci cât mai sus.');
+      await s.page.type('#camp-sources-0-publisher', 'IGSU');
+      await s.page.type('#camp-sources-0-title', 'Ce faci în caz de inundații');
+      await s.page.click('#camp-sources-0-url', { clickCount: 3 });
+      await s.page.type('#camp-sources-0-url', 'https://www.igsu.ro/');
+      if (name === 'telefon') await clickText(s.page, /Previzualizare/);
+      const preview = await textOf(s.page, '[data-testid=previzualizare-scenariu]');
+      expect(preview.includes('Apa intră în casă') && preview.includes('Inundații test'), 'previzualizarea nu arată scenariul');
+      if (name === 'telefon') await clickText(s.page, /Editează/);
+
+      // modificări nesalvate: ieșirea cere confirmare
+      s.page.once('dialog', (dialog) => void dialog.dismiss());
+      await clickText(s.page, /Înapoi la panou/);
+      await wait(200);
+      expect(s.page.url().includes('/admin/scenarii/nou'), 'ieșirea cu modificări nesalvate nu a cerut confirmare');
+
+      await clickText(s.page, /Publică/);
+      await s.page.waitForFunction(() => document.querySelector('[data-testid=mesaj-editor]')?.textContent.includes('Publicat'));
+      await s.page.waitForFunction(() => !location.pathname.endsWith('/nou'), { timeout: 3000 })
+        .catch(() => { throw new Error('adresa editorului nu s-a schimbat după prima salvare'); });
+    });
+    const scenario = rows.find((row) => row.kind === 'scenario');
+    expect(scenario?.status === 'published' && scenario.data.options[1].isCorrect, `scenariul nu s-a salvat corect: ${JSON.stringify(scenario)}`);
+
+    await step('pe site: categoria, căutarea, runda și insigna', async () => {
+      await s.go('/categorii');
+      expect((await bodyText(s.page)).includes('Inundații test'), 'categoria nouă nu apare pe site');
+      await s.go('/cautare?q=apa intra in casa');
+      const titles = await s.page.$$eval('[data-testid=rezultat-titlu]', (els) => els.map((el) => el.textContent));
+      expect(titles.includes('Apa intră în casă'), `căutarea nu găsește scenariul nou: ${titles}`);
+      await s.go('/progres');
+      expect((await bodyText(s.page)).includes('Stăpân pe ape'), 'insigna categoriei noi nu apare în „Progresul meu”');
+      await s.go('/categorii/inundatii-test/exerseaza');
+      await playRound(s.page, [true]);
+      // rezultatul rundei și insigna ajung întâi la server, apoi reîncărcăm pagina
+      for (let i = 0; i < 20 && !(await db(s.page, 'achievements')).rows.some((row) => row.badge_id === 'stapan-pe-ape'); i += 1) await wait(250);
+      await s.go('/progres');
+      await s.page.waitForFunction(() => [...document.querySelectorAll('[data-testid=insigna-castigata]')]
+        .some((el) => el.textContent.includes('Stăpân pe ape')), { timeout: 5000 })
+        .catch(() => { throw new Error('insigna nu s-a câștigat după rezolvarea categoriei'); });
+    });
+
+    await step('stări: categoria cu conținut publicat nu se arhivează; scenariul se arhivează și se șterge', async () => {
+      await s.go(`/admin/categorii/${category.id}`);
+      await clickText(s.page, /Arhivează/);
+      await clickText(s.page, /^Arhivează$/, 'dialog[open] button');
+      await s.page.waitForSelector('[data-testid=probleme]');
+      expect(category.status === 'published', 'categoria s-a arhivat deși are un scenariu publicat');
+
+      await s.go(`/admin/scenarii/${scenario.id}`);
+      await clickText(s.page, /Arhivează/);
+      await clickText(s.page, /^Arhivează$/, 'dialog[open] button');
+      await s.page.waitForFunction(() => document.querySelector('[data-status=archived]'));
+      await s.go('/categorii/inundatii-test');
+      expect(!(await bodyText(s.page)).includes('Apa intră în casă'), 'scenariul arhivat apare încă pe site');
+      await s.go(`/admin/scenarii/${scenario.id}`);
+      await clickText(s.page, /Șterge definitiv/);
+      await clickText(s.page, /^Șterge definitiv$/, 'dialog[open] button');
+      await s.page.waitForFunction(() => location.pathname.endsWith('/admin'));
+      expect(!rows.some((row) => row.id === scenario.id), 'scenariul nu s-a șters');
+    });
+
+    await step('„Duplică în editor”: un scenariu din proiect, refăcut identic din editor', async () => {
+      const original = projectData.scenarios[0];
+      await s.go(`/admin/scenarii/${original.id}`);
+      await clickText(s.page, /Duplică în editor/);
+      await s.page.waitForFunction(() => location.search.includes('din='));
+      await s.page.waitForSelector('#camp-title');
+      await clickText(s.page, /Publică/);
+      await s.page.waitForFunction(() => document.querySelector('[data-testid=mesaj-editor]')?.textContent.includes('Publicat'));
+      const copy = rows.find((row) => row.kind === 'scenario' && row.data.title === original.title);
+      const strip = ({ id, slug, ...rest }) => rest;
+      expect(copy && JSON.stringify(strip(copy.data)) === JSON.stringify(strip(original)),
+        'copia din editor diferă de scenariul din proiect');
+    });
+    expect(s.errors.length === 0, `erori: ${s.errors.join(' | ')}`);
+    await s.close();
+  }],
+
+  ['Editor: fără drept de admin — panoul e închis, iar baza de date refuză scrierea și ascunde ciornele', async ({ browser, url, viewport, name }) => {
+    if (name !== 'desktop') return 'verificat o dată, pe desktop';
+    const fake = { id: 'ed-test-intrus', kind: 'scenario', status: 'published', data: { id: 'ed-test-intrus', slug: 'intrus' } };
+    const guest = await openPage(browser, url, viewport);
+    await guest.go('/admin');
+    await guest.page.waitForFunction(() => location.pathname.endsWith('/autentificare'));
+    const guestRead = await db(guest.page, 'content_items');
+    expect(guestRead.status === 200 && guestRead.rows.every((row) => row.status === 'published'), 'un vizitator vede conținut nepublicat');
+    const guestWrite = await dbWrite(guest.page, 'POST', 'content_items', fake);
+    expect(guestWrite.status === 401 || guestWrite.status === 403, `un vizitator a putut scrie conținut (status ${guestWrite.status})`);
+    await guest.close();
+
+    const user = await openPage(browser, url, viewport);
+    await registerUser(user);
+    await user.go('/admin');
+    await user.page.waitForFunction(() => location.pathname.endsWith('/cont'));
+    const userRead = await db(user.page, 'content_items');
+    expect(userRead.rows.every((row) => row.status === 'published'), 'un cont obișnuit vede ciorne sau arhiva');
+    const userWrite = await dbWrite(user.page, 'POST', 'content_items', fake);
+    expect(userWrite.status === 401 || userWrite.status === 403, `un cont obișnuit a putut adăuga conținut (status ${userWrite.status})`);
+    const userEdit = await dbWrite(user.page, 'PATCH', 'content_items?id=neq.x', { status: 'archived' });
+    expect(Array.isArray(userEdit.body) && userEdit.body.length === 0, 'un cont obișnuit a putut modifica conținut');
+    const userDelete = await dbWrite(user.page, 'DELETE', 'content_items?id=neq.x');
+    expect(Array.isArray(userDelete.body) && userDelete.body.length === 0, 'un cont obișnuit a putut șterge conținut');
+    const role = await dbWrite(user.page, 'POST', 'rpc/is_admin', {});
+    expect(role.body === false, 'un cont obișnuit e văzut ca admin');
+    await user.close();
+  }],
+
 ];
+
+/** Alege un emoji din grila de propuneri a câmpului (ex. „icon”, „badge-icon”). */
+async function pickEmoji(page, field, emoji) {
+  await page.evaluate((id) => document.getElementById(id).parentElement.querySelector('button').click(), `camp-${field}`);
+  await page.click(`[data-testid=emoji-uri] [aria-label="Alege ${emoji}"]`);
+  expect(await page.$eval(`#camp-${field}`, (el) => el.value) === emoji, `emoji-ul ${emoji} nu s-a ales`);
+}
 
 /** Rulează un pas al unui test lung; la eroare, mesajul spune în ce pas a picat. */
 async function step(label, run) {

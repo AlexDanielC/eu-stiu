@@ -188,6 +188,16 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 31. **Varianta de test pentru progres (08.12.2026):** fără cont, rezultatele, lecțiile și insignele se păstrează temporar
     în browser și se mută automat în cont la autentificare (ca la Plan, decizia 28).
 32. **Locul serverului (09.12.2026):** pe site și în documente se scrie doar „Uniunea Europeană”, fără țară sau oraș.
+33. **Conținut combinat (09.12.2026):** conținutul scris în proiect (`src/data`) rămâne în fișiere și nu se modifică din
+    editor (în panou: eticheta „Din proiect” + „Duplică în editor”, care face o copie identică). Ce se creează din editor
+    stă în Supabase (`content_items`); site-ul le combină. Ce se publică apare imediat, fără cod și fără republicarea
+    site-ului. Dacă serverul nu răspunde, conținutul din proiect rămâne vizibil.
+34. **Stările conținutului din editor (09.12.2026):** Ciornă (doar adminii o văd) → Publicat → Retras (înapoi la ciornă) /
+    Arhivat (progresul utilizatorilor rămâne) → Restaurat sau Șters definitiv (doar din arhivă, cu confirmare). O categorie
+    cu conținut publicat nu se poate retrage / arhiva; una cu conținut nu se poate șterge. Adresa (slug) nu se mai schimbă
+    după publicare.
+35. **Insigna unei categorii din editor (09.12.2026):** nume + emoji alese de autor; id-ul se generează din nume la prima
+    salvare și rămâne fix (chiar dacă numele se schimbă), ca insignele câștigate să nu se piardă.
 
 ## ROADMAP
 > Replanificat la 29.11.2026. „Etapele” nu sunt date fixe: termenul de predare nu e stabilit, autorul lucrează
@@ -202,7 +212,7 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 | 5a | ✅ Baza de date online (Supabase) + conturi reale (email + parolă, Google); datele utilizatorilor pe orice dispozitiv |
 | 5b | ✅ Planul meu (ghid + panou, contacte, puncte de întâlnire cu hartă, rucsacul-trusă, Casa mea, memento, card de portofel) |
 | 6 | ✅ Dashboard (scor de pregătire, insigne, grafice) + căutare și filtre |
-| 7 | Editorul admin (lecții pe blocuri, scenarii, categorii); conținutul se mută în Supabase |
+| 7 | 🔄 Editorul admin — **7a ✅** (categorii cu insignă, scenarii, panou) · **7b** (lecții pe blocuri, imagini). Conținutul din proiect rămâne în fișiere; cel din editor stă în Supabase |
 | 8 | Conținut: restul categoriilor (scenarii + lecții) |
 | 9 | Teste, securitate (inclusiv React Router), accesibilitate, README final + emailuri (confirmare cont, resetare parolă; paginile „Am uitat parola” și „Schimbă parola”) + criptarea completă a Planului („lacăt”) |
 | Dacă rămâne timp | Blocuri extra, scenarii pe mai mulți pași, categorii noi (Autoapărare — doar prevenție, Orientare și supraviețuire) |
@@ -211,9 +221,11 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 > Secțiune actualizată pe parcursul și la finalul fiecărei etape. Agentul o citește întâi, ca să știe ce s-a făcut și ce urmează.
 
 ### Unde am rămas (actualizat 09.12.2026)
-- **Etapa 6 ✅ terminată (09.12.2026):** „Progresul meu” (scor de pregătire, sfaturi, grafice, insigne) + căutare și
-  filtre + varianta de test fără cont pentru rezultate/lecții/insigne. Detalii: secțiunea „Etapa 6” (mai jos).
-  Commit + publicare: după verificarea locală a autorului.
+- **Etapa 7a ✅ terminată (09.12.2026):** editorul admin — panoul `/admin`, editorul de categorii (insignă cu nume +
+  emoji, previzualizare) și editorul de scenarii (previzualizare live). Conținutul din editor stă în Supabase; cel din
+  proiect rămâne în fișiere (decizia 33). Detalii: secțiunea „Etapa 7” (mai jos). Commit făcut; publicarea — după
+  verificarea locală a autorului.
+- **Etapa 6 ✅** (09.12.2026, publicată): „Progresul meu”, insigne, căutare.
 - **Etapele 1–5 sunt ✅ finalizate**, confirmate de autor, cu commit, push și publicate online.
   - 1–2 (18.11.2026): structura site-ului, conturile · 3–4 (29.11.2026): simulatorul, lecțiile din blocuri ·
     30.11.2026: logo, banner, fonturi · **5a (04.12.2026): Supabase + conturi reale + Google** ·
@@ -221,21 +233,19 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 - 04.12.2026: s-au adăugat și `CHANGELOG.md` (actualizările pe date, pe limba oricui) și `DEZVOLTARE.md` (ghidul tehnic:
   servicii externe și setările lor, comenzi, publicare, teste, ce mai e de configurat).
 - Online: https://alexdanielc.github.io/eu-stiu/ · cod: branch `Daniel-Chișea` (repo curs) + repo public `AlexDanielC/eu-stiu`.
-- Testele automate: 04.12.2026 — 62 trecute; **09.12.2026 — 73 trecute, 1 picat (test fragil, reparat și verificat
-  separat de 3 ori), 4 sărite intenționat**. Suita are acum ~80 de teste (desktop + telefon).
-- **Următorul pas: Etapa 7 — Editorul admin** (lecții pe blocuri, scenarii, categorii; conținutul se mută în Supabase).
-  Autorul vrea ajutor și la **crearea scenariilor**; orice scenariu scris de agent trebuie să poată fi creat identic din editor.
+- Testele automate: 09.12.2026 (etapa 6) — 73 trecute; **09.12.2026 (etapa 7a) — 78 trecute, 0 picate, 5 sărite
+  intenționat** (desktop + telefon).
+- **Următorul pas: Etapa 7b — editorul de lecții** (capitole din blocuri, formulare generate din `fields`, imagini în
+  Supabase Storage, puncte pe imagine). Apoi: ajutor la **crearea scenariilor**, direct prin editor.
 
 ### Cum reluăm data viitoare (pentru agent)
 1. Citește „Unde am rămas”, „Mod de lucru” și „De făcut / de verificat” de mai jos; pentru detalii tehnice, `DEZVOLTARE.md`.
-2. Spune-i autorului pe scurt unde am rămas și ce urmează, apoi pornește **Etapa 7 (editorul admin)** cu
-   **întrebări de clarificare** — autorul a spus explicit că pot fi oricâte. De stabilit cel puțin:
-   - cum se editează lecțiile pe blocuri, scenariile și categoriile (inclusiv **insigna categoriei**: nume + iconiță,
-     câmpul `badge`, decizia 30) și toate câmpurile scenariului (inclusiv `timeoutConsequence`, `explanation`, surse);
-   - mutarea conținutului din `src/data/` în Supabase (tabele noi, reguli: doar adminul scrie, toată lumea citește);
-   - ce se întâmplă cu rutele directe (`scripts/static-routes.mjs` citește acum fișierele JSON);
-   - **regula de bază:** tot ce scrie agentul (scenarii, lecții, categorii, insigne) trebuie să poată fi creat identic,
-     de la zero, din editor; scorul, progresul, insignele și căutarea se calculează deja din conținutul existent.
+2. Spune-i autorului pe scurt unde am rămas și ce urmează, apoi pornește **Etapa 7b (editorul de lecții)**. Planul a fost
+   deja confirmat (vezi „Etapa 7”): capitole + „Adaugă bloc” (cele 7 tipuri), mutare prin tragere și ↑↓, duplicare,
+   formulare generate din `fields` (decizia 19), previzualizare live a capitolului, imagini încărcate în Supabase Storage
+   (micșorate, text alternativ obligatoriu), click pe imagine pentru zonele „Găsește pericolele” / „Imagine adnotată”.
+   Lecțiile din editor se salvează tot în `content_items` (`kind = 'lesson'`), iar site-ul le citește deja.
+   **Regula de bază rămâne:** tot ce scrie agentul trebuie să poată fi creat identic, de la zero, din editor.
 3. Așteptările autorului pentru orice funcție nouă (vezi „Mod de lucru”): interactivă, cu efect „WOW”, nu „basic”;
    o variantă de test pentru vizitatorii fără cont, cu mesajul că salvarea cere cont (ca la Planul meu).
 4. Înainte de a scrie cod: arată planul etapei (decizii) și așteaptă confirmarea; după confirmare, notează-l aici.
@@ -769,6 +779,37 @@ mâine), deci e nevoie de bază de date online și conturi reale înainte de Pla
   propriu (etapa 9, împreună cu emailurile de confirmare / resetare).
 - Planul gratuit Supabase pune proiectul pe pauză după 7 zile fără activitate; se repornește din panou.
 - O salvare se poate pierde dacă tabul se închide în mai puțin de o secundă după un răspuns (risc mic).
+
+### Etapa 7a — ✅ terminată (09.12.2026): Editorul admin — categorii și scenarii
+
+#### Decizii (stabilite cu autorul pe 09.12.2026)
+- Variantele recomandate: panou + liste, Ciornă + Publică, arhivare + ștergere definitivă, formular cu previzualizare live,
+  capitole + blocuri trăgibile (7b), imagini încărcate din editor (7b). Eticheta „de test” scoasă de pe site.
+- **Varianta combinată** (decizia 33), cerută de autor: editorul trebuie să existe și să meargă perfect, dar conținutul
+  proiectului rămâne în fișiere. Stări și insigne: deciziile 34–35.
+- Împărțire: **7a** = baza de date, panoul, categoriile (cu insigne) și scenariile; **7b** = lecțiile și imaginile.
+
+#### Modificări (Etapa 7a) — 09.12.2026
+- **Baza de date:** `supabase/004-continut.sql` (rulat de autor): tabelul `content_items` (`id`, `kind`, `status`, `data`
+  = obiectul întreg, în forma din `src/data`, `sort_order`, date), adresă unică pe tip, funcția `is_admin()`. RLS: toți
+  citesc doar ce e publicat; adminii văd tot și sunt singurii care scriu; ștergerea doar din arhivă. Verificat: un
+  vizitator nu poate scrie (401), `is_admin()` = false.
+- **Date:** `repositories/contentStore.ts` (proiect + publicat din editor; copie în browser `eustiu.editorContent`;
+  App așteaptă la pornire cel mult 4 s; reîncărcare după publicare), `repositories/AdminContentRepository.ts`.
+  `seed.ts` nu mai copiază conținutul în browser (copiile vechi se șterg, `legacy.ts`). `hooks/useContentVersion.ts`.
+- **Logică:** `services/contentValidation.ts` (regulile câmpurilor, mesaje în română, verificarea formei la încărcare),
+  `services/editorService.ts` (lista unificată, element nou / duplicat, contextul verificărilor, id-ul insignei).
+- **Interfață:** `pages/admin/` (AdminPage, CategoryEditorPage, ScenarioEditorPage), `components/admin/` (câmpuri,
+  stări, confirmări, avertisment pentru modificări nesalvate, EmojiPicker, EditorFrame, `useContentEditor`).
+  `BadgeGrid` exportă `BadgeMedal` / `LockedBadge` (previzualizarea insignei). Rute: `admin/scenarii/:id`, `admin/categorii/:id`.
+- **Scos:** `isDraft`, `DraftBadge`; lecția „Lecție de test: bucătăria și stingătorul” se numește acum „Bucătăria și stingătorul”.
+- **Teste:** în test, „serverul” conținutului e simulat în memorie (`useContentBackend` în `helpers.mjs`), ca baza reală să
+  nu se atingă. Noi: un admin creează de la zero categorie + insignă + scenariu → apar pe site, în scor, căutare și insigne;
+  arhivare, ștergere, „Duplică în editor” identic; un cont obișnuit și un vizitator nu pot scrie și nu văd ciornele (baza reală).
+
+#### Probleme găsite și rezolvate
+- După prima salvare, adresa trece de la `/nou` la `/<id>` și pagina se montează din nou (plasa de siguranță din Layout
+  depinde de adresă) → mesajul „Publicat” se pierdea; acum vine odată cu adresa nouă.
 
 ### Etapa 6 — ✅ terminată (09.12.2026): Progresul meu, insigne, căutare
 

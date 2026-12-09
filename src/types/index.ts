@@ -136,8 +136,6 @@ export interface Lesson {
   chapters: Chapter[];
   sources: Source[];
   updatedAt: string;
-  /** Lecție provizorie, de verificat de autor. */
-  isDraft?: boolean;
 }
 
 export type Role = 'user' | 'admin';
@@ -177,8 +175,6 @@ export interface Scenario {
   explanation: string;
   relatedLessonSlug?: string;
   sources: Source[];
-  /** Scenariu provizoriu, de verificat de autor. */
-  isDraft?: boolean;
 }
 
 /** Cel mai bun rezultat al unui utilizator la un scenariu (doar acesta se păstrează). */

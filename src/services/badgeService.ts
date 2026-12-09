@@ -38,12 +38,16 @@ const FAST_SEC = 5;
 const PERFECT_ROUND_MIN = 3;
 const READY_SCORE = 80;
 
+/** Condiția insignei unei categorii (aceeași pentru toate categoriile, și pentru cele din editor). */
+export const categoryBadgeHow = (categoryTitle: string) =>
+  `Rezolvă toate scenariile și termină toate lecțiile din „${categoryTitle}”.`;
+
 function categoryBadge(category: Category & { badge: NonNullable<Category['badge']> }): BadgeDefinition {
   return {
     id: category.badge.id,
     icon: category.badge.icon,
     title: category.badge.title,
-    how: `Rezolvă toate scenariile și termină toate lecțiile din „${category.title}”.`,
+    how: categoryBadgeHow(category.title),
     progress: (s) => {
       const item = byCategory(s).find((entry) => entry.category.id === category.id);
       if (!item) return { current: 0, target: 0 }; // fără conținut: nu se poate câștiga
@@ -111,6 +115,9 @@ function allBadges(s: ProgressSnapshot | null, owned: Set<string> = new Set()): 
   const split = BADGES.findIndex((badge) => badge.id === 'nu-renunt') + 1;
   return [...BADGES.slice(0, split), ...categories, ...BADGES.slice(split)];
 }
+
+/** Id-urile insignelor fixe: o insignă de categorie (din editor) nu le poate folosi. */
+export const STATIC_BADGE_IDS: readonly string[] = BADGES.map((badge) => badge.id);
 
 export const badgeById = (id: string) => allBadges(null).find((badge) => badge.id === id);
 

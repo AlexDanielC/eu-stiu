@@ -1,10 +1,9 @@
 import type { Scenario } from '../types';
-import { readJson } from '../utils/storage';
-import { ensureSeeded, SEED_KEYS, seedData } from './seed';
+import { contentStore } from './contentStore';
 
+/** Scenariile site-ului: din proiect + publicate din editor (vezi contentStore.ts). */
 function readScenarios(): Scenario[] {
-  ensureSeeded();
-  return readJson<Scenario[]>(SEED_KEYS.scenarios, seedData.scenarios);
+  return contentStore.scenarios();
 }
 
 export const ScenarioRepository = {

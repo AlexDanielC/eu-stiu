@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { Difficulty } from '../types';
 import { DifficultyBadge } from '../components/DifficultyBadge';
+import { useContentVersion } from '../hooks/useContentVersion';
 import { useLearner } from '../hooks/useLearner';
 import { LessonRepository } from '../repositories/LessonRepository';
 import {
@@ -45,7 +46,8 @@ export function SearchPage() {
   const [query, setQuery] = useState(urlFilters.query);
   const filters = { ...urlFilters, query };
   const categories = LessonRepository.getCategories();
-  const index = useMemo(() => buildIndex(learnerId), [learnerId]);
+  const contentVersion = useContentVersion();
+  const index = useMemo(() => buildIndex(learnerId), [learnerId, contentVersion]);
   const hits = search(index, filters); // câteva zeci de elemente: rapid la fiecare literă
   const words = queryWords(filters.query);
   const activeFilters = [filters.categorySlug, filters.type, filters.difficulty, filters.status].filter(Boolean).length;

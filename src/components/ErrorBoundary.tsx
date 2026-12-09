@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { resetSeededContent } from '../repositories/seed';
+import { contentStore } from '../repositories/contentStore';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   private repairAndReload = () => {
-    resetSeededContent();
+    contentStore.clearCache();
     window.location.reload();
   };
 

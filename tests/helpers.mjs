@@ -2,7 +2,7 @@
  * Unelte comune pentru testele end-to-end: pornirea Chrome, pagini noi cu browser „curat”
  * (fără date salvate), colectarea erorilor din consolă și câteva acțiuni frecvente.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import puppeteer from 'puppeteer-core';
 
@@ -227,23 +227,163 @@ export async function db(page, table) {
   }, SUPABASE, table);
 }
 
+/** Încearcă o scriere în baza de date cu sesiunea din pagină (pentru verificările de siguranță). */
+export async function dbWrite(page, method, path, body) {
+  return page.evaluate(async ({ url, key }, request) => {
+    const sessionKey = Object.keys(localStorage).find((k) => k.startsWith('sb-') && k.endsWith('-auth-token'));
+    const token = sessionKey ? JSON.parse(localStorage.getItem(sessionKey)).access_token : null;
+    const response = await fetch(`${url}/rest/v1/${request.path}`, {
+      method: request.method,
+      headers: {
+        apikey: key, 'Content-Type': 'application/json', Prefer: 'return=representation',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: request.body === undefined ? undefined : JSON.stringify(request.body),
+    });
+    const text = await response.text();
+    let parsed = null;
+    try { parsed = JSON.parse(text); } catch { parsed = text; }
+    return { status: response.status, body: parsed };
+  }, SUPABASE, { method, path, body });
+}
+
 // ——— Simulator ———
 
+// ——— Conținutul creat din editor (etapa 7): server simulat ———
+
+const DATA_DIR = new URL('../src/data/', import.meta.url);
+const readDir = (dir) => readdirSync(new URL(`${dir}/`, DATA_DIR))
+  .filter((name) => name.endsWith('.json'))
+  .map((name) => JSON.parse(readFileSync(new URL(`${dir}/${name}`, DATA_DIR), 'utf8')));
+/** Conținutul din proiect (src/data), citit direct din fișiere. */
+export const projectData = {
+  categories: JSON.parse(readFileSync(new URL('categories.json', DATA_DIR), 'utf8')),
+  lessons: readDir('lessons'),
+  scenarios: readDir('scenarios'),
+};
+/** Scenariile create „din editor” în teste (ca să știm varianta corectă când apar pe ecran). */
+const editorScenarios = [];
+
+/** Un rând din tabelul content_items, în forma din baza de date. */
+export function contentRow(kind, data, status = 'published', sortOrder = 0) {
+  const now = new Date().toISOString();
+  return { id: data.id, kind, status, data, sort_order: sortOrder, created_at: now, updated_at: now };
+}
+
+const json = (body, status = 200) => ({
+  status,
+  contentType: 'application/json',
+  headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Content-Range' },
+  body: JSON.stringify(body),
+});
+
 /**
- * Adaugă în browser o categorie de test („/categorii/test”) cu un singur scenariu,
- * copiat după unul real și modificat cu `overrides` (ex. { timeLimitSec: 40 }).
+ * Înlocuiește, pentru această pagină, tabelul content_items din Supabase cu unul în memorie,
+ * cu aceleași reguli: vizitatorii / conturile obișnuite văd doar ce e publicat și nu pot scrie;
+ * cu `{ admin: true }`, contul autentificat primește rolul de admin (doar în această pagină).
+ * Astfel testele pot folosi editorul fără să modifice conținutul real al site-ului.
+ * Întoarce rândurile (lista se modifică pe loc, odată cu editorul).
+ */
+export async function useContentBackend(session, { rows = [], admin = false } = {}) {
+  if (session.backend) {
+    session.backend.rows.push(...rows);
+    if (admin) session.backend.admin = true;
+    rows.filter((row) => row.kind === 'scenario').forEach((row) => editorScenarios.push(row.data));
+    return session.backend.rows;
+  }
+  const state = { rows: [...rows], admin };
+  session.backend = state;
+  rows.filter((row) => row.kind === 'scenario').forEach((row) => editorScenarios.push(row.data));
+  const { page } = session;
+  await page.setRequestInterception(true);
+  page.on('request', (request) => {
+    if (request.isInterceptResolutionHandled()) return;
+    const url = new URL(request.url());
+    const method = request.method();
+    if (method === 'OPTIONS' || !url.pathname.includes('/rest/v1/')) {
+      void request.continue();
+      return;
+    }
+    const isAdmin = state.admin && hasSession(request);
+    if (url.pathname.endsWith('/rest/v1/profiles') && method === 'GET' && state.admin && url.searchParams.get('select')?.includes('role')) {
+      void request.respond(json({ name: 'Test Automat', role: 'admin', created_at: new Date().toISOString() }));
+      return;
+    }
+    if (!url.pathname.endsWith('/rest/v1/content_items')) {
+      void request.continue();
+      return;
+    }
+    void request.respond(contentResponse(state, request, url, method, isAdmin));
+  });
+  return state.rows;
+}
+
+/** Cererea vine de la un cont autentificat (nu doar cu cheia publică)? */
+function hasSession(request) {
+  const auth = request.headers().authorization ?? '';
+  const apikey = request.headers().apikey ?? '';
+  return auth.startsWith('Bearer ') && auth.slice(7) !== apikey;
+}
+
+function contentResponse(state, request, url, method, isAdmin) {
+  const filters = [...url.searchParams.entries()].filter(([key]) => !['select', 'order', 'on_conflict', 'columns'].includes(key));
+  const match = (row) => filters.every(([key, value]) => {
+    const [op, ...rest] = value.split('.');
+    return op === 'eq' && String(row[key]) === rest.join('.');
+  });
+  const visible = (row) => isAdmin || row.status === 'published';
+  const forbidden = () => json({ code: '42501', message: 'new row violates row-level security policy' }, 403);
+
+  if (method === 'GET' || method === 'HEAD') {
+    const rows = state.rows.filter(visible).filter(match).sort((a, b) => a.sort_order - b.sort_order);
+    if ((request.headers().accept ?? '').includes('vnd.pgrst.object')) {
+      return rows.length === 1 ? json(rows[0]) : json({ code: 'PGRST116', message: 'no rows' }, 406);
+    }
+    return json(rows);
+  }
+  const body = request.postData() ? JSON.parse(request.postData()) : {};
+  if (method === 'POST') {
+    if (!isAdmin) return forbidden();
+    const saved = [];
+    for (const item of Array.isArray(body) ? body : [body]) {
+      const clash = state.rows.find((row) => row.kind === item.kind && row.data.slug === item.data.slug && row.id !== item.id);
+      if (clash) return json({ code: '23505', message: 'duplicate key value violates unique constraint' }, 409);
+      const existing = state.rows.find((row) => row.id === item.id);
+      const now = new Date().toISOString();
+      const row = existing
+        ? Object.assign(existing, item, { updated_at: now })
+        : { sort_order: 0, created_at: now, updated_at: now, ...item };
+      if (!existing) state.rows.push(row);
+      if (row.kind === 'scenario') editorScenarios.push(row.data);
+      saved.push(row);
+    }
+    return json(saved, 201);
+  }
+  if (method === 'PATCH') {
+    if (!isAdmin) return json([]);
+    const rows = state.rows.filter(match);
+    rows.forEach((row) => Object.assign(row, body, { updated_at: new Date().toISOString() }));
+    return json(rows);
+  }
+  if (method === 'DELETE') {
+    if (!isAdmin) return json([]);
+    const rows = state.rows.filter(match).filter((row) => row.status === 'archived');
+    state.rows.splice(0, state.rows.length, ...state.rows.filter((row) => !rows.includes(row)));
+    return json(rows);
+  }
+  return json({ message: 'metodă nesuportată' }, 405);
+}
+
+/**
+ * Adaugă o categorie de test („/categorii/test”) cu un singur scenariu, publicate ca din editor
+ * (vin de la „server”, nu din fișierele proiectului). Scenariul e copiat după unul real și modificat cu `overrides`.
  */
 export async function addTestCategory(session, overrides = {}, badge = undefined) {
+  const base = projectData.scenarios.find((item) => item.categoryId === 'cat-cutremur');
+  const scenario = { ...structuredClone(base), id: 'test-1', slug: 'test-1', title: 'Scenariu de test automat', categoryId: 'cat-test', ...overrides };
+  const category = { id: 'cat-test', slug: 'test', title: 'Test', description: 'Categorie de test automat', icon: '🧪', order: 0, ...(badge ? { badge } : {}) };
+  await useContentBackend(session, { rows: [contentRow('category', category), contentRow('scenario', scenario)] });
   await session.go('/');
-  await session.page.evaluate((extra, categoryBadge) => {
-    const scenarios = JSON.parse(localStorage.getItem('eustiu.scenarios'));
-    const base = scenarios.find((item) => item.categoryId === 'cat-cutremur');
-    const fixture = { ...base, id: 'test-1', slug: 'test-1', title: 'Scenariu de test automat', categoryId: 'cat-test', ...extra };
-    localStorage.setItem('eustiu.scenarios', JSON.stringify([...scenarios, fixture]));
-    const categories = JSON.parse(localStorage.getItem('eustiu.categories'));
-    const category = { id: 'cat-test', slug: 'test', title: 'Test', description: 'Categorie de test automat', icon: '🧪', order: 99, badge: categoryBadge };
-    localStorage.setItem('eustiu.categories', JSON.stringify([...categories, category]));
-  }, overrides, badge);
 }
 
 /** Faza curentă a scenariului afișat: reading | answering | feedback. */
@@ -253,12 +393,9 @@ export async function phase(page) {
 
 /** Indexul variantei corecte pentru scenariul afișat, citit din datele salvate în browser. */
 export async function correctIndexOnScreen(page) {
-  return page.evaluate(() => {
-    const title = document.querySelector('article[data-phase] h2')?.textContent?.trim();
-    const scenarios = JSON.parse(localStorage.getItem('eustiu.scenarios') ?? '[]');
-    const scenario = scenarios.find((item) => item.title === title);
-    return scenario ? scenario.options.findIndex((option) => option.isCorrect) : -1;
-  });
+  const title = await page.evaluate(() => document.querySelector('article[data-phase] h2')?.textContent?.trim());
+  const scenario = [...editorScenarios].reverse().concat(projectData.scenarios).find((item) => item.title === title);
+  return scenario ? scenario.options.findIndex((option) => option.isCorrect) : -1;
 }
 
 /** Răspunde la scenariul afișat: corect sau greșit. */

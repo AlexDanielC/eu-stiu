@@ -8,7 +8,6 @@ import { ChapterView } from '../components/ChapterView';
 import { Confetti } from '../components/Confetti';
 import { DifficultyBadge } from '../components/DifficultyBadge';
 import { Disclaimer } from '../components/Disclaimer';
-import { DraftBadge } from '../components/DraftBadge';
 import { SourceList } from '../components/SourceList';
 import { useAuth } from '../hooks/useAuth';
 import { useLearner } from '../hooks/useLearner';
@@ -91,7 +90,6 @@ function LessonView({ lesson, categoryId, categorySlug, categoryTitle }: LessonV
           <DifficultyBadge difficulty={lesson.difficulty} />
           <span>⏱ {lesson.durationMin} min</span>
           <span>· {total} capitole</span>
-          {lesson.isDraft && <DraftBadge text="Lecție de test — de verificat de autor" />}
         </div>
         <h1 className="mt-3 text-3xl font-extrabold text-navy-900 md:text-4xl">{lesson.title}</h1>
         <p className="mt-3 text-lg leading-relaxed text-navy-700">{lesson.summary}</p>

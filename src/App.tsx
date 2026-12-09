@@ -3,6 +3,8 @@ import { Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { LoadingScreen } from './components/LoadingScreen';
 import { useAuth } from './hooks/useAuth';
+import { contentStore } from './repositories/contentStore';
+import { useContentVersion } from './hooks/useContentVersion';
 import { RequireAdmin, RequireAuth } from './components/RequireAuth';
 import { HomePage } from './pages/HomePage';
 import { CategoriesPage } from './pages/CategoriesPage';
@@ -17,15 +19,19 @@ const page = <K extends string>(name: K, load: () => Promise<Record<K, () => JSX
 const LessonPage = page('LessonPage', () => import('./pages/LessonPage'));
 const PracticePage = page('PracticePage', () => import('./pages/PracticePage'));
 const AccountPage = page('AccountPage', () => import('./pages/AccountPage'));
-const AdminPage = page('AdminPage', () => import('./pages/AdminPage'));
+const AdminPage = page('AdminPage', () => import('./pages/admin/AdminPage'));
 const NotFoundPage = page('NotFoundPage', () => import('./pages/NotFoundPage'));
 const PlanPage = page('PlanPage', () => import('./pages/PlanPage'));
 const ProgressPage = page('ProgressPage', () => import('./pages/ProgressPage'));
 const SearchPage = page('SearchPage', () => import('./pages/SearchPage'));
+const ScenarioEditorPage = page('ScenarioEditorPage', () => import('./pages/admin/ScenarioEditorPage'));
+const CategoryEditorPage = page('CategoryEditorPage', () => import('./pages/admin/CategoryEditorPage'));
 
 export function App() {
   const { ready } = useAuth();
-  if (!ready) return <LoadingScreen />;
+  // Conținutul publicat din editor (etapa 7): paginile se redesenează când se schimbă (ex. după „Publică”).
+  useContentVersion();
+  if (!ready || !contentStore.isSettled()) return <LoadingScreen />;
   return (
     <Routes>
       <Route element={<Layout />}>
@@ -43,6 +49,8 @@ export function App() {
         <Route path="cautare" element={<SearchPage />} />
         <Route path="cont" element={<RequireAuth><AccountPage /></RequireAuth>} />
         <Route path="admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
+        <Route path="admin/scenarii/:id" element={<RequireAdmin><ScenarioEditorPage /></RequireAdmin>} />
+        <Route path="admin/categorii/:id" element={<RequireAdmin><CategoryEditorPage /></RequireAdmin>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

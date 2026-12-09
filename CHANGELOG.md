@@ -10,6 +10,23 @@ folosește site-ul (sau ce contează pentru datele lui) — nu fiecare fișier m
 
 ---
 
+## 09.12.2026 — Editorul de conținut
+*Etapa 7a*
+
+**Nou**
+- **Panoul de administrare** (doar pentru admini): scenarii și categorii noi, create direct de pe site, cu previzualizare
+  pe loc. Ce publici apare imediat pe site și intră automat în scorul de pregătire, în căutare și în insigne.
+- **Insigna categoriei:** fiecare categorie nouă poate avea insigna ei, cu nume și emoji alese din editor.
+- **Ciorne și arhivă:** conținutul se poate salva ca ciornă, publica, retrage, arhiva sau restaura.
+
+**Schimbat**
+- Eticheta „Scenariu de test — de verificat de autor” nu mai apare; lecția de la Incendii se numește „Bucătăria și stingătorul”.
+
+**Siguranță**
+- Doar adminii pot crea sau modifica conținut — regula e verificată în baza de date; ciornele nu le vede nimeni altcineva.
+
+---
+
 ## 09.12.2026 — Progresul meu, insigne și căutare
 *Etapa 6*
 

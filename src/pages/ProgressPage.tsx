@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BadgeGrid } from '../components/progress/BadgeGrid';
 import { CategoryChart, EvolutionChart, ReactionChart } from '../components/progress/ProgressCharts';
 import { ScoreRing } from '../components/progress/ScoreRing';
+import { useContentVersion } from '../hooks/useContentVersion';
 import { useLearner } from '../hooks/useLearner';
 import { usePlan } from '../hooks/usePlan';
 import { useScrollToHash } from '../hooks/useScrollToHash';
@@ -23,6 +24,7 @@ export function ProgressPage() {
   const [badgeVersion, setBadgeVersion] = useState(0);
   useEffect(() => badgeService.subscribe(() => setBadgeVersion((n) => n + 1)), []);
 
+  const contentVersion = useContentVersion(); // conținut publicat din editor → scorul se recalculează
   const data = useMemo(() => {
     const snapshot = takeSnapshot(learnerId, plan);
     return {
@@ -32,7 +34,7 @@ export function ProgressPage() {
       advice: nextSteps(snapshot),
       badges: badgeService.list(learnerId, snapshot),
     };
-  }, [learnerId, plan, badgeVersion]);
+  }, [learnerId, plan, badgeVersion, contentVersion]);
 
   useScrollToHash(); // linkul „Vezi insignele” (#insigne)
 

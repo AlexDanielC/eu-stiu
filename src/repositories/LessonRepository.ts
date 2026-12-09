@@ -1,18 +1,14 @@
 import type { Category, Lesson } from '../types';
-import { readJson } from '../utils/storage';
-import { ensureSeeded, SEED_KEYS, seedData } from './seed';
+import { contentStore } from './contentStore';
 
-/** Sursa unică de date pentru categorii și lecții (vezi seed.ts). */
+/** Categoriile și lecțiile site-ului: din proiect + publicate din editor (vezi contentStore.ts). */
 
 function readCategories(): Category[] {
-  ensureSeeded();
-  const stored = readJson<Category[]>(SEED_KEYS.categories, seedData.categories);
-  return [...stored].sort((a, b) => a.order - b.order);
+  return contentStore.categories();
 }
 
 function readLessons(): Lesson[] {
-  ensureSeeded();
-  return readJson<Lesson[]>(SEED_KEYS.lessons, seedData.lessons);
+  return contentStore.lessons();
 }
 
 export const LessonRepository = {
@@ -28,11 +24,8 @@ export const LessonRepository = {
     return readCategories().find((category) => category.id === id);
   },
 
-  /** Lecțiile categoriei; cele de test (isDraft) la final. */
   getLessonsByCategory(categoryId: string): Lesson[] {
-    return readLessons()
-      .filter((lesson) => lesson.categoryId === categoryId)
-      .sort((a, b) => Number(a.isDraft ?? false) - Number(b.isDraft ?? false));
+    return readLessons().filter((lesson) => lesson.categoryId === categoryId);
   },
 
   countLessonsByCategory(categoryId: string): number {

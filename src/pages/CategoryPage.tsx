@@ -1,7 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DifficultyBadge } from '../components/DifficultyBadge';
-import { DraftBadge } from '../components/DraftBadge';
 import { LessonCard } from '../components/LessonCard';
 import { useLearner } from '../hooks/useLearner';
 import { useScrollToHash } from '../hooks/useScrollToHash';
@@ -83,7 +82,6 @@ export function CategoryPage() {
                   <li key={scenario.id} className="flex flex-wrap items-center gap-2 py-3">
                     <span className="flex-1 font-medium text-navy-900">{scenario.title}</span>
                     <DifficultyBadge difficulty={scenario.difficulty} />
-                    {scenario.isDraft && <span className="hidden sm:inline"><DraftBadge /></span>}
                     {result && (
                       <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${result.bestCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
                         {result.bestCorrect ? '✓ Rezolvat' : 'De reluat'}
