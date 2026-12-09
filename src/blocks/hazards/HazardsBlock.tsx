@@ -210,15 +210,16 @@ export const hazardsBlock: BlockDefinition<HazardsBlockData> = {
     { key: 'image', label: 'Imaginea', type: 'image', required: true },
     { key: 'imageAlt', label: 'Descrierea imaginii', type: 'text', required: true },
     {
-      key: 'hazards', label: 'Pericolele', type: 'list', required: true, min: 1,
+      key: 'hazards', label: 'Pericolele', type: 'list', required: true, min: 1, itemLabel: 'un pericol',
       itemFields: [
-        { key: 'x', label: 'Poziția pe imagine', type: 'imagePoint', required: true, help: 'Dă click pe imagine, pe pericol.' },
-        { key: 'r', label: 'Raza zonei (% din lățime)', type: 'number', required: true },
+        { key: 'x', label: 'Poziția pe imagine', type: 'imagePoint', required: true, help: 'Dă click pe imagine, pe pericol.', radiusKey: 'r' },
+        { key: 'r', label: 'Mărimea zonei (% din lățime)', type: 'number', required: true, min: 2, max: 30 },
         { key: 'title', label: 'Pericolul', type: 'text', required: true },
         { key: 'explanation', label: 'De ce e periculos', type: 'textarea', required: true },
       ],
     },
   ],
+  empty: () => ({ type: 'hazards', instruction: 'Atinge pe imagine toate pericolele pe care le vezi.', image: '', imageAlt: '', hazards: [] }),
   validate: (block) => [
     ...requireText(block.instruction, 'Cerința'),
     ...requireText(block.image, 'Imaginea'),

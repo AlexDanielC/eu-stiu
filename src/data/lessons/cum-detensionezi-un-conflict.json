@@ -1,0 +1,95 @@
+{
+  "id": "lesson-detensionare",
+  "categoryId": "cat-conflict",
+  "slug": "cum-detensionezi-un-conflict",
+  "title": "Cum detensionezi un conflict",
+  "summary": "Semnele că o ceartă poate deveni violentă, ce spui și ce nu spui ca să calmezi situația și când pleci și suni la 112.",
+  "difficulty": "mediu",
+  "durationMin": 6,
+  "tags": ["conflict", "comunicare", "112"],
+  "chapters": [
+    {
+      "title": "Calm și distanță",
+      "blocks": [
+        {
+          "id": "con-c1-intro",
+          "type": "text",
+          "variant": "normal",
+          "body": "Cele mai multe certuri din spațiul public se sting singure dacă nimeni nu toarnă gaz pe foc. Scopul tău nu e să câștigi discuția, ci **să pleci întreg acasă**."
+        },
+        {
+          "id": "con-c1-semne",
+          "type": "trueFalse",
+          "instruction": "Sunt semne că situația poate deveni violentă?",
+          "cards": [
+            { "statement": "Persoana se apropie tot mai mult și strânge pumnii.", "isTrue": true, "explanation": "Reducerea distanței și tensiunea în corp anunță adesea un atac. E momentul să te retragi." },
+            { "statement": "Persoana ridică vocea, dar rămâne pe loc.", "isTrue": false, "explanation": "Vocea ridicată singură nu e un semn de atac, dar e un motiv să vorbești tu mai încet și mai rar." },
+            { "statement": "Persoana pare sub influența alcoolului și e însoțită de prieteni care o încurajează.", "isTrue": true, "explanation": "Alcoolul și „publicul” cresc mult riscul ca o ceartă să devină bătaie." }
+          ]
+        },
+        {
+          "id": "con-c1-pasi",
+          "type": "order",
+          "instruction": "Pune în ordine pașii de detensionare.",
+          "steps": [
+            "Păstrezi distanța, cel puțin o lungime de braț",
+            "Vorbești calm, încet, cu mâinile la vedere",
+            "Recunoști ce simte celălalt, fără să-i dai dreptate",
+            "Îi oferi o ieșire, ca să nu-și piardă fața",
+            "Te îndepărtezi și suni la 112 dacă nu se calmează"
+          ],
+          "explanation": "Mâinile deschise și vocea joasă transmit că nu ești o amenințare. O ieșire onorabilă îi permite celuilalt să renunțe."
+        }
+      ]
+    },
+    {
+      "title": "Ce spui și ce nu spui",
+      "blocks": [
+        {
+          "id": "con-c2-mit",
+          "type": "text",
+          "variant": "mit",
+          "title": "„Dacă dau înapoi, par slab”",
+          "body": "Plecarea dintr-un conflict nu e o înfrângere. E **decizia cea mai sigură** și, de cele mai multe ori, singura care încheie cearta."
+        },
+        {
+          "id": "con-c2-atentie",
+          "type": "text",
+          "variant": "atentie",
+          "body": "Dacă vezi o armă, un cuțit sau un obiect folosit ca armă, nu mai negocia: **pleacă imediat** și sună la 112 dintr-un loc sigur."
+        },
+        {
+          "id": "con-c2-quiz",
+          "type": "quiz",
+          "questions": [
+            {
+              "question": "Care frază are cele mai mari șanse să calmeze situația?",
+              "options": ["„Calmează-te!”", "„Văd că ești supărat, hai să rezolvăm.”", "„Nu am timp de așa ceva.”"],
+              "correctIndex": 1,
+              "explanation": "„Calmează-te” e simțit ca un ordin și enervează. Recunoașterea emoției scade tensiunea."
+            },
+            {
+              "question": "Unde te poziționezi față de o persoană agitată?",
+              "options": ["Față în față, cât mai aproape", "Ușor în lateral, cu o cale de plecare liberă", "Între ea și ieșire"],
+              "correctIndex": 1,
+              "explanation": "Poziția laterală e mai puțin provocatoare, iar calea liberă îți permite să pleci."
+            }
+          ]
+        },
+        {
+          "id": "con-c2-retine",
+          "type": "keyPoints",
+          "points": [
+            "Distanță, voce calmă, mâini la vedere.",
+            "Recunoaște emoția, oferă o ieșire.",
+            "Dacă apare o armă sau nu se calmează: pleci și suni la 112."
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    { "title": "Poliția Română — siguranța ta", "url": "https://www.politiaromana.ro/", "publisher": "Poliția Română" }
+  ],
+  "updatedAt": "2026-12-09"
+}

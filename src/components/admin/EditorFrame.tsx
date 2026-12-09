@@ -87,11 +87,13 @@ interface EditorFrameProps {
   issuesTitle: string;
   actions: ReactNode;
   unsaved: UnsavedGuard;
+  /** Apăsarea unei probleme din listă (ex. deschide capitolul potrivit). */
+  onIssue?: (field: string) => void;
   children: ReactNode;
 }
 
 /** Antetul comun al editoarelor: înapoi la listă, titlu, stare, mesaje, butoane. */
-export function EditorFrame({ title, kindLabel, tab, status, dirty, notice, issues, issuesTitle, actions, unsaved, children }: EditorFrameProps) {
+export function EditorFrame({ title, kindLabel, tab, status, dirty, notice, issues, issuesTitle, actions, unsaved, onIssue, children }: EditorFrameProps) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <Link to={`/admin?tab=${tab}`} className="text-sm font-semibold text-accent-700 hover:underline">← Înapoi la panou</Link>
@@ -119,7 +121,7 @@ export function EditorFrame({ title, kindLabel, tab, status, dirty, notice, issu
       <p role="status" aria-live="polite" className="min-h-0 empty:hidden">
         {notice && <span className="mt-3 inline-block rounded-xl bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-900" data-testid="mesaj-editor">✓ {notice}</span>}
       </p>
-      <div className="mt-4"><IssueList issues={issues} title={issuesTitle} /></div>
+      <div className="mt-4"><IssueList issues={issues} title={issuesTitle} onSelect={onIssue} /></div>
       <div className="mt-4">{children}</div>
       <UnsavedDialog guard={unsaved} />
     </div>

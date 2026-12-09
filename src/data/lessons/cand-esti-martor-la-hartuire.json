@@ -1,0 +1,79 @@
+{
+  "id": "lesson-martor-hartuire",
+  "categoryId": "cat-social",
+  "slug": "cand-esti-martor-la-hartuire",
+  "title": "Când ești martor la hărțuire",
+  "summary": "Cinci moduri prin care poți ajuta pe cineva hărțuit în public, fără să te pui în pericol.",
+  "difficulty": "usor",
+  "durationMin": 5,
+  "tags": ["hărțuire", "martor", "transport public"],
+  "chapters": [
+    {
+      "title": "Cele cinci moduri de a interveni",
+      "blocks": [
+        {
+          "id": "soc-c1-intro",
+          "type": "text",
+          "variant": "normal",
+          "body": "Când mai mulți oameni văd o situație neplăcută, fiecare așteaptă ca altcineva să intervină — și de multe ori nu intervine nimeni. Nu trebuie să fii erou ca să ajuți: e de ajuns să alegi **unul dintre modurile de mai jos**, cel potrivit pentru tine și pentru situație."
+        },
+        {
+          "id": "soc-c1-moduri",
+          "type": "keyPoints",
+          "points": [
+            "Distrage: întreabă persoana hărțuită cât e ceasul sau cum ajungi la o stație.",
+            "Deleagă: cere ajutorul șoferului, unui agent de pază sau sună la 112.",
+            "Documentează: filmează de la distanță, doar dacă ești în siguranță, și dă înregistrarea persoanei afectate.",
+            "Sprijină după: întreabă-o dacă e bine și dacă are nevoie de ceva.",
+            "Intervino direct: spune scurt și calm „Las-o în pace”, doar dacă nu e periculos."
+          ]
+        },
+        {
+          "id": "soc-c1-sfat",
+          "type": "text",
+          "variant": "sfat",
+          "title": "Întreabă înainte",
+          "body": "Persoana hărțuită decide ce se întâmplă mai departe. Nu publica filmarea și nu chema pe nimeni în numele ei fără să o întrebi, decât dacă e în pericol imediat."
+        }
+      ]
+    },
+    {
+      "title": "Exersează",
+      "blocks": [
+        {
+          "id": "soc-c2-adevarat-fals",
+          "type": "trueFalse",
+          "instruction": "Adevărat sau fals?",
+          "cards": [
+            { "statement": "Dacă nu intervii direct, nu ai făcut nimic util.", "isTrue": false, "explanation": "Să distragi, să chemi ajutor sau să sprijini persoana după incident sunt la fel de utile." },
+            { "statement": "Cu cât sunt mai mulți martori, cu atât e mai probabil să ajute cineva.", "isTrue": false, "explanation": "E invers: fiecare presupune că va interveni altcineva. Fii tu cel care face primul pas." },
+            { "statement": "O întrebare banală adresată victimei poate opri hărțuirea.", "isTrue": true, "explanation": "Distragerea rupe dinamica situației fără să provoace agresorul." }
+          ]
+        },
+        {
+          "id": "soc-c2-quiz",
+          "type": "quiz",
+          "questions": [
+            {
+              "question": "În autobuz, un bărbat îi face comentarii insistente unei tinere. Agresorul pare agitat. Ce e cel mai sigur?",
+              "options": ["Îl confrunți direct, cu voce tare", "Te așezi lângă tânără și o întrebi ceva, ca și cum v-ați cunoaște", "Nu faci nimic, nu e treaba ta"],
+              "correctIndex": 1,
+              "explanation": "Distragerea o scoate pe tânără din situație fără să-l provoace pe agresor."
+            }
+          ]
+        },
+        {
+          "id": "soc-c2-atentie",
+          "type": "text",
+          "variant": "atentie",
+          "body": "Dacă hărțuirea devine fizică sau cineva e amenințat, **sună la 112**. Pentru violență domestică există și linia gratuită 0800 500 333."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    { "title": "Poliția Română — prevenirea victimizării", "url": "https://www.politiaromana.ro/", "publisher": "Poliția Română" },
+    { "title": "Crucea Roșie Română", "url": "https://crucearosie.ro/", "publisher": "Crucea Roșie Română" }
+  ],
+  "updatedAt": "2026-12-09"
+}

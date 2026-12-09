@@ -10,7 +10,7 @@ import { preview } from 'vite';
 import {
   addTestCategory, answer, bodyText, checkLayoutAndA11y, clickText, contentRow, expect, launchChrome, next, nextChapter, openPage, phase,
   projectData, useContentBackend,
-  db, dbWrite, deleteAccount, playRound, registerUser, storage, textOf, VIEWPORTS, wait,
+  db, dbWrite, deleteAccount, supabaseConfig, playRound, registerUser, storage, textOf, VIEWPORTS, wait,
 } from './helpers.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,6 +70,8 @@ const TESTS = [
   // ——— Categorii ———
   ['Categorii: „Scenarii aleatorii” e primul și cardurile arată conținutul', async ({ browser, url, viewport }) => {
     const s = await openPage(browser, url, viewport);
+    // O categorie publicată din editor, încă fără conținut, ca să verificăm și cardul gol.
+    await useContentBackend(s, { rows: [contentRow('category', { id: 'cat-goala', slug: 'goala', title: 'Categorie goală', description: 'Categorie de test, fără conținut', icon: '🧪', order: 99 })] });
     await s.go('/categorii');
     const firstLink = await s.page.$eval('main a[href$="/exerseaza"]', (a) => a.textContent);
     expect(firstLink.includes('Scenarii aleatorii'), 'butonul „Scenarii aleatorii” lipsește');
@@ -81,7 +83,7 @@ const TESTS = [
     expect(order, '„Scenarii aleatorii” nu e înaintea categoriilor');
     const text = await bodyText(s.page);
     expect(text.includes('5 scenarii · 2 lecții'), 'cardul Incendii nu arată „5 scenarii · 2 lecții”');
-    expect(text.includes('2 scenarii'), 'cardul Cutremur nu arată „2 scenarii”');
+    expect(text.includes('3 scenarii · 1 lecție'), 'cardul Cutremur nu arată „3 scenarii · 1 lecție”');
     expect(text.includes('Încă nu există conținut'), 'cardurile fără conținut nu arată „Încă nu există conținut”');
     await s.close();
   }],
@@ -739,8 +741,8 @@ const TESTS = [
     for (const id of ['primul-pas', 'fara-greseala', 'reactie-rapida']) expect(ids.includes(id), `insigna „${id}” nu s-a câștigat: ${ids}`);
     await clickText(s.page, /Vezi insignele/, '[role=status] a');
     await s.page.waitForFunction(() => location.pathname.endsWith('/progres'));
-    // 5 din 7 scenarii corecte → 5/7 din partea de 50% ≈ 36%
-    await s.page.waitForFunction(() => document.querySelector('[data-testid=scor]')?.textContent === '36%');
+    // 5 din 16 scenarii corecte → 5/16 din partea de 50% ≈ 16%
+    await s.page.waitForFunction(() => document.querySelector('[data-testid=scor]')?.textContent === '16%');
     expect((await s.page.$$('[data-testid=insigna-castigata]')).length === ids.length, 'pagina nu arată toate insignele câștigate');
     expect(s.dbWrites.length === 0, `s-a trimis ceva la server fără cont: ${s.dbWrites.join(', ')}`);
     await s.close();
@@ -751,15 +753,15 @@ const TESTS = [
     await s.go('/categorii/incendii-si-casa/exerseaza');
     await playRound(s.page, [true, true, true, true, true]);
     await s.go('/progres');
-    // 5 din 7 scenarii → 36%
-    await s.page.waitForFunction(() => document.querySelector('[data-testid=scor]')?.textContent === '36%');
+    // 5 din 16 scenarii → 16%
+    await s.page.waitForFunction(() => document.querySelector('[data-testid=scor]')?.textContent === '16%');
     // Un scenariu și o categorie noi, adăugate doar în datele site-ului (cum le va salva editorul), nu în fișierele proiectului.
     await addTestCategory(s, {}, { id: 'test-insigna', title: 'Testerul curajos', icon: '🧪' });
     await s.go('/progres');
-    // 5 din 8 scenarii → 31%
-    await s.page.waitForFunction(() => document.querySelector('[data-testid=scor]')?.textContent === '31%');
+    // 5 din 17 scenarii → 15%
+    await s.page.waitForFunction(() => document.querySelector('[data-testid=scor]')?.textContent === '15%');
     const text = await bodyText(s.page);
-    expect(text.includes('5 din 8 rezolvate'), 'numărul de scenarii nu include scenariul nou');
+    expect(text.includes('5 din 17 rezolvate'), 'numărul de scenarii nu include scenariul nou');
     expect(text.includes('Testerul curajos'), 'insigna denumită pentru categoria nouă nu apare');
     await s.go('/cautare?q=scenariu de test automat');
     const titles = await s.page.$$eval('[data-testid=rezultat-titlu]', (els) => els.map((el) => el.textContent));
@@ -1102,6 +1104,94 @@ const TESTS = [
     await s.close();
   }],
 
+  ['Editor: un admin creează de la zero o lecție cu blocuri (text, quiz, pericole pe imagine) — se parcurge pe site și contează la progres', async ({ browser, url, viewport, name }) => {
+    const s = await openPage(browser, url, viewport);
+    s.page.on('dialog', (dialog) => void dialog.accept());
+    const rows = await useContentBackend(s, { admin: true });
+    await registerUser(s);
+    await s.go('/admin?tab=lectii');
+    await clickText(s.page, /\+ Lecție nouă/);
+    await s.page.waitForSelector('#camp-title');
+
+    await step('datele lecției și primul capitol, cu un text și un quiz', async () => {
+      await s.page.type('#camp-title', 'Lecție creată din editor');
+      await s.page.select('#camp-categoryId', 'cat-incendii');
+      await s.page.type('#camp-summary', 'O lecție scurtă, făcută integral din editor, ca să verificăm toate blocurile.');
+      await s.page.type('#camp-tags', 'editor, test');
+      await s.page.type('#camp-chapters-0-title', 'Primul capitol');
+      await addBlock(s.page, 'text');
+      await s.page.type('[id^=camp-bloc-][id$=-body]', 'Un paragraf cu **text îngroșat**.');
+      await addBlock(s.page, 'quiz');
+      const quiz = '[data-testid=bloc-editor][data-block-type=quiz]';
+      await s.page.type(`${quiz} [id$=-questions-0-question]`, 'Cât e 1 + 1?');
+      await s.page.type(`${quiz} [id$=-questions-0-options]`, 'Unu');
+      await s.page.type(`${quiz} [id$=-questions-0-options-1]`, 'Doi');
+      await s.page.select(`${quiz} select[id$=-questions-0-correctIndex]`, '1');
+      await s.page.type(`${quiz} [id$=-questions-0-explanation]`, 'Unu plus unu fac doi.');
+      // ordinea blocurilor: quiz-ul urcă deasupra textului, apoi coboară la loc
+      await s.page.click(`${quiz} [aria-label="Mută blocul 2 mai sus"]`);
+      expect(await s.page.$eval('[data-testid=bloc-editor]', (el) => el.dataset.blockType) === 'quiz', 'blocul nu s-a mutat mai sus');
+      await s.page.click(`${quiz} [aria-label="Mută blocul 1 mai jos"]`);
+      if (name === 'telefon') await clickText(s.page, /Previzualizare/);
+      await s.page.waitForFunction(() => document.querySelector('[data-testid=previzualizare-lectie]')?.textContent.includes('Cât e 1 + 1?'));
+      if (name === 'telefon') await clickText(s.page, /Editează/);
+    });
+
+    await step('al doilea capitol: „Găsește pericolele” cu imagine încărcată și punct ales pe imagine', async () => {
+      await s.page.evaluate(() => [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === '+ Capitol').click());
+      await s.page.waitForSelector('#camp-chapters-1-title');
+      await s.page.type('#camp-chapters-1-title', 'Al doilea capitol');
+      await addBlock(s.page, 'hazards');
+      const hazards = '[data-testid=bloc-editor][data-block-type=hazards]';
+      const file = await s.page.$(`${hazards} input[type=file]`);
+      await file.uploadFile(join(root, 'public', 'favicon.svg'));
+      await s.page.waitForFunction((sel) => document.querySelector(`${sel} img`)?.src.includes('/storage/v1/object/public/continut/'), {}, hazards);
+      await s.page.type(`${hazards} [id$=-imageAlt]`, 'Logo-ul site-ului');
+      await clickText(s.page, /\+ Adaugă un pericol/, `${hazards} button`);
+      const picker = await s.page.$(`${hazards} [data-testid=alege-pozitia]`);
+      const box = await picker.boundingBox();
+      await s.page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.75);
+      await s.page.type(`${hazards} [id$=-hazards-0-title]`, 'Pericolul de test');
+      await s.page.type(`${hazards} [id$=-hazards-0-explanation]`, 'De ce e periculos.');
+    });
+
+    await step('verificările de dinainte de publicare, apoi publicarea', async () => {
+      await clickText(s.page, /Publică/);
+      await s.page.waitForSelector('[data-testid=probleme]');
+      expect((await textOf(s.page, '[data-testid=probleme]')).includes('sursă oficială'), 'lipsa sursei nu e semnalată');
+      await s.page.type('#camp-sources-0-publisher', 'IGSU');
+      await s.page.type('#camp-sources-0-title', 'Prevenirea incendiilor');
+      await s.page.click('#camp-sources-0-url', { clickCount: 3 });
+      await s.page.type('#camp-sources-0-url', 'https://www.igsu.ro/');
+      await clickText(s.page, /Publică/);
+      await s.page.waitForFunction(() => document.querySelector('[data-testid=mesaj-editor]')?.textContent.includes('Publicat'));
+    });
+    const lesson = rows.find((row) => row.kind === 'lesson');
+    expect(lesson?.status === 'published', 'lecția nu s-a publicat');
+    const [first, second] = lesson.data.chapters;
+    expect(first.blocks.map((b) => b.type).join() === 'text,quiz' && second.blocks[0].type === 'hazards', 'blocurile nu s-au salvat în ordine');
+    expect(first.blocks[1].questions[0].correctIndex === 1, 'varianta corectă a quiz-ului e greșită');
+    const hazard = second.blocks[0].hazards[0];
+    expect(Math.abs(hazard.x - 25) < 3 && Math.abs(hazard.y - 75) < 3, `punctul nu e unde s-a dat click: ${hazard.x}, ${hazard.y}`);
+    expect(JSON.stringify(lesson.data.tags) === '["editor","test"]' && !('title' in first.blocks[0]), 'etichetele / câmpurile goale nu s-au curățat');
+
+    await step('pe site: lecția se parcurge și se termină', async () => {
+      await s.go('/categorii/incendii-si-casa');
+      expect((await bodyText(s.page)).includes('Lecție creată din editor'), 'lecția nu apare în categorie');
+      await s.go(`/categorii/incendii-si-casa/${lesson.data.slug}`);
+      await answerChapterQuiz(s.page);
+      await s.page.waitForSelector('[data-block-type=quiz][data-done=true]');
+      await nextChapter(s.page);
+      const area = await s.page.waitForSelector('[data-block-type=hazards] [data-testid=hazard-area]');
+      await area.scrollIntoView();
+      const box = await area.boundingBox();
+      await s.page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.75);
+      await s.page.waitForFunction(() => document.body.innerText.includes('Ai terminat lecția'));
+    });
+    expect(s.errors.length === 0, `erori: ${s.errors.join(' | ')}`);
+    await s.close();
+  }],
+
   ['Editor: fără drept de admin — panoul e închis, iar baza de date refuză scrierea și ascunde ciornele', async ({ browser, url, viewport, name }) => {
     if (name !== 'desktop') return 'verificat o dată, pe desktop';
     const fake = { id: 'ed-test-intrus', kind: 'scenario', status: 'published', data: { id: 'ed-test-intrus', slug: 'intrus' } };
@@ -1126,12 +1216,28 @@ const TESTS = [
     expect(Array.isArray(userEdit.body) && userEdit.body.length === 0, 'un cont obișnuit a putut modifica conținut');
     const userDelete = await dbWrite(user.page, 'DELETE', 'content_items?id=neq.x');
     expect(Array.isArray(userDelete.body) && userDelete.body.length === 0, 'un cont obișnuit a putut șterge conținut');
+    const upload = await user.page.evaluate(async ({ url, key }) => {
+      const sessionKey = Object.keys(localStorage).find((k) => k.startsWith('sb-') && k.endsWith('-auth-token'));
+      const token = JSON.parse(localStorage.getItem(sessionKey)).access_token;
+      const response = await fetch(`${url}/storage/v1/object/continut/imagini/intrus.png`, {
+        method: 'POST', headers: { apikey: key, Authorization: `Bearer ${token}`, 'Content-Type': 'image/png' }, body: new Blob(['x'], { type: 'image/png' }),
+      });
+      return response.status;
+    }, supabaseConfig);
+    expect(upload >= 400, `un cont obișnuit a putut încărca o imagine (status ${upload})`);
     const role = await dbWrite(user.page, 'POST', 'rpc/is_admin', {});
     expect(role.body === false, 'un cont obișnuit e văzut ca admin');
     await user.close();
   }],
 
 ];
+
+/** Adaugă în capitolul deschis un bloc de tipul dat (din meniul „+ Adaugă bloc”). */
+async function addBlock(page, type) {
+  await clickText(page, /\+ Adaugă bloc/);
+  await page.click(`[data-block-choice=${type}]`);
+  await page.waitForSelector(`[data-testid=bloc-editor][data-block-type=${type}] [aria-expanded=true]`);
+}
 
 /** Alege un emoji din grila de propuneri a câmpului (ex. „icon”, „badge-icon”). */
 async function pickEmoji(page, field, emoji) {

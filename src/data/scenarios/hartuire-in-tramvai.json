@@ -1,0 +1,36 @@
+{
+  "id": "scn-hartuire-tramvai",
+  "categoryId": "cat-social",
+  "slug": "hartuire-in-tramvai",
+  "title": "O colegă e hărțuită în tramvai",
+  "difficulty": "usor",
+  "timeLimitSec": 30,
+  "situation": "În tramvai, un bărbat se tot apropie de o colegă de facultate și îi face comentarii despre cum arată. Ea se uită în jos și e vizibil stânjenită. Tu ești la câțiva metri.",
+  "options": [
+    {
+      "text": "Te prefaci că nu vezi, nu e treaba ta",
+      "isCorrect": false,
+      "consequence": "Comentariile continuă până la stația ei, iar ea rămâne cu impresia că nimănui nu i-a păsat."
+    },
+    {
+      "text": "Te duci lângă ea și o întrebi ceva despre cursul de mâine",
+      "isCorrect": true,
+      "consequence": "Bărbatul se îndepărtează, iar colega coboară cu tine. Îi poți oferi sprijin după."
+    },
+    {
+      "text": "Îl împingi pe bărbat ca să se îndepărteze",
+      "isCorrect": false,
+      "consequence": "Situația devine o bătaie, iar colega ta e și mai speriată."
+    }
+  ],
+  "timeoutConsequence": "Tramvaiul ajunge la stația ta și cobori fără să fi făcut nimic.",
+  "explanation": "Distragerea e unul dintre cele mai sigure moduri de a interveni: o scoate pe persoana hărțuită din situație fără să-l provoace pe agresor.",
+  "relatedLessonSlug": "cand-esti-martor-la-hartuire",
+  "sources": [
+    {
+      "title": "Poliția Română — sfaturi de siguranță",
+      "url": "https://www.politiaromana.ro/",
+      "publisher": "Poliția Română"
+    }
+  ]
+}

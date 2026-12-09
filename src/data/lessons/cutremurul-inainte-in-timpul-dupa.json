@@ -1,0 +1,103 @@
+{
+  "id": "lesson-cutremur-pasi",
+  "categoryId": "cat-cutremur",
+  "slug": "cutremurul-inainte-in-timpul-dupa",
+  "title": "Cutremurul: înainte, în timpul și după",
+  "summary": "Ce pregătești din timp, cum te protejezi în secundele în care se mișcă pământul și ce verifici după ce se oprește.",
+  "difficulty": "usor",
+  "durationMin": 7,
+  "tags": ["cutremur", "rucsac de urgență", "evacuare"],
+  "chapters": [
+    {
+      "title": "Înainte",
+      "blocks": [
+        {
+          "id": "cut-c1-intro",
+          "type": "text",
+          "variant": "normal",
+          "body": "România are risc seismic ridicat, iar un cutremur puternic nu se anunță. Tot ce poți face e să fii pregătit **dinainte**: mobilier prins de perete, un loc sigur stabilit în fiecare cameră și un rucsac de urgență la îndemână."
+        },
+        {
+          "id": "cut-c1-sfat",
+          "type": "text",
+          "variant": "sfat",
+          "title": "Rucsacul de urgență",
+          "body": "Apă (cel puțin 2 litri de persoană), alimente care nu se strică, lanternă cu baterii, trusă de prim ajutor, medicamentele tale, copii după acte, un fluier și o baterie externă încărcată."
+        },
+        {
+          "id": "cut-c1-adevarat-fals",
+          "type": "trueFalse",
+          "instruction": "Adevărat sau fals?",
+          "cards": [
+            { "statement": "Dulapurile înalte și rafturile trebuie prinse de perete.", "isTrue": true, "explanation": "Mobilierul care se răstoarnă e una dintre cele mai frecvente cauze de rănire la cutremur." },
+            { "statement": "Patul de sub o fereastră mare e un loc bun pentru dormit.", "isTrue": false, "explanation": "Geamurile se pot sparge. Patul se așază departe de ferestre și de obiecte grele care pot cădea." },
+            { "statement": "E bine să știi de unde se opresc gazul, apa și curentul.", "isTrue": true, "explanation": "După cutremur poate fi nevoie să le oprești repede, mai ales dacă simți miros de gaz." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "În timpul și după",
+      "blocks": [
+        {
+          "id": "cut-c2-pasi",
+          "type": "order",
+          "instruction": "Pune în ordine ce faci când începe cutremurul și imediat după.",
+          "steps": [
+            "Te ghemuiești lângă o masă solidă sau lângă un perete interior",
+            "Îți acoperi capul și ceafa cu brațele",
+            "Te ții de masă până se oprește complet mișcarea",
+            "Verifici dacă tu și cei din jur sunteți răniți",
+            "Ieși din clădire pe scări, nu cu liftul"
+          ],
+          "explanation": "„Ghemuiește-te, acoperă-te, ține-te” te apără de obiectele care cad. Ieși abia după ce se oprește mișcarea, pentru că pe scări, în timpul cutremurului, riscul e mai mare."
+        },
+        {
+          "id": "cut-c2-mit",
+          "type": "text",
+          "variant": "mit",
+          "title": "„Cel mai sigur e în pragul ușii”",
+          "body": "În blocurile construite după anii '70, pragul **nu este** mai rezistent decât restul camerei, iar ușa se poate trânti peste tine. Mai sigur e sub o masă solidă."
+        },
+        {
+          "id": "cut-c2-atentie",
+          "type": "text",
+          "variant": "atentie",
+          "body": "După cutremur pot urma **replici**. Nu folosi liftul, nu aprinde flacără dacă simți miros de gaz și sună la 112 doar pentru urgențe reale, ca liniile să rămână libere."
+        },
+        {
+          "id": "cut-c2-quiz",
+          "type": "quiz",
+          "questions": [
+            {
+              "question": "Ce faci dacă te prinde cutremurul pe stradă?",
+              "options": ["Intri repede în cea mai apropiată clădire", "Te îndepărtezi de clădiri, stâlpi și cabluri", "Te adăpostești lângă zidul unui bloc"],
+              "correctIndex": 1,
+              "explanation": "Pe stradă pericolul vine de sus: tencuială, geamuri, cabluri. Caută un loc deschis."
+            },
+            {
+              "question": "Când ieși din bloc după un cutremur puternic?",
+              "options": ["În timpul mișcării, cât mai repede", "După ce se oprește mișcarea, pe scări", "Doar cu liftul, ca să nu stai pe scări"],
+              "correctIndex": 1,
+              "explanation": "Liftul se poate bloca, iar în timpul mișcării scările sunt periculoase."
+            }
+          ]
+        },
+        {
+          "id": "cut-c2-retine",
+          "type": "keyPoints",
+          "points": [
+            "Pregătește din timp rucsacul de urgență și prinde mobilierul de perete.",
+            "În timpul cutremurului: ghemuiește-te, acoperă-te, ține-te.",
+            "După: verifică răniții, ieși pe scări, atenție la replici și la gaz."
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    { "title": "Fii Pregătit — ce faci în caz de cutremur", "url": "https://fiipregatit.ro/", "publisher": "Departamentul pentru Situații de Urgență (DSU)" },
+    { "title": "Inspectoratul General pentru Situații de Urgență", "url": "https://www.igsu.ro/", "publisher": "IGSU" }
+  ],
+  "updatedAt": "2026-12-09"
+}

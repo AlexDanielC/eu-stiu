@@ -43,15 +43,13 @@ export function AdminPage() {
       <p className="text-sm font-semibold uppercase tracking-wide text-accent-700">Administrare</p>
       <h1 className="mt-1 text-3xl font-bold text-navy-900">Panou de administrare</h1>
       <p className="mt-2 max-w-3xl text-navy-700">
-        Creează scenarii și categorii noi. Ce publici apare imediat pe site, iar scorul de pregătire, insignele și căutarea le includ automat.
+        Creează lecții, scenarii și categorii noi. Ce publici apare imediat pe site, iar scorul de pregătire, insignele și căutarea le includ automat.
       </p>
 
       <div className="mt-6 flex flex-wrap gap-3">
         <Link to="/admin/scenarii/nou" className="rounded-xl bg-accent-700 px-5 py-3 font-semibold text-white shadow-sm hover:bg-accent-600">+ Scenariu nou</Link>
         <Link to="/admin/categorii/nou" className="rounded-xl bg-navy-900 px-5 py-3 font-semibold text-white shadow-sm hover:bg-navy-700">+ Categorie nouă</Link>
-        <span className="inline-flex items-center gap-2 rounded-xl border border-dashed border-navy-300 px-5 py-3 font-semibold text-navy-500" title="Editorul de lecții vine în etapa 7b">
-          + Lecție nouă <span className="rounded-full bg-navy-100 px-2 py-0.5 text-xs text-navy-700">în curând</span>
-        </span>
+        <Link to="/admin/lectii/nou" className="rounded-xl bg-navy-700 px-5 py-3 font-semibold text-white shadow-sm hover:bg-navy-500">+ Lecție nouă</Link>
       </div>
 
       <p role="status" aria-live="polite" className="empty:hidden">
@@ -139,7 +137,7 @@ function ContentList({ kind, content }: { kind: 'scenarii' | 'lectii'; content: 
     : content.lessons.map((item) => ({
       id: item.id, title: item.data.title || 'Fără titlu', status: item.status, category: categories.get(item.data.categoryId),
       details: `${difficultyLabels[item.data.difficulty] ?? ''} · ${item.data.chapters?.length ?? 0} capitole`,
-      updatedAt: item.updatedAt, editHref: null,
+      updatedAt: item.updatedAt, editHref: `/admin/lectii/${item.id}`,
     }));
 
   const words = fold(query.trim()).split(/\s+/).filter(Boolean);
@@ -159,11 +157,6 @@ function ContentList({ kind, content }: { kind: 'scenarii' | 'lectii'; content: 
           </select>
         </label>
       </Filters>
-      {kind === 'lectii' && (
-        <p className="mt-3 rounded-2xl border border-navy-100 bg-navy-50 p-3 text-sm text-navy-800">
-          📖 Editorul de lecții (capitole din blocuri, imagini) vine în etapa următoare (7b). Până atunci, aici vezi lecțiile existente.
-        </p>
-      )}
       <p className="mt-4 text-sm text-navy-700" aria-live="polite">{visible.length} din {rows.length}</p>
       <ul className="mt-2 divide-y divide-navy-100 rounded-2xl border border-navy-100 bg-white" data-testid="lista-admin">
         {visible.map((row) => <ContentRowView key={row.id} row={row} kind={kind} />)}
@@ -189,8 +182,8 @@ function ContentRowView({ row, kind }: { row: Row; kind: 'scenarii' | 'lectii' }
         </p>
       </div>
       <div className="flex shrink-0 gap-2">
-        {row.status === 'project' && kind === 'scenarii' && (
-          <Link to={`/admin/scenarii/nou?din=${row.id}`} className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-semibold text-navy-800 hover:bg-navy-50">
+        {row.status === 'project' && (
+          <Link to={`/admin/${kind}/nou?din=${row.id}`} className="rounded-lg border border-navy-200 px-3 py-1.5 text-sm font-semibold text-navy-800 hover:bg-navy-50">
             Duplică în editor
           </Link>
         )}

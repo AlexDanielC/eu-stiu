@@ -198,6 +198,14 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
     după publicare.
 35. **Insigna unei categorii din editor (09.12.2026):** nume + emoji alese de autor; id-ul se generează din nume la prima
     salvare și rămâne fix (chiar dacă numele se schimbă), ca insignele câștigate să nu se piardă.
+36. **Formularele blocurilor (09.12.2026):** editorul de lecții își construiește formularele din descrierea fiecărui tip de
+    bloc (`fields` + `empty()` din registru, decizia 19) — un tip de bloc nou apare automat în „+ Adaugă bloc”, fără cod
+    în editor.
+37. **Imaginile din editor (09.12.2026):** se încarcă în Supabase Storage (dosarul public `continut`), micșorate în browser
+    la cel mult 1600 px (WebP / JPEG); descrierea imaginii (text alternativ) e obligatorie. Doar adminii încarcă.
+38. **Conținut exemplu (09.12.2026):** la cererea autorului, fiecare categorie are cel puțin o lecție și scenarii exemplu,
+    scrise în proiect (`src/data`), care folosesc toate tipurile de blocuri și se pot recrea identic din editor
+    (verificat cu regulile de publicare ale editorului). Insignele noi au numele alese de autor.
 
 ## ROADMAP
 > Replanificat la 29.11.2026. „Etapele” nu sunt date fixe: termenul de predare nu e stabilit, autorul lucrează
@@ -212,8 +220,8 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 | 5a | ✅ Baza de date online (Supabase) + conturi reale (email + parolă, Google); datele utilizatorilor pe orice dispozitiv |
 | 5b | ✅ Planul meu (ghid + panou, contacte, puncte de întâlnire cu hartă, rucsacul-trusă, Casa mea, memento, card de portofel) |
 | 6 | ✅ Dashboard (scor de pregătire, insigne, grafice) + căutare și filtre |
-| 7 | 🔄 Editorul admin — **7a ✅** (categorii cu insignă, scenarii, panou) · **7b** (lecții pe blocuri, imagini). Conținutul din proiect rămâne în fișiere; cel din editor stă în Supabase |
-| 8 | Conținut: restul categoriilor (scenarii + lecții) |
+| 7 | ✅ Editorul admin — **7a** (categorii cu insignă, scenarii, panou) · **7b** (lecții pe blocuri, imagini). Conținutul din proiect rămâne în fișiere; cel din editor stă în Supabase |
+| 8 | Conținut: restul categoriilor (scenarii + lecții) — fiecare categorie are deja câte un exemplu (7b) |
 | 9 | Teste, securitate (inclusiv React Router), accesibilitate, README final + emailuri (confirmare cont, resetare parolă; paginile „Am uitat parola” și „Schimbă parola”) + criptarea completă a Planului („lacăt”) |
 | Dacă rămâne timp | Blocuri extra, scenarii pe mai mulți pași, categorii noi (Autoapărare — doar prevenție, Orientare și supraviețuire) |
 
@@ -221,6 +229,8 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 > Secțiune actualizată pe parcursul și la finalul fiecărei etape. Agentul o citește întâi, ca să știe ce s-a făcut și ce urmează.
 
 ### Unde am rămas (actualizat 09.12.2026)
+- **Etapa 7b ✅ terminată (09.12.2026):** editorul de lecții (capitole, blocuri, imagini încărcate, puncte pe imagine) +
+  conținut exemplu în toate categoriile (5 lecții și 9 scenarii noi, 4 insigne noi). Detalii: „Etapa 7b” (mai jos).
 - **Etapa 7a ✅ terminată (09.12.2026):** editorul admin — panoul `/admin`, editorul de categorii (insignă cu nume +
   emoji, previzualizare) și editorul de scenarii (previzualizare live). Conținutul din editor stă în Supabase; cel din
   proiect rămâne în fișiere (decizia 33). Detalii: secțiunea „Etapa 7” (mai jos). Commit făcut; publicarea — după
@@ -234,18 +244,16 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
   servicii externe și setările lor, comenzi, publicare, teste, ce mai e de configurat).
 - Online: https://alexdanielc.github.io/eu-stiu/ · cod: branch `Daniel-Chișea` (repo curs) + repo public `AlexDanielC/eu-stiu`.
 - Testele automate: 09.12.2026 (etapa 6) — 73 trecute; **09.12.2026 (etapa 7a) — 78 trecute, 0 picate, 5 sărite
-  intenționat** (desktop + telefon).
-- **Următorul pas: Etapa 7b — editorul de lecții** (capitole din blocuri, formulare generate din `fields`, imagini în
-  Supabase Storage, puncte pe imagine). Apoi: ajutor la **crearea scenariilor**, direct prin editor.
+  intenționat** (desktop + telefon); **09.12.2026 (etapa 7b) — 79 trecute, 0 picate, 5 sărite**.
+- **Clip „cum a evoluat site-ul”** (cerut de autor, 09.12.2026): la finalul fiecărei etape, capturi în
+  `Documents\eu-stiu-clip\` (în afara repo-ului); la final, capturi refăcute din fiecare versiune din istoricul git.
+- **Următorul pas: Etapa 8 — conținut** (lecții și scenarii reale în toate categoriile, pornind de la exemple).
 
 ### Cum reluăm data viitoare (pentru agent)
 1. Citește „Unde am rămas”, „Mod de lucru” și „De făcut / de verificat” de mai jos; pentru detalii tehnice, `DEZVOLTARE.md`.
-2. Spune-i autorului pe scurt unde am rămas și ce urmează, apoi pornește **Etapa 7b (editorul de lecții)**. Planul a fost
-   deja confirmat (vezi „Etapa 7”): capitole + „Adaugă bloc” (cele 7 tipuri), mutare prin tragere și ↑↓, duplicare,
-   formulare generate din `fields` (decizia 19), previzualizare live a capitolului, imagini încărcate în Supabase Storage
-   (micșorate, text alternativ obligatoriu), click pe imagine pentru zonele „Găsește pericolele” / „Imagine adnotată”.
-   Lecțiile din editor se salvează tot în `content_items` (`kind = 'lesson'`), iar site-ul le citește deja.
-   **Regula de bază rămâne:** tot ce scrie agentul trebuie să poată fi creat identic, de la zero, din editor.
+2. Spune-i autorului pe scurt unde am rămas și ce urmează, apoi pornește **Etapa 8 (conținut)**: întreabă întâi cum vrea
+   să lucrăm (cine scrie textele, câte lecții / scenarii pe categorie, ce surse). Conținutul exemplu din 7b e punctul de
+   plecare. **Regula de bază rămâne:** tot ce scrie agentul trebuie să poată fi creat identic, de la zero, din editor.
 3. Așteptările autorului pentru orice funcție nouă (vezi „Mod de lucru”): interactivă, cu efect „WOW”, nu „basic”;
    o variantă de test pentru vizitatorii fără cont, cu mesajul că salvarea cere cont (ca la Planul meu).
 4. Înainte de a scrie cod: arată planul etapei (decizii) și așteaptă confirmarea; după confirmare, notează-l aici.
@@ -779,6 +787,37 @@ mâine), deci e nevoie de bază de date online și conturi reale înainte de Pla
   propriu (etapa 9, împreună cu emailurile de confirmare / resetare).
 - Planul gratuit Supabase pune proiectul pe pauză după 7 zile fără activitate; se repornește din panou.
 - O salvare se poate pierde dacă tabul se închide în mai puțin de o secundă după un răspuns (risc mic).
+
+### Etapa 7b — ✅ terminată (09.12.2026): Editorul de lecții, imagini, conținut exemplu
+
+#### Decizii (planul confirmat de autor pe 09.12.2026)
+- Capitole + „+ Adaugă bloc” (cele 7 tipuri), mutare prin tragere și ↑↓, duplicare, ștergere; formulare generate din
+  `fields` (decizia 36); previzualizare live a capitolului; imagini încărcate în Supabase Storage (decizia 37); click pe
+  imagine pentru zonele „Găsește pericolele” / punctele „Imaginii adnotate”.
+- La final, la cererea autorului: lecții și scenarii exemplu în celelalte categorii (decizia 38).
+
+#### Modificări (Etapa 7b) — 09.12.2026
+- **Baza de date:** `supabase/005-imagini.sql` (rulat de autor): dosarul public `continut` (max. 3 MB, WebP / JPEG / PNG);
+  doar adminii încarcă, înlocuiesc, șterg și văd lista. Verificat: un vizitator e refuzat la încărcare.
+- **Blocuri:** fiecare tip are `empty()` (blocul gol, pentru „+ Adaugă bloc”); câmpuri noi în descriere (`optionIndex`
+  pentru varianta corectă la quiz, `imageFrom`, `radiusKey`, `itemLabel`); reguli mai stricte (variante unice, explicații).
+- **Logică:** `services/lessonValidation.ts` (regulile de publicare ale unei lecții, cu mesaje pe fiecare bloc),
+  `editorService.ts` (lecție nouă / duplicat, id-uri de bloc, scenariile legate de o lecție).
+- **Interfață:** `pages/admin/LessonEditorPage.tsx` (capitole, blocuri trăgibile, previzualizare, pe telefon tab-uri
+  „Editează / Previzualizare”), `components/admin/BlockForm.tsx` (formularul generat, liste, alegerea punctelor pe
+  imagine), `ImageField.tsx` (încărcare + galerie), `repositories/ImageRepository.ts`. O lecție legată de scenarii
+  publicate nu se poate retrage / arhiva. Rută: `admin/lectii/:id`.
+- **Conținut exemplu:** 5 lecții (Cutremur, Accidente auto, Siguranță digitală, Conflict, Situații sociale) și 9 scenarii
+  (acum 16), cu toate tipurile de blocuri; 2 ilustrații noi (`accident-rutier.svg`, `sms-phishing.svg`, și în galeria
+  editorului); insignele „Șofer pregătit” 🚗, „Scut digital” 🛡️, „Spirit calm” 🕊️, „Mână de ajutor” 🤝 (alese de autor).
+  Din rezumatul lecției „Bucătăria și stingătorul” s-a scos fraza „Lecție provizorie, pentru testarea blocurilor interactive.”
+- **Teste:** nou — un admin creează de la zero o lecție (text, quiz, pericole cu imagine încărcată și punct ales cu click),
+  o publică și o parcurge pe site; încărcarea unei imagini de un cont obișnuit e refuzată (baza reală). Testele care
+  depindeau de numărul de scenarii au fost actualizate.
+
+#### Probleme găsite și rezolvate
+- În test, o imagine de 1×1 px nu se putea „nimeri” cu click-ul → serverul simulat servește acum ilustrația bucătăriei.
+- Punctele adnotate de pe SMS acopereau textul → mutate pe marginea mesajului.
 
 ### Etapa 7a — ✅ terminată (09.12.2026): Editorul admin — categorii și scenarii
 

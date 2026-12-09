@@ -1,0 +1,41 @@
+{
+  "id": "scn-cutremur-strada",
+  "categoryId": "cat-cutremur",
+  "slug": "cutremur-pe-strada",
+  "title": "Cutremur în timp ce mergi pe stradă",
+  "difficulty": "mediu",
+  "timeLimitSec": 20,
+  "situation": "Mergi pe un trotuar îngust, între blocuri vechi, când pământul începe să se miște puternic. Deasupra ta sunt balcoane și cabluri electrice. La 30 de metri e un parc.",
+  "options": [
+    {
+      "text": "Intru în scara celui mai apropiat bloc",
+      "isCorrect": false,
+      "consequence": "Intri într-o clădire veche exact în timpul mișcării, iar pe hol cad bucăți de tencuială."
+    },
+    {
+      "text": "Mă lipesc de zidul blocului, sub balcon",
+      "isCorrect": false,
+      "consequence": "Lângă fațadă cad geamuri, cărămizi și bucăți din balcoane."
+    },
+    {
+      "text": "Mă îndepărtez de clădiri și cabluri, spre parc, și mă ghemuiesc acolo",
+      "isCorrect": true,
+      "consequence": "În spațiul deschis nu are ce să cadă peste tine. Aștepți acolo până se oprește mișcarea."
+    }
+  ],
+  "timeoutConsequence": "Rămâi pe trotuar, sub balcoane, în timp ce de sus încep să cadă tencuială și sticlă.",
+  "explanation": "Pe stradă pericolul vine de sus: fațade, geamuri, cabluri. Caută un loc deschis, departe de clădiri, și protejează-ți capul.",
+  "relatedLessonSlug": "cutremurul-inainte-in-timpul-dupa",
+  "sources": [
+    {
+      "title": "Fii Pregătit — recomandări pentru situații de urgență",
+      "url": "https://fiipregatit.ro/",
+      "publisher": "Departamentul pentru Situații de Urgență (DSU)"
+    },
+    {
+      "title": "Inspectoratul General pentru Situații de Urgență",
+      "url": "https://www.igsu.ro/",
+      "publisher": "IGSU"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "id": "lesson-sms-fals",
+  "categoryId": "cat-digital",
+  "slug": "cum-recunosti-un-sms-fals",
+  "title": "Cum recunoști un SMS fals",
+  "summary": "Semnele unui mesaj de phishing, ce faci dacă ai apăsat deja pe link și cum îți protejezi conturile.",
+  "difficulty": "usor",
+  "durationMin": 6,
+  "tags": ["phishing", "SMS", "bancă", "parole"],
+  "chapters": [
+    {
+      "title": "Semnele unui mesaj fals",
+      "blocks": [
+        {
+          "id": "sms-c1-intro",
+          "type": "text",
+          "variant": "normal",
+          "body": "Mesajele de phishing par trimise de bănci, firme de curierat sau instituții. Scopul lor e să te grăbească să apeși pe un link și să-ți introduci datele. Odată ce știi semnele, le recunoști în câteva secunde."
+        },
+        {
+          "id": "sms-c1-adnotat",
+          "type": "annotated",
+          "title": "Anatomia unui SMS fals",
+          "image": "ilustratii/sms-phishing.svg",
+          "imageAlt": "Un telefon cu un SMS de la un număr necunoscut, care pretinde că e de la bancă, spune că contul va fi blocat în 2 ore și cere datele cardului printr-un link",
+          "points": [
+            { "x": 62.5, "y": 17, "title": "Expeditorul necunoscut", "text": "Băncile îți scriu din numele lor oficial, nu de pe un număr de telefon obișnuit." },
+            { "x": 33, "y": 34, "title": "Fără diacritice, cu greșeli", "text": "Mesajele false sunt scrise adesea în grabă: lipsesc diacriticele, apar greșeli de scriere." },
+            { "x": 62.5, "y": 42.3, "title": "Presiunea timpului", "text": "„În următoarele 2 ore” — urgența e făcută ca să nu ai timp să te gândești." },
+            { "x": 62.5, "y": 54.6, "title": "Linkul ciudat", "text": "Adresa nu e site-ul băncii, doar seamănă. Nu apăsa: intră în aplicația băncii direct." },
+            { "x": 33, "y": 62, "title": "Cererea de date", "text": "Nicio bancă nu-ți cere prin mesaj datele cardului sau codurile primite prin SMS." }
+          ]
+        },
+        {
+          "id": "sms-c1-adevarat-fals",
+          "type": "trueFalse",
+          "instruction": "Adevărat sau fals?",
+          "cards": [
+            { "statement": "Dacă linkul începe cu „https”, site-ul e sigur.", "isTrue": false, "explanation": "„https” arată doar că legătura e criptată. Și site-urile false pot avea https." },
+            { "statement": "Banca nu îți cere niciodată codul primit prin SMS.", "isTrue": true, "explanation": "Codul e doar pentru tine. Cine ți-l cere încearcă să-ți acceseze contul." },
+            { "statement": "Un mesaj care conține numele tău nu poate fi fals.", "isTrue": false, "explanation": "Atacatorii pot afla numele tău din scurgeri de date sau rețele sociale." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dacă ai apăsat deja",
+      "blocks": [
+        {
+          "id": "sms-c2-pasi",
+          "type": "order",
+          "instruction": "Ai introdus datele cardului pe un site fals. Pune pașii în ordine.",
+          "steps": [
+            "Suni imediat la bancă, la numărul de pe spatele cardului",
+            "Ceri blocarea cardului",
+            "Schimbi parola contului de internet banking",
+            "Verifici tranzacțiile din ultimele zile",
+            "Raportezi mesajul la DNSC, la 1911"
+          ],
+          "explanation": "Viteza contează: cu cât blochezi cardul mai repede, cu atât sunt mai puține șanse să se facă plăți în numele tău."
+        },
+        {
+          "id": "sms-c2-sfat",
+          "type": "text",
+          "variant": "sfat",
+          "title": "Pornește autentificarea în doi pași",
+          "body": "Pe e-mail, rețele sociale și internet banking. Chiar dacă cineva îți află parola, **nu poate intra fără al doilea cod**."
+        },
+        {
+          "id": "sms-c2-quiz",
+          "type": "quiz",
+          "questions": [
+            {
+              "question": "Primești un SMS de la „curier”: coletul e blocat, plătește 2 lei taxă. Ce faci?",
+              "options": ["Plătesc, e o sumă mică", "Verific comanda direct pe site-ul magazinului sau al curierului", "Răspund la SMS și cer detalii"],
+              "correctIndex": 1,
+              "explanation": "Suma mică e o momeală: scopul e să afle datele cardului, nu cei 2 lei."
+            }
+          ]
+        },
+        {
+          "id": "sms-c2-retine",
+          "type": "keyPoints",
+          "points": [
+            "Urgență, link ciudat și cerere de date = semnale de alarmă.",
+            "Intră în aplicația băncii direct, nu prin linkuri primite.",
+            "Dacă ai greșit, sună la bancă imediat și raportează la 1911."
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    { "title": "Directoratul Național de Securitate Cibernetică", "url": "https://www.dnsc.ro/", "publisher": "DNSC" },
+    { "title": "Poliția Română — prevenirea fraudelor", "url": "https://www.politiaromana.ro/", "publisher": "Poliția Română" }
+  ],
+  "updatedAt": "2026-12-09"
+}

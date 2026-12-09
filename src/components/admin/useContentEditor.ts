@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import type { Category, Scenario } from '../../types';
+import type { Category, Lesson, Scenario } from '../../types';
 import { AdminContentRepository } from '../../repositories/AdminContentRepository';
 import type { ContentKind, ContentStatus } from '../../repositories/contentStore';
 import type { Issue } from '../../services/contentValidation';
 import type { EditorContent, EditorItem, ItemStatus } from '../../services/editorService';
 import { useEditorContent, useNotice, useUnsavedGuard } from './editorUi';
 
-type Editable = Category | Scenario;
+type Editable = Category | Scenario | Lesson;
 
 /** Starea în editor: „new” = încă nesalvat. */
 export type EditorStatus = ItemStatus | 'new';

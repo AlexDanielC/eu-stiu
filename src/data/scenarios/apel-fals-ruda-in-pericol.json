@@ -1,0 +1,35 @@
+{
+  "id": "scn-apel-politist",
+  "categoryId": "cat-digital",
+  "slug": "apel-fals-ruda-in-pericol",
+  "title": "Un „polițist” sună: ruda ta a făcut un accident",
+  "difficulty": "mediu",
+  "timeLimitSec": 30,
+  "situation": "Bunica te sună speriată: un „polițist” i-a spus că tu ai lovit pe cineva cu mașina și că poate rezolva totul dacă îi dă 20.000 de lei unui om care vine să-i ia acasă.",
+  "options": [
+    {
+      "text": "Îi spui să dea banii, ca să nu ai probleme",
+      "isCorrect": false,
+      "consequence": "Banii dispar, iar „polițistul” nu mai răspunde la telefon."
+    },
+    {
+      "text": "O liniștești, îi spui că ești bine, că nu dă bani nimănui și suni la 112",
+      "isCorrect": true,
+      "consequence": "Bunica nu pierde banii, iar poliția poate prinde omul care vine să-i ridice."
+    },
+    {
+      "text": "Îi spui să ceară numărul polițistului și să-l sune înapoi",
+      "isCorrect": false,
+      "consequence": "Numărul dat de escroc îl duce tot la complicele lui, care confirmă povestea."
+    }
+  ],
+  "timeoutConsequence": "Până te hotărăști, bunica a deschis deja ușa omului trimis după bani.",
+  "explanation": "Poliția nu cere niciodată bani ca să „rezolve” un dosar. Metoda „accidentul” se bazează pe frică și grabă: verifică direct cu ruda și anunță poliția.",
+  "sources": [
+    {
+      "title": "Poliția Română — sfaturi de siguranță",
+      "url": "https://www.politiaromana.ro/",
+      "publisher": "Poliția Română"
+    }
+  ]
+}

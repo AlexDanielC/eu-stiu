@@ -63,6 +63,7 @@ export const textBlock: BlockDefinition<TextBlockData> = {
     { key: 'image', label: 'Imagine', type: 'image' },
     { key: 'imageAlt', label: 'Descrierea imaginii (pentru cititoare de ecran)', type: 'text' },
   ],
+  empty: () => ({ type: 'text', variant: 'normal', body: '' }),
   validate: (block) => [
     ...requireText(block.body, 'Text'),
     ...(block.variant in VARIANTS ? [] : ['Stilul textului nu e valid.']),

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560" role="img" aria-labelledby="t">
+  <title id="t">Un telefon cu un SMS fals care pare trimis de o bancă</title>
+  <!-- Ilustrație Eu Știu! — puncte: expeditorul (400,118), urgența (400,232), linkul (400,300),
+       cererea de date (400,352), greșelile de scriere (400,262) -->
+
+  <rect width="800" height="560" fill="#eef3f9"/>
+  <circle cx="120" cy="460" r="140" fill="#d6e2f0"/>
+  <circle cx="700" cy="90" r="110" fill="#d6e2f0"/>
+
+  <!-- telefonul -->
+  <rect x="240" y="20" width="320" height="520" rx="42" fill="#0b223d"/>
+  <rect x="256" y="40" width="288" height="480" rx="30" fill="#ffffff"/>
+  <rect x="360" y="48" width="80" height="14" rx="7" fill="#0b223d"/>
+
+  <!-- antetul conversației -->
+  <rect x="256" y="72" width="288" height="72" fill="#f6f8fb"/>
+  <circle cx="296" cy="108" r="20" fill="#aec4e0"/>
+  <text x="296" y="115" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#0b223d">?</text>
+  <text x="326" y="102" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="#0b223d">+40 7xx xxx 913</text>
+  <text x="326" y="124" font-family="Inter, Arial, sans-serif" font-size="13" fill="#2f5d93">număr necunoscut</text>
+
+  <!-- balonul de mesaj -->
+  <rect x="276" y="168" width="250" height="222" rx="20" fill="#d6e2f0"/>
+  <text font-family="Inter, Arial, sans-serif" font-size="15" fill="#071629">
+    <tspan x="292" y="196" font-weight="700">BANCA-RO: Atentie!</tspan>
+    <tspan x="292" y="222">Contul dvs. va fi BLOCAT</tspan>
+    <tspan x="292" y="242" font-weight="700" fill="#c2410c">in urmatoarele 2 ore.</tspan>
+    <tspan x="292" y="268">Pentru deblocare, acesati</tspan>
+    <tspan x="292" y="288">linkul de mai jos:</tspan>
+    <tspan x="292" y="312" fill="#2f5d93" text-decoration="underline">bnc-ro-verificare.top/x7</tspan>
+    <tspan x="292" y="340">si introduceti datele</tspan>
+    <tspan x="292" y="360">cardului + codul primit.</tspan>
+  </text>
+  <text x="290" y="410" font-family="Inter, Arial, sans-serif" font-size="12" fill="#7c9fc9">Azi, 23:47</text>
+
+  <!-- câmpul de scris -->
+  <rect x="272" y="468" width="256" height="36" rx="18" fill="#eef3f9" stroke="#aec4e0" stroke-width="2"/>
+  <text x="290" y="491" font-family="Inter, Arial, sans-serif" font-size="13" fill="#7c9fc9">Mesaj</text>
+</svg>

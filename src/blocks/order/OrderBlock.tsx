@@ -200,10 +200,12 @@ export const orderBlock: BlockDefinition<OrderBlockData> = {
     { key: 'steps', label: 'Pașii, în ordinea corectă', type: 'stringList', required: true, min: 3, max: 8, help: 'Platforma îi amestecă automat.' },
     { key: 'explanation', label: 'Explicația de la final', type: 'textarea', required: true },
   ],
+  empty: () => ({ type: 'order', instruction: '', steps: ['', '', ''], explanation: '' }),
   validate: (block) => [
     ...requireText(block.instruction, 'Cerința'),
     ...requireText(block.explanation, 'Explicația'),
     ...(block.steps.length >= 3 && block.steps.length <= 8 ? [] : ['Pune între 3 și 8 pași.']),
+    ...(block.steps.every((step) => step.trim()) ? [] : ['Completează textul fiecărui pas.']),
   ],
   Component: OrderBlockView,
 };

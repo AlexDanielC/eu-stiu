@@ -31,7 +31,12 @@
     "title": "Accidente auto",
     "description": "Pașii corecți la locul unui accident rutier: semnalizare, siguranță, apel la 112, constatare.",
     "icon": "🚗",
-    "order": 3
+    "order": 3,
+    "badge": {
+      "id": "sofer-pregatit",
+      "title": "Șofer pregătit",
+      "icon": "🚗"
+    }
   },
   {
     "id": "cat-digital",
@@ -39,7 +44,12 @@
     "title": "Siguranță digitală și financiară",
     "description": "Cum recunoști înșelătoriile online, apelurile false și cum îți protejezi conturile.",
     "icon": "🔒",
-    "order": 4
+    "order": 4,
+    "badge": {
+      "id": "scut-digital",
+      "title": "Scut digital",
+      "icon": "🛡️"
+    }
   },
   {
     "id": "cat-conflict",
@@ -47,7 +57,12 @@
     "title": "Conflict în public",
     "description": "Cum recunoști o situație tensionată, cum o detensionezi și când e mai sigur să te îndepărtezi și să suni la 112.",
     "icon": "🗣️",
-    "order": 5
+    "order": 5,
+    "badge": {
+      "id": "spirit-calm",
+      "title": "Spirit calm",
+      "icon": "🕊️"
+    }
   },
   {
     "id": "cat-social",
@@ -55,6 +70,11 @@
     "title": "Situații sociale dificile",
     "description": "Hărțuire, presiune de grup sau cineva care are nevoie de sprijin: cum intervii fără să te pui în pericol.",
     "icon": "🤝",
-    "order": 6
+    "order": 6,
+    "badge": {
+      "id": "mana-de-ajutor",
+      "title": "Mână de ajutor",
+      "icon": "🤝"
+    }
   }
 ]

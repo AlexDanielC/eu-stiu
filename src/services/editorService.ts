@@ -177,3 +177,46 @@ export function contentInCategory(content: EditorContent, categoryId: string, in
     item.status !== 'project' && item.data.categoryId === categoryId && (includeArchived || item.status !== 'archived');
   return [...content.scenarios.filter(keep), ...content.lessons.filter(keep)];
 }
+
+// ——— Lecții (etapa 7b) ———
+
+export const LESSON_LIMITS = {
+  summary: { min: 20, max: 300 },
+  duration: { min: 1, max: 60 },
+  chapters: { max: 12 },
+  blocks: { max: 20 },
+  tags: { max: 8 },
+} as const;
+
+export function emptyLesson(categoryId = ''): Lesson {
+  return {
+    id: newEditorId(),
+    categoryId,
+    slug: '',
+    title: '',
+    summary: '',
+    difficulty: 'usor',
+    durationMin: 5,
+    tags: [],
+    chapters: [{ title: '', blocks: [] }],
+    sources: [{ title: '', url: 'https://', publisher: '' }],
+    updatedAt: new Date().toISOString().slice(0, 10),
+  };
+}
+
+export function duplicateLesson(lesson: Lesson, content: EditorContent): Lesson {
+  const copy = structuredClone(lesson);
+  copy.id = newEditorId();
+  copy.slug = freeSlug(`${lesson.slug}-copie`, new Set(content.lessons.map((item) => item.data.slug)));
+  return copy;
+}
+
+/** Id nou pentru un bloc (unic în lecție). */
+export function newBlockId(): string {
+  return `b-${newEditorId().slice(3, 11)}`;
+}
+
+/** Scenariile (care se văd pe site) legate de o lecție. */
+export function scenariosLinkedTo(content: EditorContent, lessonSlug: string) {
+  return content.scenarios.filter((item) => isLive(item) && item.data.relatedLessonSlug === lessonSlug);
+}

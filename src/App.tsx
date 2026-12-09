@@ -25,6 +25,7 @@ const PlanPage = page('PlanPage', () => import('./pages/PlanPage'));
 const ProgressPage = page('ProgressPage', () => import('./pages/ProgressPage'));
 const SearchPage = page('SearchPage', () => import('./pages/SearchPage'));
 const ScenarioEditorPage = page('ScenarioEditorPage', () => import('./pages/admin/ScenarioEditorPage'));
+const LessonEditorPage = page('LessonEditorPage', () => import('./pages/admin/LessonEditorPage'));
 const CategoryEditorPage = page('CategoryEditorPage', () => import('./pages/admin/CategoryEditorPage'));
 
 export function App() {
@@ -50,6 +51,7 @@ export function App() {
         <Route path="cont" element={<RequireAuth><AccountPage /></RequireAuth>} />
         <Route path="admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
         <Route path="admin/scenarii/:id" element={<RequireAdmin><ScenarioEditorPage /></RequireAdmin>} />
+        <Route path="admin/lectii/:id" element={<RequireAdmin><LessonEditorPage /></RequireAdmin>} />
         <Route path="admin/categorii/:id" element={<RequireAdmin><CategoryEditorPage /></RequireAdmin>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

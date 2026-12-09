@@ -16,6 +16,9 @@ const SUPABASE = {
   key: CONFIG_SOURCE.match(/SUPABASE_PUBLISHABLE_KEY = '([^']+)'/)[1],
 };
 
+/** Adresa și cheia publică, pentru verificările făcute direct din pagină. */
+export const supabaseConfig = SUPABASE;
+
 export const VIEWPORTS = {
   desktop: { width: 1366, height: 900 },
   telefon: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
@@ -300,6 +303,10 @@ export async function useContentBackend(session, { rows = [], admin = false } = 
     if (request.isInterceptResolutionHandled()) return;
     const url = new URL(request.url());
     const method = request.method();
+    if (method !== 'OPTIONS' && url.pathname.includes('/storage/v1/')) {
+      void request.respond(storageResponse(state, url, method));
+      return;
+    }
     if (method === 'OPTIONS' || !url.pathname.includes('/rest/v1/')) {
       void request.continue();
       return;
@@ -316,6 +323,28 @@ export async function useContentBackend(session, { rows = [], admin = false } = 
     void request.respond(contentResponse(state, request, url, method, isAdmin));
   });
   return state.rows;
+}
+
+/** Imaginea servită pentru orice imagine „încărcată” în teste (o ilustrație din proiect). */
+const TEST_IMAGE = readFileSync(new URL('../public/ilustratii/bucatarie-pericole.svg', import.meta.url));
+
+/** Supabase Storage simulat: încărcarea pune numele în listă, iar orice imagine publică e un PNG mic. */
+function storageResponse(state, url, method) {
+  state.images ??= [];
+  const headers = { 'Access-Control-Allow-Origin': '*' };
+  if (method === 'GET' && url.pathname.includes('/object/public/')) {
+    return { status: 200, contentType: 'image/svg+xml', headers, body: TEST_IMAGE };
+  }
+  if (method === 'POST' && url.pathname.includes('/object/list/')) {
+    return json(state.images.map((name) => ({ name, created_at: new Date().toISOString() })));
+  }
+  if (method === 'POST' && url.pathname.includes('/object/continut/')) {
+    if (!state.admin) return json({ statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' }, 403);
+    const name = url.pathname.split('/').pop();
+    state.images.unshift(name);
+    return json({ Key: `continut/imagini/${name}`, Id: name });
+  }
+  return json({ message: 'nesuportat' }, 400);
 }
 
 /** Cererea vine de la un cont autentificat (nu doar cu cheia publică)? */

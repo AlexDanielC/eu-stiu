@@ -1,0 +1,48 @@
+{
+  "id": "scn-accident-primul",
+  "categoryId": "cat-auto",
+  "slug": "primul-la-accident",
+  "title": "Ajungi primul la un accident",
+  "difficulty": "mediu",
+  "timeLimitSec": 30,
+  "image": "ilustratii/accident-rutier.svg",
+  "imageAlt": "O mașină avariată pe marginea drumului, cu fum ieșind de sub capotă, înainte de o curbă fără vizibilitate",
+  "situation": "Conduci pe un drum județean și vezi în fața ta o mașină intrată în parapet, înainte de o curbă. Din motor iese fum. Nimeni nu a oprit încă.",
+  "options": [
+    {
+      "text": "Opresc în mijlocul drumului și alerg la mașină",
+      "isCorrect": false,
+      "consequence": "Mașina ta blochează banda, iar un șofer care iese din curbă nu mai poate frâna la timp."
+    },
+    {
+      "text": "Opresc în siguranță, pornesc avariile, îmi pun vesta, pun triunghiul și sun la 112",
+      "isCorrect": true,
+      "consequence": "Locul accidentului e semnalizat, iar echipajele sunt pe drum. Abia acum te apropii de victime."
+    },
+    {
+      "text": "Deschid capota ca să văd de unde iese fumul",
+      "isCorrect": false,
+      "consequence": "Aerul care intră întețește focul, iar flăcările îți ajung în față."
+    },
+    {
+      "text": "Trec mai departe, sigur a sunat deja cineva",
+      "isCorrect": false,
+      "consequence": "Nu sunase nimeni. Ajutorul ajunge cu multe minute mai târziu."
+    }
+  ],
+  "timeoutConsequence": "Stai în mașină și te gândești ce să faci, iar fumul din motor se îngroașă.",
+  "explanation": "Ordinea contează: întâi te protejezi pe tine și semnalizezi locul, apoi suni la 112, abia apoi ajuți. Altfel riști un al doilea accident.",
+  "relatedLessonSlug": "primele-minute-la-un-accident",
+  "sources": [
+    {
+      "title": "Poliția Română — sfaturi de siguranță",
+      "url": "https://www.politiaromana.ro/",
+      "publisher": "Poliția Română"
+    },
+    {
+      "title": "Crucea Roșie Română — prim ajutor",
+      "url": "https://crucearosie.ro/",
+      "publisher": "Crucea Roșie Română"
+    }
+  ]
+}

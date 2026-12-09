@@ -100,7 +100,7 @@ export const annotatedBlock: BlockDefinition<AnnotatedBlockData> = {
     { key: 'image', label: 'Imaginea', type: 'image', required: true },
     { key: 'imageAlt', label: 'Descrierea imaginii', type: 'text', required: true },
     {
-      key: 'points', label: 'Puncte', type: 'list', required: true, min: 1,
+      key: 'points', label: 'Puncte', type: 'list', required: true, min: 1, itemLabel: 'un punct',
       itemFields: [
         { key: 'x', label: 'Poziția pe imagine', type: 'imagePoint', required: true, help: 'Dă click pe imagine, unde vrei punctul.' },
         { key: 'title', label: 'Titlu', type: 'text', required: true },
@@ -108,6 +108,7 @@ export const annotatedBlock: BlockDefinition<AnnotatedBlockData> = {
       ],
     },
   ],
+  empty: () => ({ type: 'annotated', image: '', imageAlt: '', points: [] }),
   validate: (block) => [
     ...requireText(block.image, 'Imaginea'),
     ...requireText(block.imageAlt, 'Descrierea imaginii'),

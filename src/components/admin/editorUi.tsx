@@ -141,7 +141,7 @@ export function EditorSection({ title, description, children }: { title: string;
 
 // ——— Ce mai lipsește ———
 
-export function IssueList({ issues, title }: { issues: Issue[]; title: string }) {
+export function IssueList({ issues, title, onSelect }: { issues: Issue[]; title: string; onSelect?: (field: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { ref.current?.focus(); }, [issues]);
   if (issues.length === 0) return null;
@@ -154,11 +154,14 @@ export function IssueList({ issues, title }: { issues: Issue[]; title: string })
           <li key={`${issue.field}-${index}`}>
             <a href={`#${fieldId(issue.field)}`} className="underline hover:no-underline"
               onClick={(event) => {
-                const target = document.getElementById(fieldId(issue.field));
-                if (!target) return;
                 event.preventDefault();
-                target.scrollIntoView({ block: 'center' });
-                target.focus({ preventScroll: true });
+                onSelect?.(issue.field); // ex. editorul de lecții deschide capitolul și blocul
+                window.setTimeout(() => {
+                  const target = document.getElementById(fieldId(issue.field));
+                  if (!target) return;
+                  target.scrollIntoView({ block: 'center' });
+                  target.focus({ preventScroll: true });
+                }, 60);
               }}>
               {issue.message}
             </a>

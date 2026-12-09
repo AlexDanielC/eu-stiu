@@ -15,7 +15,8 @@ export type FieldType =
   | 'image' // cale sau adresă de imagine
   | 'stringList' // listă de texte (ex. pașii, ideile-cheie)
   | 'list' // listă de obiecte, fiecare cu `itemFields`
-  | 'imagePoint'; // poziție pe imagine (x, y în procente), aleasă prin click în editor
+  | 'imagePoint' // poziție pe imagine (x, y în procente), aleasă prin click în editor
+  | 'optionIndex'; // una dintre variantele din lista `optionsFrom` (ex. varianta corectă a unei întrebări)
 
 export interface FieldDef {
   key: string;
@@ -25,9 +26,16 @@ export interface FieldDef {
   help?: string;
   options?: { value: string; label: string }[];
   itemFields?: FieldDef[];
-  /** Câte elemente poate avea o listă. */
+  /** Câte elemente poate avea o listă / ce valori poate avea un număr. */
   min?: number;
   max?: number;
+  /** Pentru `optionIndex`: cheia listei de texte din același element (ex. „options”). */
+  optionsFrom?: string;
+  /** Pentru `imagePoint`: cheia imaginii din bloc (implicit „image”) și a razei, dacă zona are rază (ex. „r”). */
+  imageFrom?: string;
+  radiusKey?: string;
+  /** Pentru `list`: cum se numește un element, în „+ Adaugă …” (ex. „o întrebare”). */
+  itemLabel?: string;
 }
 
 export interface BlockProps<T extends Block> {
@@ -47,6 +55,8 @@ export interface BlockDefinition<T extends Block> {
   /** Contează la terminarea lecției? */
   interactive: boolean;
   fields: FieldDef[];
+  /** Conținutul unui bloc nou, adăugat din editor (fără id). */
+  empty: () => Omit<T, 'id'>;
   /** Lista problemelor (în română); goală = blocul e valid. */
   validate: (block: T) => string[];
   Component: ComponentType<BlockProps<T>>;

@@ -1,0 +1,36 @@
+{
+  "id": "scn-bataie-autobuz",
+  "categoryId": "cat-conflict",
+  "slug": "cearta-in-autobuz",
+  "title": "O ceartă în autobuz scapă de sub control",
+  "difficulty": "avansat",
+  "timeLimitSec": 20,
+  "situation": "În autobuz, doi bărbați se ceartă tot mai tare. Unul scoate un briceag din buzunar. Ești la trei rânduri distanță, lângă ușa din spate.",
+  "options": [
+    {
+      "text": "Te bagi între ei să-i desparți",
+      "isCorrect": false,
+      "consequence": "Ajungi în raza briceagului și ești rănit la mână."
+    },
+    {
+      "text": "Te îndepărtezi, anunți șoferul și suni la 112",
+      "isCorrect": true,
+      "consequence": "Șoferul oprește și deschide ușile, iar poliția ajunge în câteva minute."
+    },
+    {
+      "text": "Strigi la ei să se oprească",
+      "isCorrect": false,
+      "consequence": "Atenția lor se întoarce spre tine, iar cel cu briceagul face un pas spre tine."
+    }
+  ],
+  "timeoutConsequence": "Rămâi pe loc, iar cearta se mută spre ușa lângă care stai tu.",
+  "explanation": "Când apare o armă nu mai negociezi: pleci din raza pericolului, alertezi pe cine poate opri autobuzul și suni la 112.",
+  "relatedLessonSlug": "cum-detensionezi-un-conflict",
+  "sources": [
+    {
+      "title": "Poliția Română — sfaturi de siguranță",
+      "url": "https://www.politiaromana.ro/",
+      "publisher": "Poliția Română"
+    }
+  ]
+}

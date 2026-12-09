@@ -1,0 +1,35 @@
+{
+  "id": "scn-prieten-inconstient",
+  "categoryId": "cat-social",
+  "slug": "prieten-care-a-baut-prea-mult",
+  "title": "Un prieten a băut prea mult și nu mai răspunde",
+  "difficulty": "avansat",
+  "timeLimitSec": 20,
+  "situation": "La o petrecere, un prieten a băut mult. Acum stă întins pe spate pe canapea, nu răspunde când îl strigi, dar respiră.",
+  "options": [
+    {
+      "text": "Îl lași să doarmă, își revine până dimineață",
+      "isCorrect": false,
+      "consequence": "Pe spate, dacă varsă, se poate sufoca fără să se trezească."
+    },
+    {
+      "text": "Îl întorci pe o parte, în poziția laterală de siguranță, și suni la 112",
+      "isCorrect": true,
+      "consequence": "Căile respiratorii rămân libere, iar operatorul 112 îți spune ce să urmărești până vine ambulanța."
+    },
+    {
+      "text": "Îi dai cafea și îl pui la duș rece",
+      "isCorrect": false,
+      "consequence": "Nu poate înghiți în siguranță, iar dușul rece îi scade temperatura corpului."
+    }
+  ],
+  "timeoutConsequence": "Toată lumea crede că doarme, iar prietenul rămâne pe spate, nesupravegheat.",
+  "explanation": "O persoană care nu reacționează după alcool e o urgență medicală. Poziția laterală de siguranță previne sufocarea, iar 112 trimite ajutor specializat.",
+  "sources": [
+    {
+      "title": "Crucea Roșie Română — prim ajutor",
+      "url": "https://crucearosie.ro/",
+      "publisher": "Crucea Roșie Română"
+    }
+  ]
+}

@@ -70,7 +70,7 @@ Testarea site-ului publicat (PowerShell): `$env:E2E_URL="https://alexdanielc.git
 | Redirect URLs | `https://alexdanielc.github.io/eu-stiu/**`, `http://localhost:5173/**` | Authentication → URL Configuration |
 | Google | activat (Client ID + Client secret din Google Cloud) | Authentication → Sign In / Providers → Google |
 
-**Tabele** (create cu `supabase/schema.sql`, `002-plan.sql`, `003-insigne.sql` și `004-continut.sql`, rulate câte o singură dată în SQL Editor):
+**Tabele** (create cu `supabase/schema.sql`, `002-plan.sql`, `003-insigne.sql` și `004-continut.sql`, rulate câte o singură dată în SQL Editor; `005-imagini.sql` creează dosarul de imagini):
 
 | Tabel | Ce ține |
 |---|---|
@@ -83,6 +83,11 @@ Testarea site-ului publicat (PowerShell): `$env:E2E_URL="https://alexdanielc.git
 | `content_items` | conținutul creat din editor (categorii, lecții, scenarii): obiectul întreg + starea (ciornă / publicat / arhivat). Toți citesc doar ce e publicat; doar adminii scriu (creat cu `supabase/004-continut.sql`, rulat pe 09.12.2026) |
 
 Plus funcțiile `delete_own_account()` (butonul „Șterge contul”) și `is_admin()` (folosită de regulile pentru conținut).
+
+**Imagini (Storage):** dosarul public `continut` (creat cu `supabase/005-imagini.sql`, rulat pe 09.12.2026) ține imaginile
+încărcate din editor (`imagini/<dată>-<cod>.webp`). Oricine le poate vedea pe site; doar adminii încarcă, înlocuiesc,
+șterg sau văd lista. Limită: 3 MB pe fișier, doar WebP / JPEG / PNG (editorul micșorează imaginile la max. 1600 px).
+Ilustrațiile proiectului stau în `public/ilustratii/` și apar și ele în galeria editorului (`ImageRepository.ts`).
 
 **Siguranță:** fiecare tabel are reguli de acces (RLS) — un cont își vede și își modifică doar rândurile lui; vizitatorii
 fără cont nu au acces la nimic; rolul nu poate fi schimbat din site.
@@ -146,7 +151,7 @@ Pe pagina Google apare „continue to vasyzjgdmhljmsfxcjgr.supabase.co”; pentr
 - Regulă: la o modificare mică se rulează doar testele acelui element; suita completă — la finalul etapei.
 - Conținutul din editor se simulează în teste (`useContentBackend()` în `helpers.mjs`): „serverul” e în memorie, deci
   testele editorului nu modifică conținutul real al site-ului. Regulile reale de acces se verifică separat, pe baza reală.
-- Ultimul rezultat: **78 trecute, 0 picate, 5 sărite** (09.12.2026, după etapa 7a).
+- Ultimul rezultat: **79 trecute, 0 picate, 5 sărite** (09.12.2026, după etapa 7b).
 - Limita Supabase de autentificări (~30 la 5 minute de pe aceeași adresă) poate face să pice un test cu cont la rulări
   repetate ale suitei complete; se poate mări din Authentication → Rate Limits.
 

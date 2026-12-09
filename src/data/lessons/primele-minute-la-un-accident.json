@@ -1,0 +1,100 @@
+{
+  "id": "lesson-accident-primele-minute",
+  "categoryId": "cat-auto",
+  "slug": "primele-minute-la-un-accident",
+  "title": "Primele minute la un accident rutier",
+  "summary": "Cum îți asiguri propria siguranță, cum semnalizezi locul accidentului și ce spui când suni la 112.",
+  "difficulty": "mediu",
+  "durationMin": 8,
+  "tags": ["accident", "112", "semnalizare", "prim ajutor"],
+  "chapters": [
+    {
+      "title": "Siguranța ta mai întâi",
+      "blocks": [
+        {
+          "id": "acc-c1-intro",
+          "type": "text",
+          "variant": "normal",
+          "body": "Când ajungi primul la un accident, primul impuls e să alergi la mașina lovită. Dar dacă ești lovit și tu, victimele vor fi două. Înainte să ajuți, **oprește în siguranță, pornește avariile și pune-ți vesta reflectorizantă**."
+        },
+        {
+          "id": "acc-c1-pericole",
+          "type": "hazards",
+          "instruction": "Găsește cele 5 pericole de la locul accidentului.",
+          "image": "ilustratii/accident-rutier.svg",
+          "imageAlt": "O mașină avariată pe marginea drumului, cu fum ieșind de sub capotă și o pată de benzină dedesubt; un om fumează lângă ea, altul stă în mijlocul benzii, iar în dreapta drumul intră într-o curbă ascunsă de tufișuri",
+          "hazards": [
+            { "x": 38, "y": 32, "r": 7, "title": "Fumul de sub capotă", "explanation": "Fumul poate însemna un început de incendiu. Nu deschide capota și ține-te la distanță." },
+            { "x": 41, "y": 67, "r": 7, "title": "Benzina scursă pe asfalt", "explanation": "Combustibilul vărsat se aprinde ușor. Nicio flacără, nicio țigară în apropiere." },
+            { "x": 22, "y": 50, "r": 6, "title": "Omul care fumează lângă mașină", "explanation": "O țigară aprinsă lângă o mașină din care curge benzină poate porni un incendiu." },
+            { "x": 69.5, "y": 62, "r": 6.5, "title": "Omul din mijlocul benzii, fără vestă", "explanation": "Șoferii care vin nu îl văd la timp. Toți cei care nu ajută direct stau în afara carosabilului, după parapet." },
+            { "x": 90, "y": 38, "r": 7, "title": "Curba fără vizibilitate", "explanation": "Mașinile care ies din curbă nu văd accidentul. Triunghiul se pune înainte de curbă, ca să fie văzut din timp." }
+          ]
+        },
+        {
+          "id": "acc-c1-pasi",
+          "type": "order",
+          "instruction": "Pune pașii în ordine.",
+          "steps": [
+            "Oprești în siguranță și pornești luminile de avarie",
+            "Îți pui vesta reflectorizantă înainte să cobori",
+            "Pui triunghiul reflectorizant la distanță, în spatele accidentului",
+            "Suni la 112",
+            "Te apropii de victime și verifici dacă răspund"
+          ],
+          "explanation": "Mai întâi te protejezi pe tine și semnalizezi locul, ca să nu urmeze un al doilea accident. Abia apoi ajuți."
+        }
+      ]
+    },
+    {
+      "title": "Apelul la 112 și victimele",
+      "blocks": [
+        {
+          "id": "acc-c2-sfat",
+          "type": "text",
+          "variant": "sfat",
+          "title": "Ce spui la 112",
+          "body": "**Unde** ești (drum, kilometru, localitate sau un reper), **ce** s-a întâmplat, **câte** victime sunt și dacă sunt conștiente, dacă e cineva blocat în mașină sau dacă iese fum. Nu închide până nu îți spune operatorul."
+        },
+        {
+          "id": "acc-c2-atentie",
+          "type": "text",
+          "variant": "atentie",
+          "body": "Nu muta victima din mașină și **nu scoate casca unui motociclist**, decât dacă e în pericol imediat (foc, mașina în calea traficului). O mișcare greșită poate agrava o leziune a coloanei."
+        },
+        {
+          "id": "acc-c2-quiz",
+          "type": "quiz",
+          "questions": [
+            {
+              "question": "De ce îți pui vesta înainte să cobori din mașină?",
+              "options": ["Ca să te recunoască poliția", "Ca să te vadă șoferii care vin", "E obligatorie doar noaptea"],
+              "correctIndex": 1,
+              "explanation": "Vesta te face vizibil de la distanță, ziua și noaptea."
+            },
+            {
+              "question": "Victima e conștientă și vrea să se ridice. Ce faci?",
+              "options": ["O ajuți să iasă din mașină", "O rogi să rămână nemișcată până vin echipajele", "Îi dai apă și o lași să plece"],
+              "correctIndex": 1,
+              "explanation": "Chiar dacă pare bine, poate avea leziuni pe care nu le simte încă."
+            }
+          ]
+        },
+        {
+          "id": "acc-c2-retine",
+          "type": "keyPoints",
+          "points": [
+            "Avarii, vestă, triunghi — abia apoi te apropii.",
+            "La 112 spui unde, ce, câte victime și în ce stare sunt.",
+            "Nu muta victimele și nu scoate casca motocicliștilor."
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    { "title": "Poliția Română — sfaturi de siguranță rutieră", "url": "https://www.politiaromana.ro/", "publisher": "Poliția Română" },
+    { "title": "Crucea Roșie Română — prim ajutor", "url": "https://crucearosie.ro/", "publisher": "Crucea Roșie Română" }
+  ],
+  "updatedAt": "2026-12-09"
+}

@@ -198,7 +198,7 @@ export const trueFalseBlock: BlockDefinition<TrueFalseBlockData> = {
   fields: [
     { key: 'instruction', label: 'Cerința', type: 'text', required: true },
     {
-      key: 'cards', label: 'Cartonașe', type: 'list', required: true, min: 2,
+      key: 'cards', label: 'Cartonașe', type: 'list', required: true, min: 2, itemLabel: 'un cartonaș',
       itemFields: [
         { key: 'statement', label: 'Afirmația', type: 'textarea', required: true },
         { key: 'isTrue', label: 'Este adevărată?', type: 'boolean', required: true },
@@ -206,6 +206,11 @@ export const trueFalseBlock: BlockDefinition<TrueFalseBlockData> = {
       ],
     },
   ],
+  empty: () => ({
+    type: 'trueFalse',
+    instruction: 'Glisează la dreapta dacă e adevărat, la stânga dacă e fals.',
+    cards: [{ statement: '', isTrue: true, explanation: '' }, { statement: '', isTrue: false, explanation: '' }],
+  }),
   validate: (block) => [
     ...requireText(block.instruction, 'Cerința'),
     ...(block.cards.length >= 2 ? [] : ['Adaugă cel puțin 2 cartonașe.']),

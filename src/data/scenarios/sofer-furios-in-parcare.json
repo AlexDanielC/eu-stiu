@@ -1,0 +1,36 @@
+{
+  "id": "scn-sofer-furios",
+  "categoryId": "cat-conflict",
+  "slug": "sofer-furios-in-parcare",
+  "title": "Un șofer furios în parcare",
+  "difficulty": "mediu",
+  "timeLimitSec": 25,
+  "situation": "Ai luat locul de parcare pe care îl aștepta alt șofer. Acesta coboară, vine spre tine țipând și se oprește la un pas de tine.",
+  "options": [
+    {
+      "text": "Îi răspunzi la fel de tare, ca să vadă că nu te sperii",
+      "isCorrect": false,
+      "consequence": "Cearta escaladează, iar omul te împinge."
+    },
+    {
+      "text": "Faci un pas înapoi, vorbești calm și îi spui că îți muți mașina",
+      "isCorrect": true,
+      "consequence": "Omul nu mai are de ce să se certe și pleacă bombănind."
+    },
+    {
+      "text": "Îl filmezi de aproape cu telefonul",
+      "isCorrect": false,
+      "consequence": "Telefonul în fața lui e luat drept provocare și omul încearcă să ți-l smulgă."
+    }
+  ],
+  "timeoutConsequence": "Stai nemișcat și omul se apropie și mai mult, tot mai agitat.",
+  "explanation": "Un loc de parcare nu merită o bătaie. Distanța, vocea calmă și o ieșire onorabilă sting cele mai multe conflicte de acest fel.",
+  "relatedLessonSlug": "cum-detensionezi-un-conflict",
+  "sources": [
+    {
+      "title": "Poliția Română — sfaturi de siguranță",
+      "url": "https://www.politiaromana.ro/",
+      "publisher": "Poliția Română"
+    }
+  ]
+}

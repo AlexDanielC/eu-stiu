@@ -1,0 +1,41 @@
+{
+  "id": "scn-accident-motociclist",
+  "categoryId": "cat-auto",
+  "slug": "motociclist-cazut",
+  "title": "Un motociclist căzut pe carosabil",
+  "difficulty": "avansat",
+  "timeLimitSec": 25,
+  "situation": "Un motociclist a alunecat și stă întins pe marginea drumului. E conștient, geme și spune că nu poate respira bine cu casca pe cap. Locul e semnalizat și ai sunat deja la 112.",
+  "options": [
+    {
+      "text": "Îi scot casca, să respire mai ușor",
+      "isCorrect": false,
+      "consequence": "Mișcarea gâtului la scoaterea căștii poate agrava o leziune a coloanei."
+    },
+    {
+      "text": "Îi ridic viziera, îi vorbesc calm și îl rog să nu se miște",
+      "isCorrect": true,
+      "consequence": "Respiră mai ușor fără să-i miști capul, iar echipajele îl găsesc stabil."
+    },
+    {
+      "text": "Îl ajut să se ridice și să se așeze pe bordură",
+      "isCorrect": false,
+      "consequence": "Ridicarea unei persoane cu posibile fracturi o poate răni grav."
+    }
+  ],
+  "timeoutConsequence": "Motociclistul încearcă singur să-și scoată casca și își mișcă brusc gâtul.",
+  "explanation": "Casca se scoate doar dacă victima nu respiră sau varsă și e nevoie de manevre de resuscitare. Altfel ridici viziera și aștepți echipajele.",
+  "relatedLessonSlug": "primele-minute-la-un-accident",
+  "sources": [
+    {
+      "title": "Crucea Roșie Română — prim ajutor",
+      "url": "https://crucearosie.ro/",
+      "publisher": "Crucea Roșie Română"
+    },
+    {
+      "title": "Poliția Română — sfaturi de siguranță",
+      "url": "https://www.politiaromana.ro/",
+      "publisher": "Poliția Română"
+    }
+  ]
+}

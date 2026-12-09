@@ -10,6 +10,23 @@ folosește site-ul (sau ce contează pentru datele lui) — nu fiecare fișier m
 
 ---
 
+## 09.12.2026 — Editorul de lecții și conținut nou
+*Etapa 7b*
+
+**Nou**
+- **Lecții create direct de pe site** (doar adminii): capitole din blocuri interactive (text, quiz, adevărat / fals,
+  ordonează pașii, găsește pericolele, imagine adnotată, de reținut), cu previzualizare pe loc.
+- **Imagini în lecții:** se încarcă din editor și se micșorează automat; zonele cu pericole și punctele se aleg cu un click
+  pe imagine.
+- **Conținut în toate categoriile:** lecții și scenarii noi la Cutremur, Accidente auto, Siguranță digitală, Conflict în
+  public și Situații sociale dificile.
+- **4 insigne noi:** „Șofer pregătit”, „Scut digital”, „Spirit calm” și „Mână de ajutor”.
+
+**Siguranță**
+- Doar adminii pot încărca imagini — regula e verificată de serverul de imagini.
+
+---
+
 ## 09.12.2026 — Editorul de conținut
 *Etapa 7a*
 

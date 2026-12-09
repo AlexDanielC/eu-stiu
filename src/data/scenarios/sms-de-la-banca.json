@@ -1,0 +1,43 @@
+{
+  "id": "scn-sms-banca",
+  "categoryId": "cat-digital",
+  "slug": "sms-de-la-banca",
+  "title": "SMS: contul tău va fi blocat",
+  "difficulty": "usor",
+  "timeLimitSec": 30,
+  "image": "ilustratii/sms-phishing.svg",
+  "imageAlt": "Un SMS de la un număr necunoscut care spune că contul bancar va fi blocat în 2 ore și cere datele cardului printr-un link",
+  "situation": "E aproape miezul nopții. Primești un SMS care spune că e de la banca ta: contul va fi blocat în 2 ore dacă nu intri pe un link și îți confirmi datele cardului.",
+  "options": [
+    {
+      "text": "Intru pe link și completez repede, să nu-mi blocheze contul",
+      "isCorrect": false,
+      "consequence": "Datele cardului ajung la atacatori, iar în câteva minute apar plăți pe care nu le-ai făcut."
+    },
+    {
+      "text": "Ignor linkul, deschid aplicația băncii direct și raportez mesajul",
+      "isCorrect": true,
+      "consequence": "În aplicație contul e în regulă. Mesajul raportat ajută și pe alții să nu cadă în capcană."
+    },
+    {
+      "text": "Răspund la SMS și întreb dacă e real",
+      "isCorrect": false,
+      "consequence": "Le confirmi că numărul e activ, iar mesajele încep să vină tot mai des."
+    }
+  ],
+  "timeoutConsequence": "Lași mesajul deschis și, a doua zi, în grabă, apeși pe link fără să te gândești.",
+  "explanation": "Urgența, linkul care doar seamănă cu cel al băncii și cererea datelor cardului sunt semnele clasice de phishing. Băncile nu cer niciodată astfel de date prin SMS.",
+  "relatedLessonSlug": "cum-recunosti-un-sms-fals",
+  "sources": [
+    {
+      "title": "Directoratul Național de Securitate Cibernetică",
+      "url": "https://www.dnsc.ro/",
+      "publisher": "DNSC"
+    },
+    {
+      "title": "Poliția Română — sfaturi de siguranță",
+      "url": "https://www.politiaromana.ro/",
+      "publisher": "Poliția Română"
+    }
+  ]
+}
