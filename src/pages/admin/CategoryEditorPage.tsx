@@ -71,6 +71,7 @@ export function CategoryEditorPage() {
       notice={editor.notice}
       issues={issues}
       issuesTitle={editor.issuesTitle}
+      unsaved={editor.unsaved}
       actions={(
         <EditorActions status={status} busy={editor.busy} dirty={editor.dirty} noun="categoria" actions={editor.actions}
           liveHref={status === 'project' || status === 'published' ? `/categorii/${item.slug}` : undefined} />

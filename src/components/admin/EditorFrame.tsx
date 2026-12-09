@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ConfirmDialog, IssueList, StatusPill } from './editorUi';
+import { ConfirmDialog, IssueList, StatusPill, UnsavedDialog, type UnsavedGuard } from './editorUi';
 import type { EditorStatus } from './useContentEditor';
 
 interface EditorActionsProps {
@@ -86,11 +86,12 @@ interface EditorFrameProps {
   issues: Parameters<typeof IssueList>[0]['issues'];
   issuesTitle: string;
   actions: ReactNode;
+  unsaved: UnsavedGuard;
   children: ReactNode;
 }
 
 /** Antetul comun al editoarelor: înapoi la listă, titlu, stare, mesaje, butoane. */
-export function EditorFrame({ title, kindLabel, tab, status, dirty, notice, issues, issuesTitle, actions, children }: EditorFrameProps) {
+export function EditorFrame({ title, kindLabel, tab, status, dirty, notice, issues, issuesTitle, actions, unsaved, children }: EditorFrameProps) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <Link to={`/admin?tab=${tab}`} className="text-sm font-semibold text-accent-700 hover:underline">← Înapoi la panou</Link>
@@ -120,6 +121,7 @@ export function EditorFrame({ title, kindLabel, tab, status, dirty, notice, issu
       </p>
       <div className="mt-4"><IssueList issues={issues} title={issuesTitle} /></div>
       <div className="mt-4">{children}</div>
+      <UnsavedDialog guard={unsaved} />
     </div>
   );
 }

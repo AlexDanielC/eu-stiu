@@ -811,6 +811,10 @@ mâine), deci e nevoie de bază de date online și conturi reale înainte de Pla
 - După prima salvare, adresa trece de la `/nou` la `/<id>` și pagina se montează din nou (plasa de siguranță din Layout
   depinde de adresă) → mesajul „Publicat” se pierdea; acum vine odată cu adresa nouă.
 
+#### Ajustări după verificarea autorului (09.12.2026)
+- „Ai modificări nesalvate” apare acum ca dialog al site-ului („Rămâi în editor” / „Ieși fără să salvezi”), nu ca fereastra
+  browserului. Excepție inevitabilă: la închiderea / reîncărcarea tab-ului, browserul permite doar mesajul lui.
+
 ### Etapa 6 — ✅ terminată (09.12.2026): Progresul meu, insigne, căutare
 
 #### Decizii (stabilite cu autorul pe 08.12.2026; toate variantele recomandate)

@@ -1026,10 +1026,12 @@ const TESTS = [
       if (name === 'telefon') await clickText(s.page, /Editează/);
 
       // modificări nesalvate: ieșirea cere confirmare
-      s.page.once('dialog', (dialog) => void dialog.dismiss());
       await clickText(s.page, /Înapoi la panou/);
+      await s.page.waitForSelector('dialog[open]');
+      expect((await textOf(s.page, 'dialog[open]')).includes('Ai modificări nesalvate'), 'ieșirea cu modificări nesalvate nu a cerut confirmare');
+      await clickText(s.page, /Rămâi în editor/, 'dialog[open] button');
       await wait(200);
-      expect(s.page.url().includes('/admin/scenarii/nou'), 'ieșirea cu modificări nesalvate nu a cerut confirmare');
+      expect(s.page.url().includes('/admin/scenarii/nou') && !(await s.page.$('dialog[open]')), '„Rămâi în editor” nu a păstrat pagina');
 
       await clickText(s.page, /Publică/);
       await s.page.waitForFunction(() => document.querySelector('[data-testid=mesaj-editor]')?.textContent.includes('Publicat'));
@@ -1086,6 +1088,12 @@ const TESTS = [
       await clickText(s.page, /Publică/);
       await s.page.waitForFunction(() => document.querySelector('[data-testid=mesaj-editor]')?.textContent.includes('Publicat'));
       const copy = rows.find((row) => row.kind === 'scenario' && row.data.title === original.title);
+      // modificări nesalvate → „Ieși fără să salvezi” duce unde a apăsat utilizatorul
+      await s.page.type('#camp-title', ' (modificat)');
+      await clickText(s.page, /Înapoi la panou/);
+      await clickText(s.page, /Ieși fără să salvezi/, 'dialog[open] button');
+      await s.page.waitForFunction(() => location.pathname.endsWith('/admin'));
+      expect(!rows.some((row) => row.data.title?.endsWith('(modificat)')), 'modificarea nesalvată s-a salvat totuși');
       const strip = ({ id, slug, ...rest }) => rest;
       expect(copy && JSON.stringify(strip(copy.data)) === JSON.stringify(strip(original)),
         'copia din editor diferă de scenariul din proiect');

@@ -93,7 +93,7 @@ export function useContentEditor<T extends Editable>(options: ContentEditorOptio
   }, [location.state, showNotice]);
 
   const dirty = item !== null && status !== 'project' && status !== 'archived' && JSON.stringify(item) !== savedJson;
-  useUnsavedGuard(dirty);
+  const unsaved = useUnsavedGuard(dirty);
 
   const update = useCallback((change: (current: T) => T) => {
     setItem((current) => (current ? change(current) : current));
@@ -193,7 +193,7 @@ export function useContentEditor<T extends Editable>(options: ContentEditorOptio
   }), [changeStatus, item, navigate, options.path, remove, save]);
 
   return {
-    content, loadError, item, status, saved, update, dirty, busy, issues, issuesTitle, notice, missing, actions,
+    content, loadError, item, status, saved, update, dirty, busy, issues, issuesTitle, notice, missing, actions, unsaved,
     readOnly: status === 'project' || status === 'archived',
   };
 }

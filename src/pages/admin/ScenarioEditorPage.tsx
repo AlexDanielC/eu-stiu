@@ -102,6 +102,7 @@ export function ScenarioEditorPage() {
       notice={editor.notice}
       issues={issues}
       issuesTitle={editor.issuesTitle}
+      unsaved={editor.unsaved}
       actions={(
         <EditorActions status={status} busy={editor.busy} dirty={editor.dirty} noun="scenariul" actions={editor.actions}
           liveHref={(status === 'project' || status === 'published') && category ? `/categorii/${category.slug}#scenarii` : undefined} />

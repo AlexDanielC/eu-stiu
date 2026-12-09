@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { AdminContentRepository } from '../../repositories/AdminContentRepository';
 import type { ContentRow } from '../../repositories/contentStore';
 import type { Issue } from '../../services/contentValidation';
@@ -170,8 +171,9 @@ export function IssueList({ issues, title }: { issues: Issue[]; title: string })
 
 // ——— Confirmare ———
 
-export function ConfirmDialog({ open, title, children, confirmLabel, danger = false, onConfirm, onCancel }: {
-  open: boolean; title: string; children: ReactNode; confirmLabel: string; danger?: boolean; onConfirm: () => void; onCancel: () => void;
+export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel = 'Renunță', danger = false, onConfirm, onCancel }: {
+  open: boolean; title: string; children: ReactNode; confirmLabel: string; cancelLabel?: string; danger?: boolean;
+  onConfirm: () => void; onCancel: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -189,7 +191,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, danger = fa
         <div className="mt-2 text-navy-800">{children}</div>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" onClick={onCancel} className="rounded-xl border border-navy-200 px-4 py-2.5 font-semibold text-navy-800 hover:bg-navy-50">
-            Renunță
+            {cancelLabel}
           </button>
           <button type="button" onClick={onConfirm}
             className={`rounded-xl px-4 py-2.5 font-semibold text-white ${danger ? 'bg-rose-700 hover:bg-rose-600' : 'bg-navy-900 hover:bg-navy-700'}`}>
@@ -203,13 +205,22 @@ export function ConfirmDialog({ open, title, children, confirmLabel, danger = fa
 
 // ——— Modificări nesalvate ———
 
-export const UNSAVED_MESSAGE = 'Ai modificări nesalvate. Ieși fără să le salvezi?';
+export interface UnsavedGuard {
+  /** Adresa spre care voia să plece utilizatorul (dialogul e deschis); null = nimic în așteptare. */
+  pending: string | null;
+  stay: () => void;
+  leave: () => void;
+}
 
 /**
- * Avertizează înainte de a pierde modificările: la închiderea / reîncărcarea tab-ului
- * și la orice link din site apăsat cât timp formularul are modificări nesalvate.
+ * Avertizează înainte de a pierde modificările. Orice link din site apăsat cât timp formularul are modificări
+ * nesalvate deschide dialogul editorului („Rămâi” / „Ieși fără să salvezi”). La închiderea sau reîncărcarea
+ * tab-ului, browserul permite doar mesajul lui (nu se poate înlocui cu unul din site).
  */
-export function useUnsavedGuard(dirty: boolean): void {
+export function useUnsavedGuard(dirty: boolean): UnsavedGuard {
+  const navigate = useNavigate();
+  const [pending, setPending] = useState<string | null>(null);
+
   useEffect(() => {
     if (!dirty) return undefined;
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -217,14 +228,15 @@ export function useUnsavedGuard(dirty: boolean): void {
       event.returnValue = '';
     };
     const onClick = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = (event.target as Element | null)?.closest?.('a[href]');
       if (!(link instanceof HTMLAnchorElement) || link.target === '_blank' || link.origin !== window.location.origin) return;
-      if (link.pathname === window.location.pathname) return; // ancore în aceeași pagină
-      if (!window.confirm(UNSAVED_MESSAGE)) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
+      if (link.pathname === window.location.pathname && link.search === window.location.search) return; // ancore în aceeași pagină
+      const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+      if (!link.pathname.startsWith(base)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setPending(link.pathname.slice(base.length) + link.search + link.hash || '/');
     };
     window.addEventListener('beforeunload', onBeforeUnload);
     document.addEventListener('click', onClick, true);
@@ -233,6 +245,25 @@ export function useUnsavedGuard(dirty: boolean): void {
       document.removeEventListener('click', onClick, true);
     };
   }, [dirty]);
+
+  const stay = useCallback(() => setPending(null), []);
+  const leave = useCallback(() => {
+    const target = pending;
+    setPending(null);
+    if (target) navigate(target);
+  }, [navigate, pending]);
+
+  return { pending, stay, leave };
+}
+
+/** Dialogul „Ai modificări nesalvate”, în stilul site-ului. */
+export function UnsavedDialog({ guard }: { guard: UnsavedGuard }) {
+  return (
+    <ConfirmDialog open={guard.pending !== null} title="Ai modificări nesalvate" confirmLabel="Ieși fără să salvezi"
+      cancelLabel="Rămâi în editor" danger onConfirm={guard.leave} onCancel={guard.stay}>
+      <p>Dacă ieși acum, ce ai schimbat de la ultima salvare se pierde. Rămâi ca să salvezi ciorna sau să publici.</p>
+    </ConfirmDialog>
+  );
 }
 
 /** Mesaj scurt după o acțiune („Ciorna a fost salvată.”), anunțat și cititoarelor de ecran. */
