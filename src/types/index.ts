@@ -147,6 +147,8 @@ export interface PublicUser {
   email: string;
   role: Role;
   createdAt: string;
+  /** false = cont creat doar cu Google (fără parolă pe „Eu Știu!”). */
+  hasPassword: boolean;
 }
 
 export interface ScenarioOption {

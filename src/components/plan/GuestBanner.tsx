@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 /** Varianta de test (decizia 28): totul merge, dar planul se păstrează doar cu un cont. */
 export function GuestBanner() {

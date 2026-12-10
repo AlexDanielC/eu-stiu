@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type { Category } from '../../types';
 import { EditorActions, EditorFrame } from '../../components/admin/EditorFrame';
 import { EditorMessage, EditorSection, issueFor, TextAreaField, TextField } from '../../components/admin/editorUi';

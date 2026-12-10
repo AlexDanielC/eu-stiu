@@ -63,7 +63,7 @@
           "id": "cut-c2-atentie",
           "type": "text",
           "variant": "atentie",
-          "body": "După cutremur pot urma **replici**. Nu folosi liftul, nu aprinde flacără dacă simți miros de gaz și sună la 112 doar pentru urgențe reale, ca liniile să rămână libere."
+          "body": "După un cutremur puternic pot urma **replici**: alte cutremure, de obicei mai slabe, care pot veni în minutele, orele sau chiar zilele următoare și pot dărâma ce a fost deja slăbit. De aceea: nu folosi liftul, nu aprinde flacără dacă simți miros de gaz și sună la 112 doar pentru urgențe reale, ca liniile să rămână libere."
         },
         {
           "id": "cut-c2-quiz",
@@ -99,5 +99,5 @@
     { "title": "Fii Pregătit — ce faci în caz de cutremur", "url": "https://fiipregatit.ro/", "publisher": "Departamentul pentru Situații de Urgență (DSU)" },
     { "title": "Inspectoratul General pentru Situații de Urgență", "url": "https://www.igsu.ro/", "publisher": "IGSU" }
   ],
-  "updatedAt": "2026-12-09"
+  "updatedAt": "2026-12-10"
 }

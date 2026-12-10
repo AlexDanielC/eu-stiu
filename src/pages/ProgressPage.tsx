@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { BadgeGrid } from '../components/progress/BadgeGrid';
 import { CategoryChart, EvolutionChart, ReactionChart } from '../components/progress/ProgressCharts';
 import { ScoreRing } from '../components/progress/ScoreRing';

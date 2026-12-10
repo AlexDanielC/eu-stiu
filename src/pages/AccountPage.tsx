@@ -1,7 +1,9 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
+import { ChangePassword } from '../components/ChangePassword';
 import { DeleteAccount } from '../components/DeleteAccount';
 import { useAuth } from '../hooks/useAuth';
 import { useLogout } from '../hooks/useLogout';
+import { useScrollToHash } from '../hooks/useScrollToHash';
 import { usePlan } from '../hooks/usePlan';
 import { MiniRing } from '../components/progress/ScoreRing';
 import { badgeById, badgeService } from '../services/badgeService';
@@ -15,6 +17,7 @@ export function AccountPage() {
   const { user, isAdmin } = useAuth();
   const handleLogout = useLogout();
   const { plan } = usePlan();
+  useScrollToHash(); // „Schimb-o din Contul meu” (#parola)
   if (!user) return null;
 
   const score = readiness(takeSnapshot(user.id, plan)).total;
@@ -122,6 +125,8 @@ export function AccountPage() {
       <Link to="/categorii" className="mt-8 inline-block rounded-xl bg-accent-700 px-5 py-3 font-semibold text-white hover:bg-accent-600">
         Începe să exersezi
       </Link>
+
+      <ChangePassword />
 
       <DeleteAccount />
     </div>

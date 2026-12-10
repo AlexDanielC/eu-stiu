@@ -37,7 +37,16 @@ function messageFor(error: AuthError): string {
       return 'Prea multe încercări într-un timp scurt. Mai încearcă peste câteva minute.';
     case 'email_not_confirmed':
       return 'Contul nu a fost confirmat pe email.';
+    case 'same_password':
+      return 'Parola nouă trebuie să fie diferită de cea veche.';
+    case 'otp_expired':
+      return 'Linkul a expirat sau a fost deja folosit. Cere unul nou.';
+    case 'reauthentication_needed':
+    case 'session_not_found':
+    case 'session_expired':
+      return 'Sesiunea a expirat. Ieși din cont, intră din nou și mai încearcă.';
     default:
+      if (error.status === 429) return 'Prea multe încercări într-un timp scurt. Mai încearcă peste câteva minute.';
       return error.status === 0 || error.name === 'AuthRetryableFetchError'
         ? 'Nu ne-am putut conecta la server. Verifică internetul și mai încearcă.'
         : 'A apărut o eroare. Mai încearcă o dată.';
@@ -74,6 +83,51 @@ export const authService = {
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
     if (error) return { ok: false, error: messageFor(error) };
     return { ok: true };
+  },
+
+  /**
+   * „Am uitat parola”: Supabase trimite un email cu linkul spre pagina „Parolă nouă” (șablonul din panou adaugă
+   * `token_hash`, ca linkul să meargă și pe alt dispozitiv decât cel de pe care s-a cerut).
+   * Răspunsul e același și pentru o adresă fără cont, ca nimeni să nu poată afla cine are cont pe site.
+   */
+  async requestPasswordReset(emailInput: string): Promise<{ ok: true } | { ok: false; error: string }> {
+    const redirectTo = new URL(import.meta.env.BASE_URL + 'parola-noua', window.location.origin).href;
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizeEmail(emailInput), { redirectTo });
+    if (!error) return { ok: true };
+    // Doar erorile care nu dezvăluie nimic despre cont ajung la utilizator.
+    if (error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit' || error.status === 429 || error.status === 0
+      || error.name === 'AuthRetryableFetchError') {
+      return { ok: false, error: messageFor(error) };
+    }
+    console.error('Cererea de resetare a parolei a eșuat:', error);
+    return { ok: true };
+  },
+
+  /** Linkul din email: verifică codul de unică folosință și deschide sesiunea (utilizatorul intră în cont). */
+  async verifyRecoveryLink(tokenHash: string): Promise<AuthResult> {
+    const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' });
+    if (error || !data.user) {
+      return { ok: false, error: error && error.code !== 'otp_expired' && error.status !== 403 ? messageFor(error)
+        : 'Linkul a expirat sau a fost deja folosit. Cere unul nou.' };
+    }
+    return { ok: true, authUser: data.user };
+  },
+
+  /** Parola nouă pentru contul din sesiunea curentă. */
+  async setPassword(password: string): Promise<{ ok: true } | { ok: false; error: string }> {
+    const { error } = await supabase.auth.updateUser({ password });
+    return error ? { ok: false, error: messageFor(error) } : { ok: true };
+  },
+
+  /** „Schimbă parola”: verifică întâi parola actuală (un telefon lăsat deblocat nu ajunge). */
+  async changePassword(emailInput: string, current: string, next: string): Promise<{ ok: true } | { ok: false; error: string; field?: 'current' }> {
+    const check = await supabase.auth.signInWithPassword({ email: normalizeEmail(emailInput), password: current });
+    if (check.error) {
+      return check.error.code === 'invalid_credentials'
+        ? { ok: false, field: 'current', error: 'Parola actuală nu e corectă.' }
+        : { ok: false, error: messageFor(check.error) };
+    }
+    return this.setPassword(next);
   },
 
   async logout(): Promise<void> {
@@ -115,6 +169,8 @@ export const authService = {
       email: authUser.email ?? '',
       role: profile?.role ?? 'user',
       createdAt: profile?.createdAt ?? authUser.created_at,
+      // Conturile create doar cu Google nu au parolă la noi.
+      hasPassword: (authUser.app_metadata.providers as string[] | undefined ?? [authUser.app_metadata.provider]).includes('email'),
     };
   },
 

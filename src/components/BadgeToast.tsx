@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import { useLearner } from '../hooks/useLearner';
 import { usePlan } from '../hooks/usePlan';
 import { badgeService, type BadgeDefinition } from '../services/badgeService';

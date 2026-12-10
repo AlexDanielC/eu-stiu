@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { authService } from '../services/authService';
 
 /** Sigla Google („G”), așa cum cer regulile Google pentru butoanele de autentificare. */
@@ -18,7 +18,7 @@ export function GoogleButton({ returnPath, onError, note }: {
   returnPath: string;
   onError: (message: string) => void;
   /** Text mic sub buton (ex. mențiunea educativă, la înregistrare). */
-  note?: string;
+  note?: ReactNode;
 }) {
   const [busy, setBusy] = useState(false);
 
@@ -39,7 +39,7 @@ export function GoogleButton({ returnPath, onError, note }: {
         <GoogleLogo />
         {busy ? 'Se deschide Google…' : 'Continuă cu Google'}
       </button>
-      {note && <p className="mt-2 text-xs text-navy-600">{note}</p>}
+      {note && <p className="mt-2 text-xs text-navy-700">{note}</p>}
       <div className="my-5 flex items-center gap-3 text-sm text-navy-500" aria-hidden="true">
         <span className="h-px flex-1 bg-navy-100" />
         sau cu email

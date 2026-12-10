@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 /**
  * Logo-ul „Eu Știu!”: mâna ridicată (gestul elevului care spune „Eu știu!”) pe un pătrat portocaliu,

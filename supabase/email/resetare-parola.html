@@ -1,0 +1,82 @@
+<!--
+  Șablonul emailului „Am uitat parola” (Supabase → Authentication → Emails → Reset password).
+  Subiect: Parolă nouă pentru contul tău „Eu Știu!”
+  Linkul folosește token_hash (nu codul standard), ca să meargă și pe alt dispozitiv decât cel de pe care s-a cerut;
+  pagina /parola-noua îl verifică (vezi src/pages/NewPasswordPage.tsx). Detalii: DEZVOLTARE.md, secțiunea 4.
+-->
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parolă nouă pentru contul tău „Eu Știu!”</title>
+</head>
+<body style="margin:0;padding:0;background:#f6f8fb;font-family:Arial,Helvetica,sans-serif;color:#0b223d;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8fb;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:24px;border:1px solid #d6e2f0;">
+          <tr>
+            <td style="background:#0b223d;border-radius:24px 24px 0 0;padding:24px 28px;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="vertical-align:middle;padding-right:12px;">
+                    <img src="https://alexdanielc.github.io/eu-stiu/email/logo.png" width="44" height="44" alt="" style="display:block;border:0;border-radius:12px;">
+                  </td>
+                  <td style="vertical-align:middle;font-size:24px;font-weight:800;color:#ffffff;">
+                    Eu <span style="color:#fb923c;">Știu!</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px 28px 8px 28px;">
+              <h1 style="margin:0 0 12px 0;font-size:22px;line-height:1.3;color:#0b223d;">Alege o parolă nouă 🔑</h1>
+              <p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#173c66;">
+                Salut! Cineva (sperăm că tu) a cerut o parolă nouă pentru contul „Eu Știu!” cu adresa
+                <strong style="color:#0b223d;">{{ .Email }}</strong>.
+              </p>
+              <p style="margin:0 0 24px 0;font-size:16px;line-height:1.6;color:#173c66;">
+                Apasă butonul de mai jos și alege parola nouă. După ce o salvezi, intri direct în cont.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 28px 24px 28px;">
+              <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=recovery"
+                style="display:inline-block;background:#c2410c;color:#ffffff;font-size:17px;font-weight:bold;text-decoration:none;padding:15px 30px;border-radius:14px;">
+                Alege o parolă nouă
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 28px 24px 28px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f9;border-radius:16px;">
+                <tr>
+                  <td style="padding:16px 18px;font-size:14px;line-height:1.6;color:#173c66;">
+                    ⏱️ Linkul merge <strong>o singură dată</strong>, timp de <strong>o oră</strong>.<br>
+                    🙅 Nu tu ai cerut? Ignoră emailul: parola ta rămâne aceeași și nimeni nu intră în cont fără acest link.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 28px 28px 28px;font-size:13px;line-height:1.6;color:#2f5d93;">
+              Butonul nu merge? Copiază adresa de mai jos în browser:<br>
+              <span style="word-break:break-all;color:#173c66;">{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=recovery</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="border-top:1px solid #d6e2f0;padding:18px 28px;font-size:12px;line-height:1.6;color:#2f5d93;">
+              „Eu Știu!” · proiect educațional, Universitatea de Vest din Timișoara.<br>
+              Ai primit acest email pentru că s-a cerut o parolă nouă pe site. În caz de urgență sună la 112.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

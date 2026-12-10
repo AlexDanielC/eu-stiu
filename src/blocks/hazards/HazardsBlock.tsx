@@ -1,5 +1,5 @@
 import { INTERACTIVE_TYPES } from '../interactive';
-import { useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import type { HazardsBlock as HazardsBlockData } from '../../types';
 import { assetUrl } from '../../utils/assets';
 import type { BlockDefinition, BlockProps } from '../types';
@@ -7,6 +7,13 @@ import { requirePercent, requireText } from '../types';
 
 const SHOW_ANSWERS_AFTER_MISSES = 3;
 const KEY_STEP = 4; // cât se mută ținta la o apăsare de săgeată (procente)
+/** Îndemnul de pe imagine dispare singur după atâtea milisecunde. */
+const PROMPT_MS = 3000;
+/**
+ * Zona de atingere e mai mare decât cercul desenat: degetul nu nimerește exact (cerința autorului, 10.12.2026).
+ * Pe ecran tactil: de 1,4 ori raza și cel puțin 28 px; cu mouse-ul: de 1,15 ori și cel puțin 18 px.
+ */
+const HIT = { touch: { scale: 1.4, minPx: 28 }, mouse: { scale: 1.15, minPx: 18 } };
 
 interface Miss { x: number; y: number; key: number }
 
@@ -18,26 +25,42 @@ function HazardsBlockView({ block, onDone }: BlockProps<HazardsBlockData>) {
   const [revealed, setRevealed] = useState(false);
   const [cursor, setCursor] = useState({ x: 50, y: 50 });
   const [keyboard, setKeyboard] = useState(false);
-  // Îndemnul de pe imagine („Atinge pericolele”) stă vizibil până la prima interacțiune.
+  // Îndemnul de jos de pe imagine („Atinge pericolele”) dispare după câteva secunde sau la prima interacțiune.
   const [started, setStarted] = useState(false);
   const [touch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
   const verb = touch ? 'Atinge' : 'Dă click pe';
 
+  useEffect(() => {
+    if (started) return undefined;
+    const timer = window.setTimeout(() => setStarted(true), PROMPT_MS);
+    return () => window.clearTimeout(timer);
+  }, [started]);
+
   const total = block.hazards.length;
   const finished = found.length === total || revealed;
 
-  function tap(xPct: number, yPct: number) {
-    setStarted(true);
-    if (finished) return;
+  /** Cel mai apropiat pericol negăsit din zona (mărită) de atingere; -1 = niciunul. */
+  function hazardAt(xPct: number, yPct: number): number {
     const area = areaRef.current;
-    if (!area) return;
+    if (!area) return -1;
     const { width, height } = area.getBoundingClientRect();
-    const hit = block.hazards.findIndex((hazard, index) => {
-      if (found.includes(index)) return false;
-      const dx = ((xPct - hazard.x) / 100) * width;
-      const dy = ((yPct - hazard.y) / 100) * height;
-      return Math.hypot(dx, dy) <= (hazard.r / 100) * width;
+    const { scale, minPx } = touch ? HIT.touch : HIT.mouse;
+    let hit = -1;
+    let best = Infinity;
+    block.hazards.forEach((hazard, index) => {
+      if (found.includes(index)) return;
+      const distance = Math.hypot(((xPct - hazard.x) / 100) * width, ((yPct - hazard.y) / 100) * height);
+      if (distance <= Math.max((hazard.r / 100) * width * scale, minPx) && distance < best) {
+        hit = index;
+        best = distance;
+      }
     });
+    return hit;
+  }
+
+  function tap(xPct: number, yPct: number) {
+    if (finished) return;
+    const hit = hazardAt(xPct, yPct);
     if (hit === -1) {
       setMisses((n) => n + 1);
       setMiss({ x: xPct, y: yPct, key: Date.now() });
@@ -51,8 +74,15 @@ function HazardsBlockView({ block, onDone }: BlockProps<HazardsBlockData>) {
 
   function onClick(event: MouseEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
+    const xPct = ((event.clientX - rect.left) / rect.width) * 100;
+    const yPct = ((event.clientY - rect.top) / rect.height) * 100;
     setKeyboard(false);
-    tap(((event.clientX - rect.left) / rect.width) * 100, ((event.clientY - rect.top) / rect.height) * 100);
+    // Cât timp se vede îndemnul, o atingere pe lângă un pericol doar îl închide (nu e o încercare greșită).
+    if (!started) {
+      setStarted(true);
+      if (hazardAt(xPct, yPct) === -1) return;
+    }
+    tap(xPct, yPct);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -67,6 +97,7 @@ function HazardsBlockView({ block, onDone }: BlockProps<HazardsBlockData>) {
       setCursor((c) => ({ x: clamp(c.x + delta[0]), y: clamp(c.y + delta[1]) }));
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
+      setStarted(true);
       setKeyboard(true);
       tap(cursor.x, cursor.y);
     }
@@ -107,10 +138,10 @@ function HazardsBlockView({ block, onDone }: BlockProps<HazardsBlockData>) {
       >
         <img src={assetUrl(block.image)} alt="" className="block max-h-[70vh] w-auto max-w-full select-none" draggable={false} />
 
-        {/* Îndemn („push to action”): nu blochează atingerea — prima atingere trece prin el și îl ascunde */}
+        {/* Îndemn („push to action”), jos pe imagine ca să nu acopere pericolele; dispare singur după câteva secunde */}
         {!started && !finished && (
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-navy-950/15" data-testid="hazard-prompt" aria-hidden="true">
-            <span className="flex items-center gap-2 rounded-full bg-navy-900/90 px-4 py-2.5 text-sm font-bold text-white shadow-lg sm:text-base">
+          <span className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3 motion-safe:animate-rise" data-testid="hazard-prompt" aria-hidden="true">
+            <span className="flex items-center gap-2 rounded-full bg-navy-900/90 px-4 py-2 text-sm font-bold text-white shadow-lg sm:text-base">
               <span className="text-xl motion-safe:animate-bounce">👆</span>
               {verb} pericolele din imagine
             </span>

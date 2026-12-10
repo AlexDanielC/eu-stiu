@@ -1,5 +1,5 @@
 import { startTransition, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
 
 /** „Șterge contul și toate datele” (decizia 27), cu o confirmare înainte. */
@@ -24,7 +24,7 @@ export function DeleteAccount() {
     <section aria-labelledby="sterge-cont-titlu" className="mt-12 rounded-3xl border border-rose-200 bg-white p-5">
       <h2 id="sterge-cont-titlu" className="text-lg font-bold text-navy-900">Șterge contul</h2>
       <p className="mt-1 text-sm text-navy-700">
-        Se șterg definitiv contul și toate datele lui: progresul la lecții, rezultatele la scenarii și rundele.
+        Se șterg definitiv contul și toate datele lui: progresul la lecții, rezultatele la scenarii, rundele, insignele și Planul meu.
       </p>
       {!confirming ? (
         <button type="button" onClick={() => setConfirming(true)}

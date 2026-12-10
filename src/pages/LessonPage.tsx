@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router';
 import type { Lesson } from '../types';
 import { interactiveBlockIds } from '../blocks/registry';
 import { Breadcrumbs } from '../components/Breadcrumbs';
@@ -32,6 +32,9 @@ interface LessonViewProps {
   categorySlug: string;
   categoryTitle: string;
 }
+
+/** Cât loc lasă sus bara fixă a site-ului la derularea spre un capitol (ca scroll-mt-24). */
+const HEADER_OFFSET_PX = 96;
 
 function LessonView({ lesson, categoryId, categorySlug, categoryTitle }: LessonViewProps) {
   const { user } = useAuth();
@@ -68,9 +71,19 @@ function LessonView({ lesson, categoryId, categorySlug, categoryTitle }: LessonV
     }
   }
 
+  // La schimbarea capitolului, pagina sare la începutul noului capitol — după ce acesta e afișat (altfel, pe telefon,
+  // derularea pornea de la lungimea capitolului vechi și se vedea întâi finalul paginii). Fără animație: sare direct.
+  const chapterTop = useRef<HTMLDivElement>(null);
+  const changedChapter = useRef(false);
+  useLayoutEffect(() => {
+    if (!changedChapter.current) return;
+    const target = chapterTop.current;
+    if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET_PX, behavior: 'instant' });
+  }, [current]);
+
   function goTo(index: number) {
+    changedChapter.current = true;
     setCurrent(index);
-    document.getElementById('capitol-curent')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   return (
@@ -114,7 +127,7 @@ function LessonView({ lesson, categoryId, categorySlug, categoryTitle }: LessonV
           <ChapterStepper chapters={lesson.chapters} current={current} onSelect={goTo} done={doneChapters} />
         </aside>
 
-        <div id="capitol-curent" className="min-w-0 scroll-mt-24 space-y-10">
+        <div id="capitol-curent" ref={chapterTop} className="min-w-0 scroll-mt-24 space-y-10">
           {chapter && (
             <ChapterView key={current} chapter={chapter} index={current} total={total} doneBlocks={doneBlocks} onBlockDone={handleBlockDone} />
           )}

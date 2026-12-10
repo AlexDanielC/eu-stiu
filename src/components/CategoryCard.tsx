@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type { Category } from '../types';
 import { formatContentCount } from '../utils/format';
 

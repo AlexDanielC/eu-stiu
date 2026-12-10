@@ -10,7 +10,7 @@ import { preview } from 'vite';
 import {
   addTestCategory, answer, bodyText, checkLayoutAndA11y, clickText, contentRow, expect, launchChrome, next, nextChapter, openPage, phase,
   projectData, useContentBackend,
-  db, dbWrite, deleteAccount, supabaseConfig, playRound, registerUser, storage, textOf, VIEWPORTS, wait,
+  db, dbWrite, deleteAccount, mockAuth, supabaseConfig, playRound, registerUser, storage, textOf, VIEWPORTS, wait,
 } from './helpers.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,6 +31,9 @@ const PAGES = [
   ['/plan', 'Planul de urgență al familiei'],
   ['/progres', 'Cât de pregătit ești?'],
   ['/cautare', 'Ce vrei să exersezi?'],
+  ['/am-uitat-parola', 'Am uitat parola'],
+  ['/parola-noua', 'Linkul nu mai merge'],
+  ['/confidentialitate', 'Datele tale, pe înțelesul tuturor'],
 ];
 
 /** Fiecare test primește { browser, url, viewport, name } și aruncă o eroare dacă ceva nu e în regulă. */
@@ -52,6 +55,7 @@ const TESTS = [
 
   ['Linkuri directe: fiecare rută are fișierul ei în dist/ (răspuns 200 pe GitHub Pages)', async () => {
     const routes = ['categorii', 'exerseaza', 'autentificare', 'inregistrare', 'cont', 'admin', 'progres', 'cautare',
+      'am-uitat-parola', 'parola-noua', 'confidentialitate',
       'categorii/incendii-si-casa', 'categorii/incendii-si-casa/exerseaza', 'categorii/cutremur/exerseaza',
       'categorii/incendii-si-casa/ulei-aprins-in-tigaie', 'categorii/incendii-si-casa/bucataria-si-stingatorul'];
     for (const route of routes) expect(existsSync(join(root, 'dist', `${route}.html`)), `lipsește dist/${route}.html`);
@@ -133,7 +137,7 @@ const TESTS = [
     await s.page.waitForSelector('[role=alert]');
     expect((await textOf(s.page, '[role=alert]')).includes('greșită'), 'parola greșită nu e semnalată');
 
-    await inputs[1].click({ clickCount: 3 });
+    await inputs[1].click({ count: 3 });
     await inputs[1].type(password);
     await s.page.click('form button[type=submit]');
     await s.page.waitForFunction(() => location.pathname.endsWith('/cont'));
@@ -164,6 +168,148 @@ const TESTS = [
     await s.page.click('form button[type=submit]');
     await s.page.waitForSelector('[role=alert]');
     expect((await textOf(s.page, '[role=alert]')).includes('greșită'), 'contul șters încă permite autentificarea');
+    await s.close();
+  }],
+
+  // ——— Parole și confidențialitate (etapa 9a) ———
+  ['Parolă: „Am uitat parola” — din autentificare, plicul, același mesaj, „Trimite din nou”, limita de emailuri', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    let reply = { status: 200, body: {} };
+    const calls = await mockAuth(s, 'recover', () => reply);
+    await s.go('/autentificare');
+    await (await s.page.$('form input[type=email]')).type('Cineva@Exemplu.ro');
+    await clickText(s.page, /Am uitat parola/, 'main a');
+    await s.page.waitForFunction(() => location.pathname.endsWith('/am-uitat-parola'));
+    await s.page.waitForSelector('form input[type=email]'); // pagina se descarcă la prima deschidere
+    const prefilled = await s.page.$eval('form input[type=email]', (el) => el.value);
+    expect(prefilled === 'Cineva@Exemplu.ro', `adresa nu e preluată din autentificare („${prefilled}”)`);
+
+    await s.page.click('form button[type=submit]');
+    await s.page.waitForFunction(() => document.querySelector('h1')?.textContent?.includes('Verifică-ți emailul'));
+    expect(calls.length === 1 && calls[0].body.email === 'cineva@exemplu.ro', `cererea trimisă e greșită: ${JSON.stringify(calls.map((c) => c.body))}`);
+    expect(calls[0].url.searchParams.get('redirect_to')?.endsWith('/parola-noua'), `linkul din email nu duce la „Parolă nouă”: ${calls[0].url}`);
+    const text = await bodyText(s.page);
+    expect(text.includes('Dacă există un cont') && text.includes('Spam'), 'mesajul nu e cel neutru (cu sfatul pentru Spam)');
+    const resendDisabled = await s.page.$$eval('main button', (els) => els.find((el) => /Trimite din nou/.test(el.textContent))?.disabled);
+    expect(resendDisabled === true, '„Trimite din nou” ar trebui să aștepte un minut');
+    await checkLayoutAndA11y(s.page);
+
+    // Limita de emailuri a serverului → mesaj clar
+    reply = { status: 429, body: { error_code: 'over_email_send_rate_limit', msg: 'rate limit' } };
+    await clickText(s.page, /Am greșit adresa/);
+    await s.page.click('form button[type=submit]');
+    await s.page.waitForSelector('[role=alert]');
+    expect((await textOf(s.page, '[role=alert]')).includes('Prea multe încercări'), 'limita de emailuri nu e explicată');
+    await s.close();
+  }],
+
+  ['Parolă: linkul din email — expirat → „Cere un link nou”; valid → parola nouă, intri cu ea', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    // Fără link: pagina nu permite schimbarea parolei.
+    await s.go('/parola-noua');
+    expect((await textOf(s.page, 'h1'))?.includes('Linkul nu mai merge'), 'fără link, pagina ar trebui să ceară un link nou');
+    expect(!(await s.page.$('input[type=password]')), 'fără link apare formularul de parolă');
+
+    // Contul real; serverul simulat răspunde la link cu sesiunea acestui cont (ca un link valid).
+    const { email, password } = await registerUser(s);
+    const sessionJson = await s.page.evaluate(() => localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('sb-') && k.endsWith('-auth-token'))));
+    let valid = false;
+    const calls = await mockAuth(s, 'verify', () => (valid
+      ? { body: JSON.parse(sessionJson) }
+      : { status: 403, body: { error_code: 'otp_expired', msg: 'Email link is invalid or has expired' } }));
+
+    await s.go('/parola-noua?token_hash=link-expirat&type=recovery');
+    await s.page.waitForFunction(() => document.querySelector('h1')?.textContent?.includes('Linkul nu mai merge'));
+    expect(!s.page.url().includes('token_hash'), 'codul din link rămâne în bara de adrese');
+    expect((await bodyText(s.page)).includes('expirat'), 'linkul expirat nu e explicat');
+
+    valid = true;
+    await s.go('/parola-noua?token_hash=link-bun&type=recovery');
+    await s.page.waitForFunction(() => document.querySelector('h1')?.textContent?.includes('Alege o parolă nouă'));
+    expect(calls.at(-1).body.token_hash === 'link-bun' && calls.at(-1).body.type === 'recovery', 'linkul nu e verificat la server');
+    const newPassword = 'Zmeu-Verde-Cartof-77';
+    const [first, second] = await s.page.$$('form input[type=password]');
+    await first.type('abc');
+    expect(await s.page.$eval('[data-testid=password-strength]', (el) => el.dataset.level) === '0', 'o parolă de 3 caractere nu e „prea scurtă”');
+    await first.click({ count: 3 });
+    await first.type(newPassword);
+    expect(await s.page.$eval('[data-testid=password-strength]', (el) => el.dataset.level) === '4', 'o parolă lungă și variată nu e „foarte bună”');
+    await second.type(newPassword);
+    await checkLayoutAndA11y(s.page);
+    await s.page.click('form button[type=submit]');
+    await s.page.waitForFunction(() => document.querySelector('h1')?.textContent?.includes('parola e nouă'));
+
+    // Parola s-a schimbat de-adevăratelea: cea veche nu mai merge, cea nouă da.
+    await clickText(s.page, /Mergi la contul meu/);
+    await clickText(s.page, /Ieși din cont/);
+    await s.page.waitForFunction(() => location.pathname.endsWith('/eu-stiu/'));
+    await s.go('/autentificare');
+    const inputs = await s.page.$$('form input');
+    await inputs[0].type(email);
+    await inputs[1].type(password);
+    await s.page.click('form button[type=submit]');
+    await s.page.waitForSelector('[role=alert]');
+    await inputs[1].click({ count: 3 });
+    await inputs[1].type(newPassword);
+    await s.page.click('form button[type=submit]');
+    await s.page.waitForFunction(() => location.pathname.endsWith('/cont'));
+    await s.close();
+  }],
+
+  ['Parolă: „Schimbă parola” din Contul meu — parola actuală greșită, apoi schimbarea reală', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    const { email, password } = await registerUser(s);
+    // În cont, „Am uitat parola” nu trimite la autentificare, ci înapoi la Contul meu, cu formularul deschis.
+    await s.go('/am-uitat-parola');
+    expect(await s.page.$eval('form input[type=email]', (el) => el.value) === email, 'adresa contului nu e completată');
+    expect(!(await s.page.$('main a[href$="/autentificare"]')), 'în cont, pagina trimite tot la autentificare');
+    await s.page.click('main a[href$="/cont#parola"]');
+    await s.page.waitForFunction(() => document.querySelectorAll('#parola input[type=password]').length === 3);
+    await clickText(s.page, /^Renunță$/, '#parola button');
+    await clickText(s.page, /^Schimbă parola$/);
+    const [current, next, confirm] = await s.page.$$('#parola input[type=password]');
+    await current.type('nu-e-parola-mea');
+    await next.type('Mai-Noua-Parola-2026');
+    await confirm.type('Mai-Noua-Parola-2026');
+    await s.page.click('#parola button[type=submit]');
+    await s.page.waitForFunction(() => document.querySelector('#parola')?.textContent?.includes('Parola actuală nu e corectă'));
+    await current.click({ count: 3 });
+    await current.type(password);
+    await checkLayoutAndA11y(s.page);
+    await s.page.click('#parola button[type=submit]');
+    await s.page.waitForFunction(() => document.querySelector('#parola [role=status]')?.textContent?.includes('Parola a fost schimbată'));
+
+    await clickText(s.page, /Ieși din cont/);
+    await s.page.waitForFunction(() => location.pathname.endsWith('/eu-stiu/'));
+    await s.go('/autentificare');
+    const inputs = await s.page.$$('form input');
+    await inputs[0].type(email);
+    await inputs[1].type('Mai-Noua-Parola-2026');
+    await s.page.click('form button[type=submit]');
+    await s.page.waitForFunction(() => location.pathname.endsWith('/cont'));
+    await s.close();
+  }],
+
+  ['Confidențialitate: legată din subsol și de la înregistrare; „Ce date am eu?” se schimbă după tipul de cont', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/inregistrare');
+    expect(await s.page.$('main form a[href$="/confidentialitate"]'), 'lipsește linkul spre confidențialitate de la înregistrare');
+    await s.page.click('footer a[href$="/confidentialitate"]');
+    await s.page.waitForFunction(() => location.pathname.endsWith('/confidentialitate'));
+    await s.page.waitForSelector('#ce-date-lista');
+    const panel = () => textOf(s.page, '#ce-date-lista');
+    expect((await panel()).includes('Parola'), 'contul cu email nu arată parola în lista de date');
+    await clickText(s.page, /^Fără cont$/);
+    expect((await panel()).includes('Doar în browserul tău'), '„Fără cont” nu spune că datele stau doar în browser');
+    await clickText(s.page, /^Cont cu Google$/);
+    expect((await panel()).includes('Nu avem acces la Gmail'), '„Cont cu Google” nu explică ce primim de la Google');
+    const text = await s.page.evaluate(() => document.querySelector('main').textContent); // și răspunsurile închise
+    expect(text.includes('Uniunea Europeană') && !/Irlanda|Dublin|eu-west/i.test(text), 'locul serverului nu e spus ca „Uniunea Europeană”');
+    await s.page.click('details summary');
+    expect(await s.page.$eval('details', (el) => el.open), 'întrebările nu se deschid');
+    expect(text.includes('nu înlocuiesc instruirea oficială') && text.includes('Poliția Română'), 'lipsesc sursele / mențiunea despre instruirea oficială');
+    expect(text.includes('În caz de urgență reală') && text.includes('112'), 'lipsește secțiunea „În caz de urgență reală”');
+    expect(s.errors.length === 0, `erori în consolă: ${s.errors.join(' | ')}`);
     await s.close();
   }],
 
@@ -472,7 +618,7 @@ const TESTS = [
     expect(await s.page.$('[data-variant=mit]'), 'lipsește caseta „Mit”');
     expect((await textOf(s.page, '[data-variant=mit]')).startsWith('❌Mit: '), 'titlul casetei „Mit” e greșit formatat');
     // textul din blocuri nu se poate selecta (triplu-click)
-    await s.page.click('[data-variant=mit] p:last-child', { clickCount: 3 });
+    await s.page.click('[data-variant=mit] p:last-child', { count: 3 });
     expect((await s.page.evaluate(() => window.getSelection()?.toString() ?? '')) === '', 'textul din bloc se poate selecta');
     await nextChapter(s.page);
     expect(await s.page.$('[data-variant=atentie]'), 'lipsește caseta „Atenție”');
@@ -489,14 +635,16 @@ const TESTS = [
       const box = await area.boundingBox();
       await s.page.mouse.click(box.x + (box.width * x) / 100, box.y + (box.height * y) / 100);
     };
-    // îndemnul „Atinge / Dă click pe pericolele din imagine” e vizibil până la prima atingere
+    // îndemnul „Atinge / Dă click pe pericolele din imagine”, jos pe imagine; prima atingere doar îl închide
     expect(await s.page.$('[data-testid=hazard-prompt]'), 'lipsește îndemnul de pe imagine');
     const hint = await bodyText(s.page);
     expect(hint.includes(name === 'telefon' ? 'Atinge obiectele din imagine' : 'Dă click pe obiectele din imagine'), 'lipsește indicația potrivită dispozitivului');
     await tapAt(8, 92);
+    await s.page.waitForFunction(() => !document.querySelector('[data-testid=hazard-prompt]'));
+    expect(!(await bodyText(s.page)).includes('Nu e aici'), 'atingerea care închide îndemnul e numărată ca greșeală');
+    await tapAt(8, 92);
     await s.page.waitForFunction(() => document.body.innerText.includes('Nu e aici'));
-    expect(!(await s.page.$('[data-testid=hazard-prompt]')), 'îndemnul nu dispare după prima atingere');
-    await tapAt(35.6, 40); // perdeaua
+    await tapAt(42, 40); // chiar în afara cercului perdelei (raza 6): zona de atingere e mai mare decât cercul
     await s.page.waitForFunction(() => document.querySelector('[data-testid=hazard-counter]').textContent.startsWith('1 din 5'));
     expect((await bodyText(s.page)).includes('Perdeaua de lângă aragaz'), 'nu apare explicația pericolului găsit');
     if (name === 'desktop') {
@@ -679,6 +827,21 @@ const TESTS = [
       expect(selectable === 'none', `explicația punctului se poate selecta (user-select: ${selectable})`);
     }
     await checkLayoutAndA11y(s.page);
+    await s.close();
+  }],
+
+  ['Lecție: „Capitolul următor” duce la începutul noului capitol, nu la finalul paginii', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go(TEST_LESSON);
+    await s.page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await clickText(s.page, /Capitolul următor/);
+    await s.page.waitForFunction(() => {
+      const top = document.getElementById('capitol-curent')?.getBoundingClientRect().top ?? -1;
+      return top >= 0 && top <= 160;
+    }).catch(async () => {
+      const top = await s.page.evaluate(() => document.getElementById('capitol-curent')?.getBoundingClientRect().top);
+      throw new Error(`după „Capitolul următor”, începutul capitolului e la ${Math.round(top)} px de sus`);
+    });
     await s.close();
   }],
 
@@ -936,7 +1099,7 @@ const TESTS = [
       expect((await saved).ok(), 'salvarea planului în cont a eșuat');
     });
     await step('ieșirea din cont', async () => {
-      await s.page.evaluate(() => [...document.querySelectorAll('header button')].find((b) => /Ieși/.test(b.textContent)).click());
+      await s.page.evaluate(() => [...document.querySelectorAll('header button')].find((b) => /Deconectează-te/.test(b.textContent)).click());
       await s.page.waitForFunction(() => location.pathname.endsWith('/eu-stiu/'));
     });
     await step('planul de test', async () => {
@@ -1020,7 +1183,7 @@ const TESTS = [
       await s.page.type('#camp-explanation', 'La inundații, primul pericol din casă este curentul electric. Îl oprești și urci cât mai sus.');
       await s.page.type('#camp-sources-0-publisher', 'IGSU');
       await s.page.type('#camp-sources-0-title', 'Ce faci în caz de inundații');
-      await s.page.click('#camp-sources-0-url', { clickCount: 3 });
+      await s.page.click('#camp-sources-0-url', { count: 3 });
       await s.page.type('#camp-sources-0-url', 'https://www.igsu.ro/');
       if (name === 'telefon') await clickText(s.page, /Previzualizare/);
       const preview = await textOf(s.page, '[data-testid=previzualizare-scenariu]');
@@ -1161,7 +1324,7 @@ const TESTS = [
       expect((await textOf(s.page, '[data-testid=probleme]')).includes('sursă oficială'), 'lipsa sursei nu e semnalată');
       await s.page.type('#camp-sources-0-publisher', 'IGSU');
       await s.page.type('#camp-sources-0-title', 'Prevenirea incendiilor');
-      await s.page.click('#camp-sources-0-url', { clickCount: 3 });
+      await s.page.click('#camp-sources-0-url', { count: 3 });
       await s.page.type('#camp-sources-0-url', 'https://www.igsu.ro/');
       await clickText(s.page, /Publică/);
       await s.page.waitForFunction(() => document.querySelector('[data-testid=mesaj-editor]')?.textContent.includes('Publicat'));
@@ -1260,9 +1423,9 @@ async function addContact(page, name, phone) {
   const forms = await page.$$('main form');
   const form = forms[forms.length - 1];
   const [nameInput, phoneInput] = await form.$$('input:not([type=radio])');
-  await nameInput.click({ clickCount: 3 });
+  await nameInput.click({ count: 3 });
   await nameInput.type(name);
-  await phoneInput.click({ clickCount: 3 });
+  await phoneInput.click({ count: 3 });
   await phoneInput.type(phone);
   await (await form.$('button[type=submit]')).click();
   await wait(150);
@@ -1299,7 +1462,8 @@ async function finishTestLesson(page) {
   const area = await page.waitForSelector('[data-testid=hazard-area]');
   await area.scrollIntoView();
   const box = await area.boundingBox();
-  for (const [x, y] of [[8, 92], [10, 10], [95, 95]]) await page.mouse.click(box.x + (box.width * x) / 100, box.y + (box.height * y) / 100);
+  // prima atingere doar închide îndemnul de pe imagine; următoarele trei sunt ratări → „Arată-mi pericolele”
+  for (const [x, y] of [[8, 92], [8, 92], [10, 10], [95, 95]]) await page.mouse.click(box.x + (box.width * x) / 100, box.y + (box.height * y) / 100);
   await clickText(page, /Arată-mi pericolele/);
   for (let i = 0; i < 4; i += 1) {
     await clickText(page, /Adevărat →/);

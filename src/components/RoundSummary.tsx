@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { PrepNote } from './PrepNote';
+import { Link } from 'react-router';
 import type { Scenario, ScenarioAnswer } from '../types';
 import { AccountInvite } from './AccountInvite';
 
@@ -39,6 +40,8 @@ export function RoundSummary({ scenarios, answers, isLoggedIn, lessonsLink, onRe
         <p className="mt-2 text-navy-100">{text}</p>
         {isLoggedIn && <p className="mt-2 text-sm text-accent-400">✓ Rezultatele tale au fost salvate.</p>}
       </div>
+
+      <PrepNote variant="inline" />
 
       <ol className="space-y-3">
         {answers.map((answer, index) => {

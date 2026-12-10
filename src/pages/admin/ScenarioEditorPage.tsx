@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type { Scenario, ScenarioOption, Source } from '../../types';
 import { ScenarioPlayer } from '../../components/ScenarioPlayer';
 import { EditorActions, EditorFrame } from '../../components/admin/EditorFrame';

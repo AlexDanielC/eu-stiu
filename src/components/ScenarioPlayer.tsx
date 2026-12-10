@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import type { Category, Scenario, ScenarioAnswer } from '../types';
 import { useCountdown } from '../hooks/useCountdown';
 import { useVibration } from '../hooks/useVibration';

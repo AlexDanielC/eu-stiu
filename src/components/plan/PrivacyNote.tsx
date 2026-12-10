@@ -11,7 +11,7 @@ const ACCOUNT: Answer[] = [
   { icon: '🔒', question: 'Pot fi „furate” datele pe drum?',
     answer: 'Tot ce trimiți circulă criptat, adică transformat într-un cod pe care doar serverul îl poate citi. E același tip de protecție ca la internet banking: lacătul din bara browserului.' },
   { icon: '🛠️', question: 'Le poate vedea cineva care lucrează la platformă?',
-    answer: 'Ca la orice site, administratorul bazei de date are acces tehnic la ea. Platforma nu folosește datele din plan în alt scop și nu le dă nimănui. O protecție suplimentară (planul criptat chiar pe telefonul tău) e în lucru.' },
+    answer: 'Ca la orice site, administratorul bazei de date are acces tehnic la ea. Platforma nu folosește datele din plan în alt scop și nu le dă nimănui.' },
   { icon: '✏️', question: 'Ce date trebuie să scriu?',
     answer: 'Cât mai puține. Nu ai nevoie de nume de familie: poți scrie „Mama” sau „Vecina de la 3”. La un contact, doar numărul de telefon e obligatoriu. Restul e opțional.' },
   { icon: '🗑️', question: 'Pot să-l șterg?',

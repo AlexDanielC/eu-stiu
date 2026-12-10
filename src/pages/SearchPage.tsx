@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import type { Difficulty } from '../types';
 import { DifficultyBadge } from '../components/DifficultyBadge';
 import { useContentVersion } from '../hooks/useContentVersion';

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { AuthCard, FormError, SubmitButton } from '../components/AuthCard';
 import { FormField } from '../components/FormField';
 import { GoogleButton, oauthErrorFromUrl } from '../components/GoogleButton';
@@ -63,7 +63,7 @@ export function RegisterPage() {
   return (
     <AuthCard title="Creează cont" subtitle="Cu un cont îți salvezi progresul, scorul și Planul de urgență.">
       <GoogleButton returnPath="/cont" onError={setFormError}
-        note="Continuând cu Google, confirmi că ai citit: informațiile de pe „Eu Știu!” au scop educativ și nu înlocuiesc instruirea oficială. În caz de urgență sunați la 112." />
+        note={<>Continuând cu Google, confirmi că ai citit: informațiile de pe „Eu Știu!” au scop educativ și nu înlocuiesc instruirea oficială. În caz de urgență sunați la 112. Ești de acord și cu <Link to="/confidentialitate" className="font-semibold text-accent-700 hover:underline">Politica de confidențialitate</Link>.</>} />
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <FormError message={formError} />
         <FormField label="Nume" autoComplete="name" value={form.name} error={errors.name}
@@ -91,6 +91,11 @@ export function RegisterPage() {
         </div>
 
         <SubmitButton busy={busy}>Creează contul</SubmitButton>
+        <p className="text-center text-xs text-navy-700">
+          Creând contul, ești de acord cu{' '}
+          <Link to="/confidentialitate" className="font-semibold text-accent-700 hover:underline">Politica de confidențialitate</Link>:
+          ce date păstrăm și cum le ștergi.
+        </p>
       </form>
       <p className="mt-6 text-center text-sm text-navy-700">
         Ai deja cont?{' '}

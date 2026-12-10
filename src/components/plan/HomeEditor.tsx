@@ -1,5 +1,5 @@
 import { useId, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { HOME_SPOTS, PLAN_SOURCE } from '../../data/plan';
 import { planStore } from '../../services/planStore';
 import type { HomeSpotId, Plan } from '../../types/plan';

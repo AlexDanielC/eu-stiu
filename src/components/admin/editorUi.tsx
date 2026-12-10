@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { AdminContentRepository } from '../../repositories/AdminContentRepository';
 import type { ContentRow } from '../../repositories/contentStore';
 import type { Issue } from '../../services/contentValidation';

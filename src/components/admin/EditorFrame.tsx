@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { ConfirmDialog, IssueList, StatusPill, UnsavedDialog, type UnsavedGuard } from './editorUi';
 import type { EditorStatus } from './useContentEditor';
 

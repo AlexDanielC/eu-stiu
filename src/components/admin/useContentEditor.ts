@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { Category, Lesson, Scenario } from '../../types';
 import { AdminContentRepository } from '../../repositories/AdminContentRepository';
 import type { ContentKind, ContentStatus } from '../../repositories/contentStore';

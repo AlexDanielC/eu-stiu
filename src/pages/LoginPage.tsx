@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { AuthCard, FormError, SubmitButton } from '../components/AuthCard';
 import { FormField } from '../components/FormField';
 import { GoogleButton, oauthErrorFromUrl } from '../components/GoogleButton';
@@ -47,6 +47,9 @@ export function LoginPage() {
           onChange={(e) => { setEmail(e.target.value); setErrors((c) => ({ ...c, email: null })); }} />
         <FormField label="Parolă" type="password" autoComplete="current-password" value={password} error={errors.password}
           onChange={(e) => { setPassword(e.target.value); setErrors((c) => ({ ...c, password: null })); }} />
+        <p className="-mt-2 text-right text-sm">
+          <Link to="/am-uitat-parola" state={{ email }} className="font-semibold text-accent-700 hover:underline">Am uitat parola</Link>
+        </p>
         <SubmitButton busy={busy}>Intră în cont</SubmitButton>
       </form>
       <p className="mt-6 text-center text-sm text-navy-700">

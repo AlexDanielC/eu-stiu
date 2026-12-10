@@ -25,7 +25,7 @@ comenzile, testele, publicarea și ce mai e de configurat. Se actualizează la f
 
 ## 2. Cu ce e construită
 
-- **Interfață:** React 18 + TypeScript (strict) + Vite, Tailwind CSS 4, React Router 6.
+- **Interfață:** React 18 + TypeScript (strict) + Vite, Tailwind CSS 4, React Router 7 (pachetul `react-router`).
 - **Conținut:** lecțiile și scenariile sunt fișiere JSON în `src/data/` (până la editorul admin, etapa 7).
 - **Date ale utilizatorilor + conturi:** Supabase (`@supabase/supabase-js`) — vezi secțiunea 4.
 - **Blocuri interactive:** `@dnd-kit` (tragere), `react-markdown` (text). Fonturi incluse: Inter, Plus Jakarta Sans.
@@ -65,7 +65,8 @@ Testarea site-ului publicat (PowerShell): `$env:E2E_URL="https://alexdanielc.git
 | Project URL | `https://vasyzjgdmhljmsfxcjgr.supabase.co` | `src/config.ts` |
 | Cheia publishable | `sb_publishable_…` (publică prin natura ei) | `src/config.ts` |
 | Regiune | Uniunea Europeană (la creare se alege „Europa”) | — |
-| Confirm email | **oprit** (până la serviciul de email) | Authentication → Sign In / Providers → Email |
+| Confirm email | **oprit** (decizia 40: emailul servește doar la „Am uitat parola”) | Authentication → Sign In / Providers → Email |
+| Șablonul „Reset password” | subiect + conținutul din `supabase/email/resetare-parola.html` (de pus în etapa 9a) | Authentication → Emails → Reset password |
 | Site URL | `https://alexdanielc.github.io/eu-stiu/` | Authentication → URL Configuration |
 | Redirect URLs | `https://alexdanielc.github.io/eu-stiu/**`, `http://localhost:5173/**` | Authentication → URL Configuration |
 | Google | activat (Client ID + Client secret din Google Cloud) | Authentication → Sign In / Providers → Google |
@@ -101,8 +102,9 @@ fără cont nu au acces la nimic; rolul nu poate fi schimbat din site.
   update public.profiles set role = 'admin'
   where id = (select id from auth.users where email = 'adresa@exemplu.ro');
   ```
-- Parolă uitată (până la emailuri — butonul „Send password recovery” din panou nu merge fără serviciu de email):
-  autorul setează o parolă nouă și i-o comunică utilizatorului (un buton „Schimbă parola” în site vine în etapa 9):
+- Parolă uitată: din etapa 9a, utilizatorul folosește singur „Am uitat parola” (pagina de autentificare) și
+  „Schimbă parola” (Contul meu). Linkul din email duce la `/parola-noua?token_hash=…&type=recovery`; pagina îl verifică
+  (`verifyOtp`), deci merge și pe alt dispozitiv. Doar dacă emailurile nu merg, autorul poate seta o parolă temporară:
   ```sql
   update auth.users set encrypted_password = extensions.crypt('parola-temporara', extensions.gen_salt('bf'))
   where email = 'adresa@exemplu.ro';
@@ -112,7 +114,8 @@ fără cont nu au acces la nimic; rolul nu poate fi schimbat din site.
   notat aici și în `eustiu.md`.
 
 **Limite ale planului gratuit:** proiectul se pune pe **pauză după 7 zile fără activitate** (se repornește din panou,
-„Restore project”); emailurile incluse: doar 2 pe oră și doar către membrii echipei (de aceea sunt oprite).
+„Restore project”); emailurile incluse: doar 2 pe oră și doar către membrii echipei — de aceea emailurile pleacă prin
+Brevo (decizia 40, configurat în etapa 9a).
 
 ## 5. Google Cloud (autentificare cu Google)
 
@@ -151,7 +154,10 @@ Pe pagina Google apare „continue to vasyzjgdmhljmsfxcjgr.supabase.co”; pentr
 - Regulă: la o modificare mică se rulează doar testele acelui element; suita completă — la finalul etapei.
 - Conținutul din editor se simulează în teste (`useContentBackend()` în `helpers.mjs`): „serverul” e în memorie, deci
   testele editorului nu modifică conținutul real al site-ului. Regulile reale de acces se verifică separat, pe baza reală.
-- Ultimul rezultat: **79 trecute, 0 picate, 5 sărite** (09.12.2026, după etapa 7b).
+- Testele care ar trimite emailuri („Am uitat parola”, linkul din email) simulează serverul de conturi (`mockAuth()` în
+  `helpers.mjs`); schimbarea parolei se face de-adevăratelea, pe contul de test.
+- Unealta de test e Puppeteer 26: triplul clic (selectarea textului dintr-un câmp) se scrie `click({ count: 3 })`.
+- Ultimul rezultat: **87 trecute, 0 picate, 5 sărite** (10.12.2026, etapa 9a).
 - Limita Supabase de autentificări (~30 la 5 minute de pe aceeași adresă) poate face să pice un test cu cont la rulări
   repetate ale suitei complete; se poate mări din Authentication → Rate Limits.
 
@@ -159,10 +165,10 @@ Pe pagina Google apare „continue to vasyzjgdmhljmsfxcjgr.supabase.co”; pentr
 
 | Ce | Când | Detalii |
 |---|---|---|
-| **Serviciu de email** | etapa 9 | Necesar pentru confirmarea contului și resetarea parolei. Variante: Brevo (gratuit, ~300 emailuri/zi, de pe o adresă Gmail dedicată — pot ajunge în Spam) sau domeniu propriu (emailuri de la `noreply@…`, ajung în Inbox). Pași: contul la furnizor → Supabase → Authentication → SMTP Settings (custom SMTP) → repornit „Confirm email” → pagină „Am uitat parola” în site. |
-| Domeniu propriu (opțional) | etapa 9 | Ex. `eustiu.ro` (~10–15 €/an): adresa site-ului, emailuri care nu ajung în Spam și numele „Eu Știu!” pe pagina Google. Necesită actualizarea adreselor din secțiunile 4 și 5. |
-| React Router 7 | etapa 9 | Repară o vulnerabilitate moderată (open redirect); risc practic mic la noi. |
-| Criptarea completă a Planului („lacăt”) | etapa 9 | Planul criptat pe dispozitiv, înainte de trimitere (decizia 26). |
-| Testele automat pe GitHub | etapa 9 | Să ruleze la fiecare publicare (GitHub Actions). |
-| Conținutul în Supabase | etapa 7 | Lecții, scenarii și imagini, pentru editorul admin. |
-| Pagina de confidențialitate | cel târziu etapa 9 | Decizia 27: ce date se păstrează, unde (Uniunea Europeană), cine le vede, cum se șterg. Legată din subsol și de la înregistrare. Pe pagina Planului există deja „Cum îmi sunt protejate datele?”. |
+| **Serviciu de email** | etapa 9a | **Ales: Brevo** (gratuit, ~300 emailuri/zi, de pe o adresă Gmail dedicată — pot ajunge în Spam; decizia 40). Doar pentru „Am uitat parola”; „Confirm email” rămâne **oprit**. Pași: contul Brevo → Supabase → Authentication → SMTP Settings (custom SMTP) → șablonul „Reset password” → adresa paginii „Parolă nouă” la Redirect URLs. |
+| Domeniu propriu (opțional) | mai târziu | Ex. `eustiu.ro` (~10–15 €/an): adresa site-ului, emailuri care nu ajung în Spam și numele „Eu Știu!” pe pagina Google. Necesită actualizarea adreselor din secțiunile 4 și 5. |
+| ~~React Router 7~~ | ✅ etapa 9a | Făcut pe 10.12.2026 (pachetul `react-router` 7). Rămân doar 2 alerte moderate în `@tailwindcss/typography` (unealtă de build, nu ajunge pe site). |
+| Testele automat pe GitHub | etapa 9b | Să ruleze la fiecare publicare (GitHub Actions). |
+| ~~Pagina de confidențialitate~~ | ✅ etapa 9a | `/confidentialitate` (`PrivacyPage.tsx`). La orice serviciu nou care primește date (ex. alt furnizor de email), se actualizează lista de acolo și data de sus. |
+
+Scoase din listă: conținutul în Supabase (făcut în etapa 7) și criptarea Planului cu PIN („lacăt”, renunțat — decizia 39).

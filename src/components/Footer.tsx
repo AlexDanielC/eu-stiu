@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { DISCLAIMER_TEXT } from './Disclaimer';
 import { Logo } from './Logo';
 
@@ -22,7 +23,10 @@ export function Footer() {
             </a>{' '}
             a Departamentului pentru Situații de Urgență.
           </p>
-          <p className="mt-3 text-navy-300">© {new Date().getFullYear()} Eu Știu! · Proiect educațional UVT</p>
+          <p className="mt-3 text-navy-300">
+            © {new Date().getFullYear()} Eu Știu! · Proiect educațional UVT ·{' '}
+            <Link to="/confidentialitate" className="underline underline-offset-2 hover:text-accent-100">Confidențialitate</Link>
+          </p>
         </div>
       </div>
     </footer>

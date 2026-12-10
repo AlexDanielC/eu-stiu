@@ -325,6 +325,28 @@ export async function useContentBackend(session, { rows = [], admin = false } = 
   return state.rows;
 }
 
+/**
+ * Simulează un endpoint al serverului de conturi (ex. `recover` = emailul „Am uitat parola”, `verify` = linkul din
+ * email), ca testele să nu trimită emailuri reale. `handler(request)` întoarce `{ status, body }`; restul cererilor
+ * merg la serverul real. Întoarce lista cererilor primite (URL + corp).
+ */
+export async function mockAuth(session, endpoint, handler) {
+  const calls = [];
+  await session.page.setRequestInterception(true);
+  session.page.on('request', (request) => {
+    if (request.isInterceptResolutionHandled()) return;
+    const url = new URL(request.url());
+    if (request.method() !== 'OPTIONS' && url.pathname.endsWith(`/auth/v1/${endpoint}`)) {
+      calls.push({ url, body: JSON.parse(request.postData() || '{}') });
+      const { status = 200, body = {} } = handler(request);
+      void request.respond(json(body, status));
+      return;
+    }
+    void request.continue();
+  });
+  return calls;
+}
+
 /** Imaginea servită pentru orice imagine „încărcată” în teste (o ilustrație din proiect). */
 const TEST_IMAGE = readFileSync(new URL('../public/ilustratii/bucatarie-pericole.svg', import.meta.url));
 

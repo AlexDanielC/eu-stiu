@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import type { Category, Scenario, ScenarioAnswer } from '../types';
 import { AccountInvite } from '../components/AccountInvite';
 import { Breadcrumbs } from '../components/Breadcrumbs';

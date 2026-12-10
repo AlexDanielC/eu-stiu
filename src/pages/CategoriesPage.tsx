@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { CategoryGrid } from '../components/CategoryGrid';
+import { NotExpertsCard } from '../components/PrepNote';
 
 export function CategoriesPage() {
   return (
@@ -29,6 +30,7 @@ export function CategoriesPage() {
       <div className="mt-8">
         <CategoryGrid headingLevel={2} />
       </div>
+      <NotExpertsCard />
     </div>
   );
 }

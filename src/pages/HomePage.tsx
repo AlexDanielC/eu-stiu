@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
+import { PrepNote } from '../components/PrepNote';
 import { CategoryGrid } from '../components/CategoryGrid';
 import { HeroIllustration } from '../components/hero/HeroIllustration';
 
@@ -97,6 +98,8 @@ export function HomePage() {
           ))}
         </ul>
       </section>
+
+      <PrepNote variant="band" />
     </>
   );
 }

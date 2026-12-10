@@ -58,7 +58,7 @@ Ulterior: Autoapărare (doar prevenție), Orientare și supraviețuire.
 
 ## TECH STACK
 > Actualizat 04.12.2026 (etapa 5a). Detalii, versiuni și setări: `DEZVOLTARE.md`.
-- React 18 + Vite + TypeScript (strict), Tailwind CSS 4, React Router 6
+- React 18 + Vite + TypeScript (strict), Tailwind CSS 4, React Router 7 (din 10.12.2026; înainte 6)
 - Conținutul (lecții, scenarii): JSON în `src/data/` (până la etapa 7)
 - Conturi + datele utilizatorilor: **Supabase** (Auth cu email + parolă și Google; Postgres cu reguli RLS), server în UE;
   acces DOAR prin `src/repositories/*` și `services/authService.ts`
@@ -173,8 +173,8 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
     Adminul = coloana `role` din tabelul `profiles`, setată manual, verificată de regulile bazei (înlocuiește decizia 15).
 25. **Datele vechi din browser** (conturile de test, progresul) se șterg la prima vizită după actualizare.
 26. **Siguranța datelor:** reguli de acces în bază (RLS) — fiecare utilizator își vede doar datele lui; criptare standard
-    (pe drum și pe server). Datele din Plan (contacte, adrese, locații) sunt **confidențiale**. Criptarea completă
-    („lacăt”) → etapa 9.
+    (pe drum și pe server). Datele din Plan (contacte, adrese, locații) sunt **confidențiale**. ~~Criptarea completă
+    („lacăt”) → etapa 9.~~ → renunțat (decizia 39).
 27. **Planul utilizatorilor cu cont se salvează mereu online, în cont** (disponibil pe orice dispozitiv). Fără opțiunea
     „doar pe acest dispozitiv” (decizia autorului: prea complicat). Transparență: mesaj 🔒 lângă date + „Cum funcționează?”,
     cu limitele spuse cinstit; sugestia de a avea planul și pe hârtie. Date minime (fără nume de familie; la contact doar
@@ -206,10 +206,17 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 38. **Conținut exemplu (09.12.2026):** la cererea autorului, fiecare categorie are cel puțin o lecție și scenarii exemplu,
     scrise în proiect (`src/data`), care folosesc toate tipurile de blocuri și se pot recrea identic din editor
     (verificat cu regulile de publicare ale editorului). Insignele noi au numele alese de autor.
+39. **Fără „lacăt” (10.12.2026):** autorul a renunțat la criptarea Planului cu PIN. Rămâne protecția existentă: reguli
+    de acces (fiecare își vede doar datele lui) + criptare pe drum și pe server (decizia 26).
+40. **Emailurile (10.12.2026):** prin **Brevo** (gratuit, ~300/zi), de pe o adresă Gmail dedicată; mai târziu se poate
+    trece la un domeniu propriu. Șabloane în română, cu logo și buton portocaliu. **„Confirm email” rămâne oprit**
+    (decizia autorului): emailul servește doar la „Am uitat parola”.
+41. **Ordinea etapelor (10.12.2026):** întâi platforma (9a, 9b, 10), **conținutul (etapa 8) la final**, ca să fie scris
+    direct pe varianta finală a platformei.
 
 ## ROADMAP
-> Replanificat la 29.11.2026. „Etapele” nu sunt date fixe: termenul de predare nu e stabilit, autorul lucrează
-> cât poate, uneori mai multe etape odată. Etapele 1–2 sunt finalizate (vezi STARE PROIECT).
+> Replanificat la 29.11.2026 și la 10.12.2026 (decizia 41: conținutul la final). „Etapele” nu sunt date fixe: termenul
+> de predare nu e stabilit, autorul lucrează cât poate, uneori mai multe etape odată.
 
 | Etapa | Livrabil |
 |---|---|
@@ -221,14 +228,27 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 | 5b | ✅ Planul meu (ghid + panou, contacte, puncte de întâlnire cu hartă, rucsacul-trusă, Casa mea, memento, card de portofel) |
 | 6 | ✅ Dashboard (scor de pregătire, insigne, grafice) + căutare și filtre |
 | 7 | ✅ Editorul admin — **7a** (categorii cu insignă, scenarii, panou) · **7b** (lecții pe blocuri, imagini). Conținutul din proiect rămâne în fișiere; cel din editor stă în Supabase |
-| 8 | Conținut: restul categoriilor (scenarii + lecții) — fiecare categorie are deja câte un exemplu (7b) |
-| 9 | Teste, securitate (inclusiv React Router), accesibilitate, README final + emailuri (confirmare cont, resetare parolă; paginile „Am uitat parola” și „Schimbă parola”) + criptarea completă a Planului („lacăt”) |
-| Dacă rămâne timp | Blocuri extra, scenarii pe mai mulți pași, categorii noi (Autoapărare — doar prevenție, Orientare și supraviețuire) |
+| 9a | Securitate și conturi: React Router 7, „Am uitat parola” + „Parolă nouă”, „Schimbă parola”, pagina de confidențialitate, emailuri prin Brevo |
+| 9b | Calitate: testele automat pe GitHub, accesibilitate, README final |
+| 10 | Extra: blocuri noi, scenarii pe mai mulți pași, structura categoriilor noi (Autoapărare — doar prevenție, Orientare și supraviețuire) |
+| 8 (la final) | Conținut: lecții și scenarii reale în toate categoriile — pornind de la exemplele din 7b |
+| ~~„Lacăt”~~ | Renunțat (decizia 39) |
 
 ## STARE PROIECT (jurnal pe etape)
 > Secțiune actualizată pe parcursul și la finalul fiecărei etape. Agentul o citește întâi, ca să știe ce s-a făcut și ce urmează.
 
-### Unde am rămas (actualizat 09.12.2026)
+### Unde am rămas (actualizat 10.12.2026)
+- **10.12.2026: ordinea s-a schimbat** (decizia 41): 9a → 9b → 10 → conținutul (8) la final. „Lacătul” s-a scos
+  (decizia 39). **Etapa 9a: codul e gata, verificat de autor local** (React Router 7, „Am uitat parola”, „Parolă
+  nouă”, „Schimbă parola”, confidențialitate + surse + „te pregătește, nu te certifică”, meniul nou, bug-urile de pe
+  telefon, șablonul emailului). **NIMIC încă în commit** — toate modificările din 10.12.2026 sunt doar în folderul local.
+  **Oprit la Brevo (10.12.2026):** autorul nu a reușit să creeze contul Google dedicat (verificări de telefon eșuate).
+  **Data viitoare:** (1) Brevo — expeditorul NU trebuie să fie Gmail: orice adresă pe care autorul o poate deschide
+  (una existentă, Outlook.com etc.) merge; propune asta întâi; pașii: răspunsul din conversație, rezumați în
+  „Etapa 9a → Rămas de făcut”; (2) testul emailului real (local); (3) **suita completă de teste** (autorul a cerut-o
+  după Brevo); (4) commit + publicare; (5) întrebare deschisă: adresa de contact pe pagina de confidențialitate.
+  Posibil rămase în Supabase câteva conturi de test `test.…@exemplu.ro` (două rulări de teste oprite la jumătate) —
+  se șterg din Authentication → Users. Detalii: „Etapa 9a” (mai jos).
 - **Etapa 7b ✅ terminată (09.12.2026):** editorul de lecții (capitole, blocuri, imagini încărcate, puncte pe imagine) +
   conținut exemplu în toate categoriile (5 lecții și 9 scenarii noi, 4 insigne noi). Detalii: „Etapa 7b” (mai jos).
 - **Etapa 7a ✅ terminată (09.12.2026):** editorul admin — panoul `/admin`, editorul de categorii (insignă cu nume +
@@ -244,16 +264,17 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
   servicii externe și setările lor, comenzi, publicare, teste, ce mai e de configurat).
 - Online: https://alexdanielc.github.io/eu-stiu/ · cod: branch `Daniel-Chișea` (repo curs) + repo public `AlexDanielC/eu-stiu`.
 - Testele automate: 09.12.2026 (etapa 6) — 73 trecute; **09.12.2026 (etapa 7a) — 78 trecute, 0 picate, 5 sărite
-  intenționat** (desktop + telefon); **09.12.2026 (etapa 7b) — 79 trecute, 0 picate, 5 sărite**.
+  intenționat** (desktop + telefon); **09.12.2026 (etapa 7b) — 79 trecute, 0 picate, 5 sărite**; **10.12.2026 (etapa 9a) — 87 trecute, 0 picate, 5 sărite**.
 - **Clip „cum a evoluat site-ul”** (cerut de autor, 09.12.2026): la finalul fiecărei etape, capturi în
   `Documents\eu-stiu-clip\` (în afara repo-ului); la final, capturi refăcute din fiecare versiune din istoricul git.
-- **Următorul pas: Etapa 8 — conținut** (lecții și scenarii reale în toate categoriile, pornind de la exemple).
+- **Următorul pas: Etapa 9a — securitate și conturi** (în lucru), apoi 9b, 10 și la final conținutul (8).
 
 ### Cum reluăm data viitoare (pentru agent)
 1. Citește „Unde am rămas”, „Mod de lucru” și „De făcut / de verificat” de mai jos; pentru detalii tehnice, `DEZVOLTARE.md`.
-2. Spune-i autorului pe scurt unde am rămas și ce urmează, apoi pornește **Etapa 8 (conținut)**: întreabă întâi cum vrea
-   să lucrăm (cine scrie textele, câte lecții / scenarii pe categorie, ce surse). Conținutul exemplu din 7b e punctul de
-   plecare. **Regula de bază rămâne:** tot ce scrie agentul trebuie să poată fi creat identic, de la zero, din editor.
+2. Spune-i autorului pe scurt unde am rămas și ce urmează, apoi continuă etapa în lucru (vezi „Unde am rămas”).
+   La **Etapa 8 (conținut, ultima)**: întreabă întâi cum vrea să lucrăm (cine scrie textele, câte lecții / scenarii pe
+   categorie, ce surse). Conținutul exemplu din 7b e punctul de plecare. **Regula de bază rămâne:** tot ce scrie agentul
+   trebuie să poată fi creat identic, de la zero, din editor.
 3. Așteptările autorului pentru orice funcție nouă (vezi „Mod de lucru”): interactivă, cu efect „WOW”, nu „basic”;
    o variantă de test pentru vizitatorii fără cont, cu mesajul că salvarea cere cont (ca la Planul meu).
 4. Înainte de a scrie cod: arată planul etapei (decizii) și așteaptă confirmarea; după confirmare, notează-l aici.
@@ -273,8 +294,8 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 - Pe parcurs se notează în `eustiu.md` TOT: decizii, fiecare modificare, problemele găsite, întrebările pentru mai târziu.
 - La finalul etapei se testează totul, pe desktop și pe telefon (consola fără erori), înainte de predare.
 - **Testare proporțională (cerința autorului, 29.11.2026):** la o modificare mică a unui singur element se rulează doar testele
-  acelui element (`node tests/e2e.mjs "<cuvânt din numele testului>"`). Suita completă — doar la finalul unei etape, la o
-  schimbare mare sau la un bug care atinge mai multe părți ale site-ului.
+  acelui element (`node tests/e2e.mjs "<cuvânt din numele testului>"`). **Suita completă — o singură dată, la finalul
+  zilei, când autorul spune „atât pe azi”** (cerința autorului, 10.12.2026; înlocuiește regula „la finalul etapei”).
 - Verificare înainte de predare: `npm run build` + test vizual în Chrome (desktop și lățime de telefon) + consola fără erori.
 - Publicare: vezi „Etapa 2” (comanda `subtree push`); GitHub Actions construiește și publică automat în ~1 minut.
 - **Documentare la fiecare actualizare publicată:** intrare nouă, sus, în `CHANGELOG.md` (pe limba oricui); la orice
@@ -295,6 +316,8 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
   (aplicație Next.js) — se citesc cu Chrome (Puppeteer) la mărime de telefon.
 - **Verificare vizuală înainte de predare:** agentul parcurge funcția în Chrome (Puppeteer), pe desktop și pe telefon, cu
   capturi, și corectează ce nu arată bine înainte să i-o arate autorului (a prins probleme reale pe 04.12.2026).
+- **Serverul local îl pornește agentul** (`npm.cmd run dev`, în fundal), verifică paginile fără erori și îi dă autorului
+  linkurile; autorul nu mai rulează comenzi în terminal (cerința autorului, 10.12.2026).
 - **Autorul verifică local** (`http://localhost:5173/...`) după ce agentul termină, apoi confirmă commit-ul. „Fă-ți
   damblaua” / „fă totul” = agentul continuă singur până la capăt (inclusiv documentarea); commit-ul tot după confirmare.
 - **Servicii externe:** conturile și setările din panouri (Supabase, Google Cloud) le face autorul, ghidat de agent pas cu
@@ -343,13 +366,15 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 - **Serviciul de email** (confirmarea contului, „Am uitat parola”, „Schimbă parola”) — etapa 9; variante și pași în
   `DEZVOLTARE.md`, secțiunea 8. Până atunci, „Confirm email” rămâne OPRIT în Supabase.
 - **Domeniu propriu** (opțional, etapa 9): ar pune „Eu Știu!” în locul adresei Supabase pe pagina Google.
-- **„Lacătul”** (planul criptat pe dispozitiv, cu PIN) — etapa 9.
+- ~~**„Lacătul”** (planul criptat pe dispozitiv, cu PIN) — etapa 9.~~ → renunțat (decizia 39).
 - **Imaginile hărții** vin de la OpenStreetMap (gratuit, cu atribuire); la trafic mare ar trebui un furnizor dedicat.
 
 ### De rezolvat la etapa de securitate (etapa 9)
-- Lista completă a ce mai e de configurat (emailuri, domeniu, lacăt, testele pe GitHub, React Router 7): `DEZVOLTARE.md`,
-  secțiunea 8 · plus pagina de confidențialitate (decizia 27).
-- **`react-router-dom` 6.30 — vulnerabilitate moderată** (`npm audit`, GHSA-wrjc-x8rr-h8h6: open redirect prin backslash în
+- Lista completă a ce mai e de configurat (emailuri, domeniu, testele pe GitHub): `DEZVOLTARE.md`, secțiunea 8.
+- **Nuanța `navy-600` nu există** în paleta site-ului (are 50–500, 700–950), dar e folosită în ~18 locuri (`text-navy-600`, `bg-navy-600`):
+  textul ia culoarea de la părinte. De corectat la verificarea accesibilității (etapa 9b). Găsit pe 10.12.2026.
+- ✅ **Rezolvat 10.12.2026 (etapa 9a):** trecut la React Router 7; pagina de confidențialitate există.
+- ~~**`react-router-dom` 6.30 — vulnerabilitate moderată**~~ (`npm audit`, GHSA-wrjc-x8rr-h8h6: open redirect prin backslash în
   `<Link>` / `useNavigate`). Risc practic mic la noi: redirecționarea după autentificare vine din `location.state`
   (stare internă), nu din URL. Repararea cere trecerea la React Router 7 (schimbare majoră) — se face și se testează
   la review-ul de securitate. (A doua alertă, `postcss-selector-parser`, e doar în uneltele de build.)
@@ -787,6 +812,108 @@ mâine), deci e nevoie de bază de date online și conturi reale înainte de Pla
   propriu (etapa 9, împreună cu emailurile de confirmare / resetare).
 - Planul gratuit Supabase pune proiectul pe pauză după 7 zile fără activitate; se repornește din panou.
 - O salvare se poate pierde dacă tabul se închide în mai puțin de o secundă după un răspuns (risc mic).
+
+### Etapa 9a — cod gata (10.12.2026), în verificare: Securitate și conturi
+
+#### Decizii (planul confirmat de autor pe 10.12.2026)
+- **React Router 7** (repară GHSA-wrjc-x8rr-h8h6); suita completă de teste după trecere.
+- **„Am uitat parola”:** link pe pagina de autentificare → pagină cu adresa de email → animație „plicul pleacă” + sfatul
+  cu Spam. Același mesaj indiferent dacă adresa are cont (nu se poate afla cine are cont). Linkul din email → pagina
+  **„Alege o parolă nouă”** (indicator de putere, afișare parolă) → intri direct în cont.
+- **„Schimbă parola”** în Contul meu: parola actuală + cea nouă (indicator de putere). Conturile Google: mesaj că parola
+  se schimbă din contul Google.
+- **Pagina de confidențialitate** (`/confidentialitate`): întrebări + răspunsuri simple (ce date, unde — doar „Uniunea
+  Europeană”, cine le vede, cum se șterg), limitele spuse cinstit; legată din subsol și prin text cu link sub butonul
+  de înregistrare („Creând contul, ești de acord cu…”), fără bifă.
+- **Emailuri prin Brevo** (decizia 40): autorul face setările ghidat pas cu pas (Gmail dedicat, Brevo, SMTP în Supabase,
+  adresa paginii „Parolă nouă” la adresele permise); agentul scrie șablonul în română, cu logo și buton portocaliu.
+  „Confirm email” rămâne oprit. Ordinea: întâi codul + verificarea locală a autorului, apoi setările Brevo.
+- **Teste:** paginile noi, „Schimbă parola” cu un cont real de test, pagina de confidențialitate; primirea emailului o
+  verifică autorul. La final: build, suita completă, Chrome desktop + telefon, capturi pentru clip, documentele.
+
+#### Modificări (Etapa 9a) — 10.12.2026
+- **React Router 7:** pachetul `react-router` (în locul lui `react-router-dom` 6); importurile schimbate în tot `src/`,
+  scoase setările de compatibilitate (`future`) din `main.tsx`. `npm audit`: alerta de securitate a dispărut; rămân 2
+  moderate doar în `@tailwindcss/typography` (unealtă de build). Unealta de test: `puppeteer-core` 24 → 26 (avea alerte).
+- **Conturi (`authService.ts`):** `requestPasswordReset` (același răspuns pentru orice adresă; doar limita de emailuri și
+  lipsa internetului se spun), `verifyRecoveryLink` (`verifyOtp` cu `token_hash`, merge pe orice dispozitiv),
+  `setPassword`, `changePassword` (verifică întâi parola actuală). Mesaje noi: parolă identică, link expirat, sesiune
+  expirată, orice răspuns 429. `PublicUser.hasPassword` (false = cont doar cu Google). În `AuthContext`: `openRecoveryLink`.
+- **Pagini noi:** `/am-uitat-parola` (`ForgotPasswordPage.tsx`: adresa preluată din autentificare sau din cont, plicul
+  care pleacă → cutia poștală, sfaturi Spam / o oră / alt dispozitiv, „Trimite din nou” după 60 s, „Am greșit adresa”),
+  `/parola-noua` (`NewPasswordPage.tsx`: verifică linkul o singură dată, îl scoate din bara de adrese; fără link valid nu
+  arată formularul; la final bifă + confetti + „Mergi la contul meu”), `/confidentialitate` (`PrivacyPage.tsx`: 3 carduri
+  „Fără reclame / Nu dăm datele / Ștergi tot”, „Ce date am eu?” cu tab-uri Fără cont / Cont cu email / Cont cu Google,
+  9 întrebări deschise la clic). Rutele noi au și fișierele lor în `dist/` (`static-routes.mjs`).
+- **Componente noi:** `PasswordStrength.tsx` (bară în 4 segmente + sfat; parolele des folosite sunt „slabe” oricât de
+  lungi), `ChangePassword.tsx` (secțiunea „🔑 Parola” din Contul meu, `#parola`). Animații noi: `fly-away`, `land`.
+- **Legături:** „Am uitat parola” sub câmpul de parolă la autentificare; la înregistrare, text cu link spre
+  confidențialitate (și în nota de la Google); „Confidențialitate” în subsol.
+- **Corecturi de text:** caseta „Cum îmi sunt protejate datele?” (Planul meu) nu mai promite planul criptat pe telefon
+  (decizia 39); „Șterge contul” spune acum că se șterg și insignele și Planul (așa era deja în bază).
+- **Email:** șablonul `supabase/email/resetare-parola.html` (logo, buton portocaliu, „nu tu ai cerut?”, linkul de
+  rezervă) + `public/email/logo.png` (iconița logo-ului, 128 px, pentru aplicațiile de email care nu afișează SVG).
+- **Teste:** 4 noi — „Am uitat parola” (serverul simulat: adresa trimisă, adresa de întoarcere, mesajul neutru, limita
+  de emailuri), linkul din email (fără link / expirat / valid → parola chiar se schimbă), „Schimbă parola” (parola
+  actuală greșită, apoi schimbarea reală), confidențialitate (linkuri, tab-uri, „Uniunea Europeană”). Paginile noi
+  intră și în verificarea de accesibilitate. Rezultat: **87 trecute, 0 picate, 5 sărite** (desktop + telefon).
+
+#### Probleme găsite și rezolvate
+- Puppeteer 26 nu mai înțelege `click({ clickCount: 3 })` (selectarea textului dintr-un câmp) → `click({ count: 3 })`;
+  altfel textul nou se adăuga la cel vechi (picase și testul vechi „Cont”).
+- Pe telefon, adresa de email se rupea în mijloc („ana@exe / mplu.ro”) → se rupe doar dacă nu încape pe un rând.
+- `role="tabpanel"` pus direct pe listă strica lista pentru cititoarele de ecran → mutat pe un element care o cuprinde.
+- Supabase trimite codul erorii în `error_code` (nu `code`) la răspunsurile vechi → mesajele se bazează și pe statusul 429.
+- O rulare a suitei a lovit limita de autentificări Supabase; a doua rulare a trecut.
+
+#### Ajustări după verificarea autorului (10.12.2026)
+- „Am uitat parola” cu contul deschis trimitea la „Autentifică-te” (găsit de autor). Acum, în cont: textul spune că
+  rămâi în cont, sfatul despre Google dispare, „Ți-ai amintit? **Schimb-o din Contul meu**” duce la `/cont#parola`
+  (pagina coboară la secțiune și formularul e deja deschis), iar după trimitere „← Înapoi la Contul meu”. Testul
+  „Schimbă parola” verifică și acest drum.
+- Serverul local îl pornește de acum agentul (vezi „Mod de lucru”).
+
+#### Bug-uri găsite de autor pe telefon (10.12.2026) — rezolvate (variantele recomandate, alese de autor)
+- **„Găsește pericolele”:** îndemnul din mijlocul imaginii acoperea pericolele, iar atingerea care îl închidea era
+  numărată „Nu e aici”. Acum îndemnul stă într-o bandă jos pe imagine, dispare singur după 3 s, iar cât e afișat o
+  atingere pe lângă pericole doar îl închide (una pe un pericol îl și găsește). **Zone de atingere mai mari** decât
+  cercul desenat: pe ecran tactil de 1,4× raza (minim 28 px), cu mouse-ul 1,15× (minim 18 px); la două zone
+  suprapuse câștigă pericolul cel mai apropiat. Cercurile desenate și editorul nu se schimbă.
+- **„Capitolul următor”:** pagina derula înainte ca noul capitol să apară, așa că pe telefon se vedea întâi finalul
+  paginii. Acum, după afișare, pagina sare direct (fără animație) la începutul noului capitol (`LessonPage.tsx`).
+- **Meniul:** butoanele de cont ies în evidență — fără cont: „Autentificare” cu contur portocaliu + „Creează cont”
+  plin; cu cont: „👤 Contul meu” cu contur portocaliu + „Deconectează-te” (fost „Ieși”) cu contur roșiatic și iconiță
+  de ieșire. Pe telefon stau jos, despărțite printr-o linie. Meniul complet apare de la 1280 px (la 1024 px, cu
+  „Admin”, textele se rupeau pe două rânduri); sub această lățime, meniul cu buton.
+  **Ajustat la cererea autorului („prea stridente”, „gentle dar premium”, la alegerea agentului):** contur de 1 px,
+  semi-transparent, fundal ușor „de sticlă”; culoarea doar pe iconițe (👤 portocaliu, ieșire roz); „Creează cont”
+  rămâne singurul buton plin, cu degradeu fin și umbră discretă.
+- **Pagina de confidențialitate (cerut de autor):** secțiuni noi „📚 De unde vin informațiile” (Fii Pregătit / DSU,
+  IGSU, Poliția Română, Crucea Roșie Română, DNSC — sursele citate efectiv în lecții, cu linkuri + „«Eu Știu!» te
+  pregătește, nu te certifică”: scenariile nu înlocuiesc instruirea oficială) și „112 — În caz de urgență reală”
+  (siguranța ta întâi, sună la 112 — gratuit, din orice rețea, fără credit —, ce spui dispecerului, urmezi indicațiile
+  și RO-ALERT, SMS la 113 pentru persoanele cu deficiențe de auz sau de vorbire, fiipregatit.ro).
+- **„Te pregătește, nu te certifică” și în alte locuri (ales de autor):** bandă discretă pe pagina principală, sub
+  „Cum funcționează” (+ „De unde vin informațiile →”), și o notă în rezumatul rundei de scenarii
+  (`components/PrepNote.tsx`). Pe pagina **Categorii**, jos: cardul „Un proiect de informare, nu un serviciu de urgență”
+  („Nu suntem experți autorizați și nu ținem locul autorităților” + Din surse oficiale / Pentru pregătire / În
+  realitate). **Decizia autorului:** fără îndemnuri de tipul „sună la 112” și fără butoane de apel în afara paginii de
+  confidențialitate (risc de apel din greșeală; mesajul e că doar informăm, nu că suntem experți); pătratul „112” e
+  decorativ, iar cardul e albastru-închis, nu roșu. Secțiunile de la confidențialitate au adrese directe:
+  `/confidentialitate#surse`, `#urgenta`.
+- **Lecția Cutremurul:** „pot urma replici” explicat: „alte cutremure, de obicei mai slabe, care pot veni în
+  minutele, orele sau chiar zilele următoare și pot dărâma ce a fost deja slăbit” (data lecției: 10.12.2026).
+- **Teste:** „Găsește pericolele” verifică acum că atingerea care închide îndemnul nu e o greșeală și că o atingere
+  chiar în afara cercului perdelei o găsește; test nou pentru saltul la începutul capitolului.
+
+#### Rămas de făcut în 9a
+- **Brevo** (autorul, ghidat pas cu pas): o adresă de expeditor (nu neapărat Gmail — vezi „Unde am rămas”), contul
+  Brevo (Free), expeditorul confirmat (Senders → Add sender: „Eu Știu!”), cheia SMTP (SMTP & API → SMTP → Generate;
+  NU se trimite agentului), în Supabase Authentication → Emails → SMTP Settings: host `smtp-relay.brevo.com`, port
+  587, username = „Login” `…@smtp-brevo.com`, parola = cheia SMTP, sender name „Eu Știu!”, interval 60 s; apoi
+  Templates → Reset password: subiectul „Parolă nouă pentru contul tău „Eu Știu!”” + HTML-ul din
+  `supabase/email/resetare-parola.html`. Logo-ul din email apare doar după publicare (vine de pe site).
+- Verificarea autorului, local, apoi commit + publicare + emailul real.
 
 ### Etapa 7b — ✅ terminată (09.12.2026): Editorul de lecții, imagini, conținut exemplu
 

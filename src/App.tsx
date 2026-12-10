@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
 import { LoadingScreen } from './components/LoadingScreen';
 import { useAuth } from './hooks/useAuth';
@@ -27,6 +27,9 @@ const SearchPage = page('SearchPage', () => import('./pages/SearchPage'));
 const ScenarioEditorPage = page('ScenarioEditorPage', () => import('./pages/admin/ScenarioEditorPage'));
 const LessonEditorPage = page('LessonEditorPage', () => import('./pages/admin/LessonEditorPage'));
 const CategoryEditorPage = page('CategoryEditorPage', () => import('./pages/admin/CategoryEditorPage'));
+const ForgotPasswordPage = page('ForgotPasswordPage', () => import('./pages/ForgotPasswordPage'));
+const NewPasswordPage = page('NewPasswordPage', () => import('./pages/NewPasswordPage'));
+const PrivacyPage = page('PrivacyPage', () => import('./pages/PrivacyPage'));
 
 export function App() {
   const { ready } = useAuth();
@@ -45,6 +48,9 @@ export function App() {
         <Route path="exerseaza" element={<PracticePage />} />
         <Route path="autentificare" element={<LoginPage />} />
         <Route path="inregistrare" element={<RegisterPage />} />
+        <Route path="am-uitat-parola" element={<ForgotPasswordPage />} />
+        <Route path="parola-noua" element={<NewPasswordPage />} />
+        <Route path="confidentialitate" element={<PrivacyPage />} />
         <Route path="plan" element={<PlanPage />} />
         <Route path="progres" element={<ProgressPage />} />
         <Route path="cautare" element={<SearchPage />} />

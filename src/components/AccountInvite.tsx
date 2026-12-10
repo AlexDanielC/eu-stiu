@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 
 /** Invitație de creare a contului, pentru cine exersează fără cont. */
 export function AccountInvite({ compact = false }: { compact?: boolean }) {

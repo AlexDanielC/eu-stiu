@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DifficultyBadge } from '../components/DifficultyBadge';
 import { LessonCard } from '../components/LessonCard';

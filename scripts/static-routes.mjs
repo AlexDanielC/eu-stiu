@@ -25,7 +25,8 @@ const RESERVED_LESSON_SLUGS = ['exerseaza'];
 const clash = lessons.find((lesson) => RESERVED_LESSON_SLUGS.includes(lesson.slug));
 if (clash) throw new Error(`Lecția „${clash.title}” folosește un slug rezervat: ${clash.slug}`);
 
-const routes = ['categorii', 'autentificare', 'inregistrare', 'cont', 'admin', 'exerseaza', 'plan', 'progres', 'cautare'];
+const routes = ['categorii', 'autentificare', 'inregistrare', 'cont', 'admin', 'exerseaza', 'plan', 'progres', 'cautare',
+  'am-uitat-parola', 'parola-noua', 'confidentialitate'];
 for (const category of categories) {
   routes.push(`categorii/${category.slug}`, `categorii/${category.slug}/exerseaza`);
   for (const lesson of lessons.filter((item) => item.categoryId === category.id)) {

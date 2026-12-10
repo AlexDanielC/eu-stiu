@@ -10,6 +10,38 @@ folosește site-ul (sau ce contează pentru datele lui) — nu fiecare fișier m
 
 ---
 
+## 10.12.2026 — Parole și confidențialitate
+*Etapa 9a*
+
+**Nou**
+- **„Am uitat parola”:** de pe pagina de autentificare primești pe email un link și îți alegi o parolă nouă. Linkul
+  merge și pe alt dispozitiv (de exemplu, pe telefon).
+- **„Schimbă parola”** în Contul meu, cu parola actuală și cea nouă.
+- **Indicator de putere a parolei:** îți arată pe loc cât de sigură e parola nouă și ce o poate îmbunătăți.
+- **Pagina de confidențialitate** (legată din subsolul fiecărei pagini și de la înregistrare): ce date păstrăm, unde,
+  cine le vede și cum le ștergi, pe înțelesul oricui. Plus: **de unde vin informațiile** (sursele oficiale folosite în
+  lecții) și **ce faci într-o urgență reală**.
+- **„Eu Știu! te pregătește, nu te certifică”:** spus clar pe pagina principală, după fiecare rundă de scenarii și pe
+  pagina Categorii („Un proiect de informare, nu un serviciu de urgență”).
+
+**Schimbat**
+- „Șterge contul” spune acum complet ce se șterge: și insignele, și Planul meu.
+- **Meniul:** „Autentificare”, „Creează cont”, „Contul meu” și „Deconectează-te” (fost „Ieși”) sunt butoane care se văd
+  ușor; pe telefon stau jos în meniu, separate de restul.
+- Lecția despre cutremur explică acum ce sunt **replicile**.
+
+**Reparat**
+- **„Găsește pericolele”:** îndemnul nu mai acoperă imaginea, atingerea care îl închide nu mai e numărată ca greșeală,
+  iar obiectele se nimeresc mai ușor cu degetul.
+- **„Capitolul următor”** te duce la începutul noului capitol, nu la finalul paginii.
+
+**Siguranță**
+- Site-ul folosește o versiune nouă a componentei de navigare, care repară o problemă de securitate cunoscută.
+- „Am uitat parola” răspunde la fel pentru orice adresă, ca nimeni să nu poată afla cine are cont.
+- Linkul din email merge o singură dată, timp de o oră, și dispare din bara de adrese după ce e folosit.
+
+---
+
 ## 09.12.2026 — Editorul de lecții și conținut nou
 *Etapa 7b*
 
