@@ -241,12 +241,12 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 - **10.12.2026: ordinea s-a schimbat** (decizia 41): 9a → 9b → 10 → conținutul (8) la final. „Lacătul” s-a scos
   (decizia 39). **Etapa 9a: codul e gata, verificat de autor local** (React Router 7, „Am uitat parola”, „Parolă
   nouă”, „Schimbă parola”, confidențialitate + surse + „te pregătește, nu te certifică”, meniul nou, bug-urile de pe
-  telefon, șablonul emailului). **NIMIC încă în commit** — toate modificările din 10.12.2026 sunt doar în folderul local.
+  telefon, șablonul emailului). **Publicat pe site (commit 4e5741e, 10.12.2026)**, fără suita completă de teste rulată după ultimele modificări.
   **Oprit la Brevo (10.12.2026):** autorul nu a reușit să creeze contul Google dedicat (verificări de telefon eșuate).
   **Data viitoare:** (1) Brevo — expeditorul NU trebuie să fie Gmail: orice adresă pe care autorul o poate deschide
   (una existentă, Outlook.com etc.) merge; propune asta întâi; pașii: răspunsul din conversație, rezumați în
   „Etapa 9a → Rămas de făcut”; (2) testul emailului real (local); (3) **suita completă de teste** (autorul a cerut-o
-  după Brevo); (4) commit + publicare; (5) întrebare deschisă: adresa de contact pe pagina de confidențialitate.
+  după Brevo); (4) commit + publicare pentru ce se schimbă la Brevo; (5) întrebare deschisă: adresa de contact pe pagina de confidențialitate.
   Posibil rămase în Supabase câteva conturi de test `test.…@exemplu.ro` (două rulări de teste oprite la jumătate) —
   se șterg din Authentication → Users. Detalii: „Etapa 9a” (mai jos).
 - **Etapa 7b ✅ terminată (09.12.2026):** editorul de lecții (capitole, blocuri, imagini încărcate, puncte pe imagine) +
