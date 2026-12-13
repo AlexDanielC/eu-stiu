@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-labelledby="t">
+  <title id="t">Un singur prelungitor cu întrerupător, puține ștechere, cablul ordonat de-a lungul plintei; radiatorul direct în priza din perete</title>
+  <!-- Ilustrație Eu Știu! — „după”: aceeași cameră ca în prelungitor-inainte.svg -->
+
+  <!-- perete, plintă, podea -->
+  <rect width="800" height="500" fill="#eef3f9"/>
+  <rect y="360" width="800" height="140" fill="#d9c3a5"/>
+  <rect y="352" width="800" height="12" fill="#c7ae8c"/>
+  <g stroke="#c4a888" stroke-width="2"><line x1="0" y1="420" x2="800" y2="420"/><line x1="0" y1="470" x2="800" y2="470"/></g>
+
+  <!-- priza din perete (prelungitorul) -->
+  <rect x="90" y="250" width="70" height="70" rx="12" fill="#fff" stroke="#7c9fc9" stroke-width="3"/>
+  <circle cx="125" cy="285" r="20" fill="#eef3f9" stroke="#aec4e0" stroke-width="2"/>
+  <rect x="110" y="270" width="30" height="34" rx="8" fill="#0b223d"/>
+
+  <!-- a doua priză din perete, pentru radiator -->
+  <rect x="600" y="250" width="70" height="70" rx="12" fill="#fff" stroke="#7c9fc9" stroke-width="3"/>
+  <circle cx="635" cy="285" r="20" fill="#eef3f9" stroke="#aec4e0" stroke-width="2"/>
+  <rect x="620" y="270" width="30" height="34" rx="8" fill="#0b223d"/>
+
+  <!-- covor (fără cabluri pe sub el) -->
+  <rect x="300" y="400" width="300" height="80" rx="10" fill="#c2410c" opacity="0.85"/>
+  <g stroke="#fb923c" stroke-width="4" opacity="0.7"><line x1="320" y1="420" x2="580" y2="420"/><line x1="320" y1="460" x2="580" y2="460"/></g>
+
+  <!-- cablu ordonat de-a lungul plintei -->
+  <g fill="none" stroke="#0b223d" stroke-width="7" stroke-linecap="round">
+    <path d="M125 304 V 348 H 200"/>
+    <path d="M635 304 V 330 H 640"/>
+  </g>
+
+  <!-- un singur prelungitor, cu întrerupător -->
+  <rect x="200" y="330" width="190" height="36" rx="10" fill="#fff" stroke="#173c66" stroke-width="3"/>
+  <rect x="356" y="338" width="24" height="20" rx="4" fill="#059669"/>
+  <g fill="#0b223d">
+    <rect x="218" y="315" width="22" height="30" rx="5"/><rect x="258" y="315" width="22" height="30" rx="5"/>
+  </g>
+  <circle cx="308" cy="348" r="9" fill="#eef3f9" stroke="#aec4e0" stroke-width="2"/>
+
+  <!-- veioza și încărcătorul, pe prelungitor -->
+  <path d="M229 315 V 260 H 300 V 200" fill="none" stroke="#0b223d" stroke-width="5"/>
+  <path d="M270 160 h60 l-12 40 h-36 z" fill="#fdba74" stroke="#c2410c" stroke-width="3"/>
+  <rect x="296" y="200" width="8" height="40" fill="#173c66"/>
+  <rect x="270" y="240" width="60" height="10" rx="4" fill="#173c66"/>
+
+  <!-- radiatorul, direct în priza din perete -->
+  <rect x="660" y="200" width="120" height="150" rx="14" fill="#7c9fc9"/>
+  <g stroke="#2f5d93" stroke-width="5"><line x1="685" y1="215" x2="685" y2="335"/><line x1="710" y1="215" x2="710" y2="335"/><line x1="735" y1="215" x2="735" y2="335"/><line x1="760" y1="215" x2="760" y2="335"/></g>
+
+  <!-- bifă -->
+  <circle cx="470" cy="200" r="36" fill="#059669"/>
+  <path d="M452 200 l12 12 l24 -26" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -6,7 +6,9 @@
   --color-navy-100: #d6e2f0;
   --color-navy-200: #aec4e0;
   --color-navy-300: #7c9fc9;
+  --color-navy-400: #5a80b0;
   --color-navy-500: #2f5d93;
+  --color-navy-600: #234c7c;
   --color-navy-700: #173c66;
   --color-navy-800: #102f52;
   --color-navy-900: #0b223d;
@@ -14,6 +16,8 @@
 
   --color-accent-50: #fff4eb;
   --color-accent-100: #ffe4cc;
+  --color-accent-200: #fed7aa;
+  --color-accent-300: #fdba74;
   --color-accent-400: #fb923c;
   --color-accent-500: #f97316;
   --color-accent-600: #ea580c;
@@ -162,7 +166,8 @@ select,
   .reveal {
     transition: opacity 0.5s ease-out, transform 0.5s ease-out;
   }
-  .reveal:not(.is-visible) {
+  /* Cu tastatura, un bloc în care ajunge focusul se vede imediat (nu așteaptă să intre pe ecran). */
+  .reveal:not(.is-visible):not(:focus-within) {
     opacity: 0;
     transform: translateY(18px);
   }

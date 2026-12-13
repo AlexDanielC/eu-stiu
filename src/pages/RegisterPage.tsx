@@ -82,7 +82,7 @@ export function RegisterPage() {
             Contul tău se păstrează în siguranță online, așa că îl poți folosi de pe orice dispozitiv.
           </p>
           <label className="mt-3 flex items-start gap-3 text-sm text-navy-900">
-            <input type="checkbox" className="mt-0.5 h-5 w-5 accent-accent-600" checked={accepted}
+            <input type="checkbox" className="mt-0.5 h-6 w-6 shrink-0 accent-accent-600" checked={accepted}
               aria-invalid={errors.accepted ? true : undefined}
               onChange={(e) => { setAccepted(e.target.checked); setErrors((c) => ({ ...c, accepted: null })); }} />
             <span>Am citit și înțeleg mențiunea de mai sus.</span>

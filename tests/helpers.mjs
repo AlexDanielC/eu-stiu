@@ -174,8 +174,8 @@ export async function checkLayoutAndA11y(page) {
   await settle(page);
   await page.evaluate(AXE_SOURCE);
   const violations = await page.evaluate(async () => {
-    const result = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'best-practice'] });
-    return result.violations.map((v) => `${v.id} (${v.nodes.length}×): ${v.help}`);
+    const result = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] });
+    return result.violations.map((v) => `${v.id} (${v.nodes.length}×): ${v.help} — la ${v.nodes[0]?.target.join(' ')}`);
   });
   expect(violations.length === 0, `probleme de accesibilitate: ${violations.join('; ')}`);
 }

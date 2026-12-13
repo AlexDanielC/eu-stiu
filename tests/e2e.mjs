@@ -87,7 +87,7 @@ const TESTS = [
     });
     expect(order, '„Scenarii aleatorii” nu e înaintea categoriilor');
     const text = await bodyText(s.page);
-    expect(text.includes('5 scenarii · 2 lecții'), 'cardul Incendii nu arată „5 scenarii · 2 lecții”');
+    expect(text.includes('5 scenarii · 3 lecții'), 'cardul Incendii nu arată „5 scenarii · 3 lecții”');
     expect(text.includes('3 scenarii · 1 lecție'), 'cardul Cutremur nu arată „3 scenarii · 1 lecție”');
     expect(text.includes('Încă nu există conținut'), 'cardurile fără conținut nu arată „Încă nu există conținut”');
     await s.close();
@@ -389,7 +389,7 @@ const TESTS = [
     await s.go('/categorii/incendii-si-casa');
     expect((await bodyText(s.page)).includes('✓ Terminată'), 'cardul lecției nu arată „✓ Terminată”');
     await s.go('/categorii');
-    expect((await bodyText(s.page)).includes('1 din 2 lecții terminate'), 'cardul categoriei nu arată progresul');
+    expect((await bodyText(s.page)).includes('1 din 3 lecții terminate'), 'cardul categoriei nu arată progresul');
     await s.go('/cont');
     expect((await bodyText(s.page)).includes('✓ Ce faci dacă ia foc uleiul în tigaie'), '„Contul meu” nu arată lecția terminată');
     await s.close();
@@ -892,6 +892,71 @@ const TESTS = [
       const top = await s.page.evaluate(() => document.getElementById('capitol-curent')?.getBoundingClientRect().top);
       throw new Error(`după „Capitolul următor”, începutul capitolului e la ${Math.round(top)} px de sus`);
     });
+    await s.close();
+  }],
+
+  ['Lecție: blocurile noi — înainte / după, sortează, potrivește perechi, mini-scenariu — termină lecția', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    await s.go('/categorii/incendii-si-casa/prize-si-prelungitoare');
+    await s.page.waitForSelector('[data-block-type=compare]');
+    expect((await textOf(s.page, '[data-testid=lesson-progress]')).includes('0 din 3'), 'progresul nu pornește de la 0 din 3 (înainte / după nu contează)');
+
+    // Înainte / după: glisorul se mută cu tastatura și trăgând pe imagine.
+    const compare = '[data-block-type=compare]';
+    await s.page.focus(`${compare} input[type=range]`);
+    await s.page.keyboard.press('End');
+    expect(await s.page.$eval(`${compare} [data-compare-position]`, (el) => el.dataset.comparePosition) === '100', 'glisorul nu se mută cu tastatura');
+    const frame = await (await s.page.$(`${compare} [data-compare-position]`)).boundingBox();
+    await s.page.mouse.click(frame.x + frame.width * 0.25, frame.y + frame.height / 2);
+    const moved = Number(await s.page.$eval(`${compare} [data-compare-position]`, (el) => el.dataset.comparePosition));
+    expect(Math.abs(moved - 25) <= 2, `glisorul nu se mută la atingerea imaginii (e la ${moved})`);
+
+    // Sortează: un cartonaș pus greșit se întoarce în teanc; cele bune rămân.
+    const bins = [0, 0, 1, 1, 0, 1]; // coșurile corecte, în ordinea din lecție
+    const sortInto = async (item, bin) => {
+      await s.page.click(`[data-sort-item="${item}"]`);
+      await s.page.click(`[data-sort-bin="${bin}"]`);
+    };
+    await sortInto(0, 1); // greșit
+    for (let item = 1; item < bins.length; item += 1) await sortInto(item, bins[item]);
+    await checkLayoutAndA11y(s.page);
+    await clickText(s.page, /^Verifică$/);
+    await s.page.waitForSelector('[data-block-type=sort] [data-block-status=checked]');
+    expect((await bodyText(s.page)).includes('5 din 6 cartonașe sunt la locul lor'), 'verificarea sortării nu numără bine');
+    expect(await s.page.$('[data-sort-item="0"]'), 'cartonașul greșit nu s-a întors în teanc');
+    await sortInto(0, 0);
+    await clickText(s.page, /^Verifică$/);
+    await s.page.waitForSelector('[data-block-type=sort][data-done=true]');
+
+    // Potrivește perechi: două perechi schimbate între ele se desfac la verificare.
+    await nextChapter(s.page);
+    const link = async (left, right) => {
+      await s.page.click(`[data-match-left="${left}"]`);
+      await s.page.click(`[data-match-right="${right}"]`);
+    };
+    await link(0, 1);
+    await link(1, 0);
+    await link(2, 2);
+    await link(3, 3);
+    await checkLayoutAndA11y(s.page);
+    await clickText(s.page, /Verifică perechile/);
+    await s.page.waitForSelector('[data-block-type=match] [data-block-status=checked]');
+    expect((await bodyText(s.page)).includes('2 din 4 perechi sunt corecte'), 'verificarea perechilor nu numără bine');
+    await link(0, 0);
+    await link(1, 1);
+    await clickText(s.page, /Verifică perechile/);
+    await s.page.waitForSelector('[data-block-type=match][data-done=true]');
+
+    // Mini-scenariu: o alegere greșită arată și varianta bună.
+    await s.page.click('[data-choice="0"]');
+    await s.page.waitForSelector('[data-block-type=choice][data-done=true]');
+    const text = await bodyText(s.page);
+    expect(text.includes('Nu e cea mai bună alegere') && text.includes('Varianta bună:'), 'mini-scenariul nu arată varianta bună după o greșeală');
+    expect(await s.page.$eval('[data-choice="1"]', (el) => el.disabled), 'după alegere, variantele se mai pot schimba');
+    await s.page.waitForFunction(() => document.body.innerText.includes('Ai terminat lecția!'));
+    expect((await textOf(s.page, '[data-testid=lesson-progress]')).includes('3 din 3'), 'progresul nu ajunge la 3 din 3');
+    await checkLayoutAndA11y(s.page);
+    expect(s.errors.length === 0, `erori în consolă: ${s.errors.join(' | ')}`);
     await s.close();
   }],
 
@@ -1402,6 +1467,54 @@ const TESTS = [
       await s.page.waitForFunction(() => document.body.innerText.includes('Ai terminat lecția'));
     });
     expect(s.errors.length === 0, `erori: ${s.errors.join(' | ')}`);
+    await s.close();
+  }],
+
+  ['Editor: blocurile noi (perechi, sortează, înainte / după, mini-scenariu) se creează din editor și apar în previzualizare', async ({ browser, url, viewport, name }) => {
+    const s = await openPage(browser, url, viewport);
+    s.page.on('dialog', (dialog) => void dialog.accept());
+    await useContentBackend(s, { admin: true });
+    await registerUser(s);
+    await s.go('/admin?tab=lectii');
+    await clickText(s.page, /\+ Lecție nouă/);
+    await s.page.waitForSelector('#camp-chapters-0-title');
+
+    // Sortează: coșul corect al fiecărui cartonaș se alege din coșurile scrise mai sus.
+    await addBlock(s.page, 'sort');
+    const sort = '[data-testid=bloc-editor][data-block-type=sort]';
+    await s.page.type(`${sort} [id$=-instruction]`, 'Unde pui fiecare lucru?');
+    await s.page.type(`${sort} [id$=-bins]`, 'Sigur');
+    await s.page.type(`${sort} [id$=-bins-1]`, 'Periculos');
+    const choices = await s.page.$$eval(`${sort} select[id$=-items-0-bin] option`, (els) => els.map((el) => el.textContent));
+    expect(choices.join('|') === 'A. Sigur|B. Periculos', `coșurile nu apar la alegerea coșului corect: ${choices.join('|')}`);
+    for (const [index, text, bin] of [[0, 'Capac pe tigaie', '0'], [1, 'Apă pe ulei', '1'], [2, 'Stingător', '0'], [3, 'Spray lângă foc', '1']]) {
+      await s.page.type(`${sort} [id$=-items-${index}-text]`, text);
+      await s.page.select(`${sort} select[id$=-items-${index}-bin]`, bin);
+    }
+    await s.page.type(`${sort} [id$=-explanation]`, 'Apa și spray-ul aprind și mai tare.');
+
+    // Mini-scenariu: variante cu „varianta bună” bifată.
+    await addBlock(s.page, 'choice');
+    const choice = '[data-testid=bloc-editor][data-block-type=choice]';
+    await s.page.type(`${choice} [id$=-situation]`, 'Uleiul din tigaie ia foc.');
+    await s.page.type(`${choice} [id$=-options-0-text]`, 'Pun capacul');
+    await s.page.type(`${choice} [id$=-options-0-feedback]`, 'Focul se stinge.');
+    await s.page.type(`${choice} [id$=-options-1-text]`, 'Torn apă');
+    await s.page.type(`${choice} [id$=-options-1-feedback]`, 'Flacăra explodează.');
+    await s.page.type(`${choice} [id$=-explanation]`, 'Fără aer, focul se stinge.');
+
+    // Potrivește perechi și Înainte / după: formularele lor se generează din definiția blocului.
+    await addBlock(s.page, 'match');
+    expect((await s.page.$$('[data-testid=bloc-editor][data-block-type=match] [id$=-left]')).length === 3, 'blocul nou de perechi nu pornește cu 3 perechi');
+    await addBlock(s.page, 'compare');
+    expect(await s.page.$('[data-testid=bloc-editor][data-block-type=compare] [id$=-beforeLabel]'), 'formularul „Înainte / după” lipsește');
+
+    if (name === 'telefon') await clickText(s.page, /Previzualizare/);
+    await s.page.waitForFunction(() => {
+      const preview = document.querySelector('[data-testid=previzualizare-lectie]');
+      return preview?.querySelector('[data-block-type=sort]') && preview.querySelector('[data-block-type=choice]');
+    });
+    await checkLayoutAndA11y(s.page);
     await s.close();
   }],
 

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-labelledby="t">
+  <title id="t">Prelungitoare legate unul de altul, pline de ștechere, cu cabluri încâlcite sub covor</title>
+  <!-- Ilustrație Eu Știu! — „înainte”: aceeași cameră ca în prelungitor-dupa.svg -->
+
+  <!-- perete, plintă, podea -->
+  <rect width="800" height="500" fill="#eef3f9"/>
+  <rect y="360" width="800" height="140" fill="#d9c3a5"/>
+  <rect y="352" width="800" height="12" fill="#c7ae8c"/>
+  <g stroke="#c4a888" stroke-width="2"><line x1="0" y1="420" x2="800" y2="420"/><line x1="0" y1="470" x2="800" y2="470"/></g>
+
+  <!-- priza din perete -->
+  <rect x="90" y="250" width="70" height="70" rx="12" fill="#fff" stroke="#7c9fc9" stroke-width="3"/>
+  <circle cx="125" cy="285" r="20" fill="#eef3f9" stroke="#aec4e0" stroke-width="2"/>
+  <rect x="110" y="270" width="30" height="34" rx="8" fill="#0b223d"/>
+
+  <!-- covor (cablul trece pe sub el) -->
+  <rect x="300" y="400" width="300" height="80" rx="10" fill="#c2410c" opacity="0.85"/>
+  <g stroke="#fb923c" stroke-width="4" opacity="0.7"><line x1="320" y1="420" x2="580" y2="420"/><line x1="320" y1="460" x2="580" y2="460"/></g>
+
+  <!-- cabluri încâlcite -->
+  <g fill="none" stroke="#0b223d" stroke-width="7" stroke-linecap="round">
+    <path d="M125 304 C 125 380, 200 330, 240 390 S 290 440, 320 430"/>
+    <path d="M580 430 C 620 430, 600 380, 640 380"/>
+    <path d="M250 380 C 300 360, 260 330, 330 340 S 380 390, 420 372"/>
+    <path d="M470 372 C 520 330, 560 400, 600 360 S 660 330, 700 340"/>
+  </g>
+
+  <!-- prelungitorul 1, plin -->
+  <rect x="200" y="365" width="190" height="36" rx="10" fill="#fff" stroke="#173c66" stroke-width="3"/>
+  <g fill="#0b223d">
+    <rect x="215" y="350" width="22" height="30" rx="5"/><rect x="250" y="346" width="22" height="34" rx="5"/>
+    <rect x="285" y="350" width="22" height="30" rx="5"/><rect x="320" y="346" width="22" height="34" rx="5"/>
+    <rect x="355" y="350" width="22" height="30" rx="5"/>
+  </g>
+  <!-- prelungitorul 2, legat în primul -->
+  <rect x="420" y="355" width="190" height="36" rx="10" fill="#fff" stroke="#173c66" stroke-width="3"/>
+  <g fill="#0b223d">
+    <rect x="435" y="340" width="22" height="30" rx="5"/><rect x="470" y="336" width="22" height="34" rx="5"/>
+    <rect x="505" y="340" width="22" height="30" rx="5"/><rect x="540" y="336" width="22" height="34" rx="5"/>
+    <rect x="575" y="340" width="22" height="30" rx="5"/>
+  </g>
+
+  <!-- radiator electric și fierbător, conectate la prelungitor -->
+  <rect x="640" y="200" width="120" height="150" rx="14" fill="#7c9fc9"/>
+  <g stroke="#2f5d93" stroke-width="5"><line x1="665" y1="215" x2="665" y2="335"/><line x1="690" y1="215" x2="690" y2="335"/><line x1="715" y1="215" x2="715" y2="335"/><line x1="740" y1="215" x2="740" y2="335"/></g>
+  <path d="M420 250 h70 l-8 70 h-54 z" fill="#aec4e0" stroke="#2f5d93" stroke-width="3"/>
+  <rect x="416" y="240" width="78" height="14" rx="6" fill="#2f5d93"/>
+
+  <!-- căldură și scântei -->
+  <g fill="#f97316">
+    <path d="M300 325 l10 -22 l6 14 l10 -20 l-4 30 z"/>
+    <path d="M520 310 l10 -22 l6 14 l10 -20 l-4 30 z"/>
+  </g>
+  <g stroke="#ea580c" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8">
+    <path d="M230 330 q8 -12 0 -24 q-8 -12 0 -24"/><path d="M370 330 q8 -12 0 -24 q-8 -12 0 -24"/>
+  </g>
+</svg>

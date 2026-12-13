@@ -213,6 +213,13 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
     (decizia autorului): emailul servește doar la „Am uitat parola”.
 41. **Ordinea etapelor (10.12.2026):** întâi platforma (9a, 9b, 10), **conținutul (etapa 8) la final**, ca să fie scris
     direct pe varianta finală a platformei.
+42. **Etapa 10 (14.12.2026), împărțită:** **10a** — 4 blocuri noi: „Potrivește perechi” (`match`), „Sortează în
+    categorii” (`sort`), „Înainte / după” cu glisor (`compare`, neinteractiv — nu contează la terminare) și
+    „Mini-scenariu” în lecție (`choice`, fără cronometru); **10b** — scenarii **ramificate** (alegerea duce la situații
+    diferite, scorul ține cont de tot drumul); **10c** — categoriile noi (Autoapărare — doar prevenție; Orientare și
+    supraviețuire) **vizibile, cu „În curând”**, fără lecții încă. Totul se poate crea și din editor.
+43. **Etapa 11 (cerută 14.12.2026), după 10:** verificare completă de securitate + verificare legală (GDPR, termeni,
+    disclaimer-e, stocarea în browser, surse, imagini).
 
 ## ROADMAP
 > Replanificat la 29.11.2026 și la 10.12.2026 (decizia 41: conținutul la final). „Etapele” nu sunt date fixe: termenul
@@ -229,15 +236,29 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 | 6 | ✅ Dashboard (scor de pregătire, insigne, grafice) + căutare și filtre |
 | 7 | ✅ Editorul admin — **7a** (categorii cu insignă, scenarii, panou) · **7b** (lecții pe blocuri, imagini). Conținutul din proiect rămâne în fișiere; cel din editor stă în Supabase |
 | 9a | Securitate și conturi: React Router 7, „Am uitat parola” + „Parolă nouă”, „Schimbă parola”, pagina de confidențialitate, emailuri prin Brevo |
-| 9b | Calitate: testele automat pe GitHub, accesibilitate, README final |
-| 10 | Extra: blocuri noi, scenarii pe mai mulți pași, structura categoriilor noi (Autoapărare — doar prevenție, Orientare și supraviețuire) |
+| 9b | ✅ Calitate: testele automat pe GitHub, accesibilitate, README final |
+| 10 | Extra (decizia 42): **10a ✅** 4 blocuri noi · **10b** scenarii ramificate · **10c** categoriile noi (Autoapărare — doar prevenție, Orientare și supraviețuire) vizibile cu „În curând” |
+| 11 (cerut 14.12.2026) | **Verificare completă de securitate** a site-ului (cont, RLS, linkuri din email, editor, imagini, chei, dependențe) + **verificare legală** (GDPR: informare, temei, drepturi, contact; termeni de utilizare; disclaimer-ele; cookie-uri / stocare locală; conținut și surse; imaginile) — ce mai trebuie precizat și unde |
 | 8 (la final) | Conținut: lecții și scenarii reale în toate categoriile — pornind de la exemplele din 7b |
 | ~~„Lacăt”~~ | Renunțat (decizia 39) |
 
 ## STARE PROIECT (jurnal pe etape)
 > Secțiune actualizată pe parcursul și la finalul fiecărei etape. Agentul o citește întâi, ca să știe ce s-a făcut și ce urmează.
 
-### Unde am rămas (actualizat 14.12.2026)
+### Unde am rămas (actualizat 14.12.2026, seara)
+- **Data viitoare: etapa 10b** — scenarii **ramificate** (alegerea duce la situații diferite, uneori te poți redresa;
+  scorul ține cont de tot drumul; timp pe pas; editor pentru ramuri; teste). Apoi **10c** (Autoapărare — doar
+  prevenție; Orientare și supraviețuire: vizibile pe Categorii cu „În curând”, fără lecții, cu insignă), apoi **11**
+  (securitate completă + verificare legală, vezi ROADMAP). **Conținutul (8) chiar la final**, înainte de deadline.
+- **Conținutul (14.12.2026):** autorul face un curs cu ChatGPT despre **prim ajutor** și **incendii** și va aduce
+  extrase din cursuri + exemple, ca agentul să înțeleagă stilul și direcția. **Atenție:** SCOPE v1 exclude
+  tratamentul medical / primul ajutor (doar „sună la 112” + trimitere la cursuri acreditate) — de discutat cu autorul
+  când aduce materialul (o categorie nouă de prim ajutor ar schimba decizia din SCOPE).
+- **Commit-uri săptămânale** până la deadline (autorul): lucrul se publică treptat.
+- **Etapa 9b ✅ terminată (14.12.2026):** testele rulează pe GitHub înainte de publicare (site-ul se publică doar dacă
+  trec), accesibilitate WCAG 2.1/2.2 + tastatură, culorile lipsă (`navy-400/600`, `accent-200/300`) definite,
+  README final cu cerințele cursului. **Etapa 10a ✅ (14.12.2026):** blocurile `match`, `sort`, `compare`, `choice` +
+  lecția-exemplu „Prize și prelungitoare”. Detalii: „Etapa 9b” și „Etapa 10a” (mai jos).
 - **10.12.2026: ordinea s-a schimbat** (decizia 41): 9a → 9b → 10 → conținutul (8) la final. „Lacătul” s-a scos
   (decizia 39).
 - **Etapa 9a ✅ terminată (14.12.2026):** React Router 7, „Am uitat parola”, „Parolă nouă”, „Schimbă parola”,
@@ -811,7 +832,32 @@ mâine), deci e nevoie de bază de date online și conturi reale înainte de Pla
 - Planul gratuit Supabase pune proiectul pe pauză după 7 zile fără activitate; se repornește din panou.
 - O salvare se poate pierde dacă tabul se închide în mai puțin de o secundă după un răspuns (risc mic).
 
-### Etapa 9a — cod gata (10.12.2026), în verificare: Securitate și conturi
+### Etapa 10a — ✅ terminată (14.12.2026): 4 blocuri noi
+- **Potrivește perechi** (`match`, `src/blocks/match/`): 3–6 perechi; atingi stânga, apoi dreapta (amestecată, niciodată
+  în ordinea corectă); culoare + număr pe pereche; la verificare cele greșite se desfac; după 2 greșeli „Arată perechile”.
+- **Sortează în categorii** (`sort`, `src/blocks/sort/`): 2–3 coșuri, 4–10 cartonașe; atingi cartonașul, apoi coșul;
+  cele greșite se întorc în teanc. În editor, „Coșul corect” se alege din coșurile blocului (`optionIndex` caută acum
+  lista și în bloc, nu doar în element — `BlockForm.tsx`).
+- **Înainte / după** (`compare`, `src/blocks/compare/`): două imagini suprapuse, glisor pe imagine + bară `range`
+  (tastatură); **neinteractiv** (nu contează la terminare).
+- **Mini-scenariu** (`choice`, `src/blocks/choice/`): o situație, 2–4 variante (exact una bună) cu consecință, „De ce?”;
+  o singură alegere; la greșeală arată și varianta bună.
+- Lecția-exemplu **„Prize și prelungitoare”** (Incendii, `src/data/lessons/prize-si-prelungitoare.json`) cu toate patru;
+  ilustrațiile `public/ilustratii/prelungitor-inainte.svg` / `-dupa.svg`. Căutarea indexează textul blocurilor noi.
+- Reparat: în editorul de lecții, „+ Capitol” stătea în `tablist` (axe: aria-required-children).
+- Teste: „Lecție: blocurile noi …”, „Editor: blocurile noi …”; numărătorile Incendii actualizate (3 lecții).
+  `checkLayoutAndA11y` spune acum și elementul cu problema.
+
+### Etapa 9b — ✅ terminată (14.12.2026): Calitate
+- `.github/workflows/deploy.yml`: job `test` (Chrome de pe runner, `CHROME_PATH`, fonturi emoji, TZ București) între
+  build și deploy — site-ul se publică doar dacă trec toate testele. Prima rulare: la publicarea din 14.12.2026.
+- Accesibilitate: axe cu `wcag21a/aa` + `wcag22aa`; audit de tastatură (15 pagini × 2) — reparate: blocurile ascunse
+  până la scroll primesc focus (`.reveal:focus-within`), fără `autoFocus` pe butonul de start al Planului, căsuțe de
+  bifat de 24 px. Căutarea păstrează intenționat focusul în câmpul de căutare.
+- Culorile nedefinite (`navy-400`, `navy-600`, `accent-200`, `accent-300`) — definite în `src/index.css`.
+- `Readme.md` final (cerințele cursului → implementare + fișiere, etapele, lucrul cu AI), capturi în `docs/capturi/`.
+
+### Etapa 9a — ✅ terminată (14.12.2026): Securitate și conturi
 
 #### Decizii (planul confirmat de autor pe 10.12.2026)
 - **React Router 7** (repară GHSA-wrjc-x8rr-h8h6); suita completă de teste după trecere.

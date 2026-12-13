@@ -10,6 +10,19 @@ folosește site-ul (sau ce contează pentru datele lui) — nu fiecare fișier m
 
 ---
 
+## 14.12.2026 — Exerciții noi în lecții
+*Etapele 9b și 10a*
+
+**Nou**
+- **4 tipuri noi de exerciții în lecții:** „Potrivește perechi”, „Sortează în categorii”, „Înainte / după” (cu un
+  glisor între două imagini) și „Mini-scenariu” (un „Ce ai face?” fără cronometru). Se pot crea și din editor.
+- **Lecție nouă la Incendii:** „Prize și prelungitoare”, cu toate exercițiile noi.
+
+**Schimbat**
+- Site-ul se folosește mai ușor doar cu tastatura, iar câteva texte au acum culoarea corectă (mai ușor de citit).
+- Căsuțele de bifat sunt mai mari.
+- Fiecare actualizare a site-ului e verificată automat de teste înainte să fie publicată.
+
 ## 14.12.2026 — Emailuri și ștergerea datelor
 *Etapa 9a*
 

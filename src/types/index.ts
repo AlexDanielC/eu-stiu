@@ -110,7 +110,67 @@ export interface AnnotatedBlock {
   points: AnnotationPoint[];
 }
 
-export type Block = TextBlock | KeyPointsBlock | QuizBlock | OrderBlock | TrueFalseBlock | HazardsBlock | AnnotatedBlock;
+export interface MatchPair {
+  left: string;
+  right: string;
+}
+
+/** „Potrivește perechi”: fiecare element din stânga are perechea lui din dreapta (amestecată pe ecran). */
+export interface MatchBlock {
+  id: string;
+  type: 'match';
+  instruction: string;
+  pairs: MatchPair[];
+  explanation: string;
+}
+
+export interface SortItem {
+  text: string;
+  /** Indexul coșului corect, din `bins`. */
+  bin: number;
+}
+
+/** „Sortează în categorii”: cartonașele se pun în 2–3 coșuri. */
+export interface SortBlock {
+  id: string;
+  type: 'sort';
+  instruction: string;
+  bins: string[];
+  items: SortItem[];
+  explanation: string;
+}
+
+/** „Înainte / după”: două imagini suprapuse, cu un glisor între ele. */
+export interface CompareBlock {
+  id: string;
+  type: 'compare';
+  title?: string;
+  before: string;
+  beforeAlt: string;
+  beforeLabel: string;
+  after: string;
+  afterAlt: string;
+  afterLabel: string;
+  caption: string;
+}
+
+export interface ChoiceOption {
+  text: string;
+  isCorrect: boolean;
+  feedback: string;
+}
+
+/** „Mini-scenariu”: un „Ce ai face?” direct în lecție, fără cronometru. */
+export interface ChoiceBlock {
+  id: string;
+  type: 'choice';
+  situation: string;
+  options: ChoiceOption[];
+  explanation: string;
+}
+
+export type Block = TextBlock | KeyPointsBlock | QuizBlock | OrderBlock | TrueFalseBlock | HazardsBlock | AnnotatedBlock
+  | MatchBlock | SortBlock | CompareBlock | ChoiceBlock;
 export type BlockType = Block['type'];
 
 export interface Chapter {

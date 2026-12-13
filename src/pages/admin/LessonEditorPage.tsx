@@ -199,7 +199,8 @@ export function LessonEditorPage() {
               Utilizatorul parcurge lecția capitol cu capitol. Lecția e terminată când toate blocurile interactive sunt rezolvate.
             </p>
             {issueFor(issues, 'chapters') && <p id={fieldId('chapters')} tabIndex={-1} className="mt-2 text-sm font-medium text-rose-700">{issueFor(issues, 'chapters')}</p>}
-            <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Capitolele lecției">
+            <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+            <div className="flex gap-2" role="tablist" aria-label="Capitolele lecției">
               {item.chapters.map((entry, index) => (
                 <button key={index} type="button" role="tab" aria-selected={index === chapterIndex} onClick={() => { setChapterIndex(index); setOpenBlock(null); }}
                   data-testid="tab-capitol"
@@ -210,6 +211,7 @@ export function LessonEditorPage() {
                   <span className="ml-1 font-normal text-navy-500">({entry.blocks.length})</span>
                 </button>
               ))}
+            </div>
               {!readOnly && item.chapters.length < LESSON_LIMITS.chapters.max && (
                 <button type="button" onClick={addChapter} className="shrink-0 rounded-xl border border-dashed border-navy-300 px-3 py-2 text-sm font-semibold text-navy-800 hover:bg-navy-50">
                   + Capitol

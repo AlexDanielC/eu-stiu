@@ -1,9 +1,13 @@
 import type { Block, BlockType } from '../types';
 import { annotatedBlock } from './annotated/AnnotatedBlock';
+import { choiceBlock } from './choice/ChoiceBlock';
+import { compareBlock } from './compare/CompareBlock';
 import { hazardsBlock } from './hazards/HazardsBlock';
 import { keyPointsBlock } from './keyPoints/KeyPointsBlock';
+import { matchBlock } from './match/MatchBlock';
 import { orderBlock } from './order/OrderBlock';
 import { quizBlock } from './quiz/QuizBlock';
+import { sortBlock } from './sort/SortBlock';
 import { textBlock } from './text/TextBlock';
 import { trueFalseBlock } from './trueFalse/TrueFalseBlock';
 import type { BlockDefinition, BlockRegistry } from './types';
@@ -21,6 +25,10 @@ export const BLOCKS: BlockRegistry = {
   trueFalse: trueFalseBlock,
   hazards: hazardsBlock,
   annotated: annotatedBlock,
+  match: matchBlock,
+  sort: sortBlock,
+  compare: compareBlock,
+  choice: choiceBlock,
 };
 
 export function definitionOf<T extends Block>(block: T): BlockDefinition<T> {

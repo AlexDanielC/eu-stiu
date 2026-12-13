@@ -101,7 +101,9 @@ function FieldInput({ field, value, onChange, item, block, id, disabled }: Field
         </div>
       );
     case 'optionIndex': {
-      const options = (item[field.optionsFrom ?? 'options'] as string[] | undefined) ?? [];
+      const key = field.optionsFrom ?? 'options';
+      // Lista variantelor: din același element (ex. variantele unei întrebări) sau din bloc (ex. coșurile).
+      const options = ((item[key] ?? block[key]) as string[] | undefined) ?? [];
       return (
         <div>
           <Label id={id} field={field} />

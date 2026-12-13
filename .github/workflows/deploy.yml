@@ -1,5 +1,8 @@
 name: Publicare pe GitHub Pages
 
+# La fiecare actualizare: se construiește site-ul, rulează toate testele (tests/e2e.mjs) și, DOAR dacă trec,
+# site-ul se publică. Dacă un test pică, site-ul publicat rămâne cel de dinainte, iar pe GitHub apare ❌.
+
 on:
   push:
     branches: [main]
@@ -30,8 +33,29 @@ jobs:
         with:
           path: dist
 
-  deploy:
+  test:
     needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TZ: Europe/Bucharest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Fonturile emoji, ca paginile să arate (și să se măsoare) ca pe un calculator obișnuit.
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-color-emoji
+      # Testele rulează pe site-ul construit (dist/), cu Google Chrome deja instalat pe serverul GitHub.
+      - run: npm run build
+      - run: node tests/e2e.mjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+
+  deploy:
+    needs: [build, test]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

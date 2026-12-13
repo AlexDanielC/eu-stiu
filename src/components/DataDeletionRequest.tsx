@@ -80,7 +80,7 @@ export function DataDeletionRequest() {
                 {errors.email && <p id="stergere-email-eroare" className="mt-1 font-medium text-rose-700">{errors.email}</p>}
               </div>
               <label className="flex cursor-pointer items-start gap-3">
-                <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-rose-700" checked={understood}
+                <input type="checkbox" className="mt-0.5 h-6 w-6 shrink-0 accent-rose-700" checked={understood}
                   aria-describedby={errors.understood ? 'stergere-confirmare-eroare' : undefined}
                   onChange={(e) => { setUnderstood(e.target.checked); setErrors((c) => ({ ...c, understood: null })); }} />
                 <span>Înțeleg că se vor șterge definitiv contul, progresul, insignele și Planul meu.</span>

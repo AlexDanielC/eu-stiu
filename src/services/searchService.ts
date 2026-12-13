@@ -73,6 +73,10 @@ function blockText(block: Block): string[] {
     case 'trueFalse': return [block.instruction, ...block.cards.flatMap((card) => [card.statement, card.explanation])];
     case 'hazards': return [block.instruction, ...block.hazards.flatMap((hazard) => [hazard.title, hazard.explanation])];
     case 'annotated': return [block.title ?? '', ...block.points.flatMap((point) => [point.title, point.text])];
+    case 'match': return [block.instruction, ...block.pairs.flatMap((pair) => [pair.left, pair.right]), block.explanation];
+    case 'sort': return [block.instruction, ...block.bins, ...block.items.map((item) => item.text), block.explanation];
+    case 'compare': return [block.title ?? '', block.beforeLabel, block.afterLabel, block.caption];
+    case 'choice': return [block.situation, ...block.options.flatMap((option) => [option.text, option.feedback]), block.explanation];
     default: return [];
   }
 }

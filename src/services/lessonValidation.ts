@@ -76,7 +76,7 @@ export function lessonPublishIssues(lesson: Lesson, content: EditorContent): Iss
     });
   });
   if (lesson.chapters.length > 0 && interactive === 0) {
-    issues.push({ field: 'chapters', message: 'Adaugă cel puțin un bloc interactiv (quiz, ordonează pașii, adevărat / fals, găsește pericolele), ca lecția să se poată termina.' });
+    issues.push({ field: 'chapters', message: 'Adaugă cel puțin un bloc interactiv (quiz, ordonează pașii, adevărat / fals, găsește pericolele, potrivește perechi, sortează, mini-scenariu), ca lecția să se poată termina.' });
   }
   issues.push(...sourceIssues(lesson.sources, true));
   return issues;

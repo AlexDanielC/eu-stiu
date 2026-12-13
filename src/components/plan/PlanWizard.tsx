@@ -39,7 +39,7 @@ function Intro({ onStart }: { onStart: () => void }) {
           În câteva minute ai pe cine să suni, unde să vă întâlniți, ce e în rucsac și unde sunt robinetele din casă.
           Totul într-un card pe care îl poți ține în portofel.
         </p>
-        <button type="button" onClick={onStart} autoFocus
+        <button type="button" onClick={onStart}
           className="mt-8 rounded-2xl bg-accent-500 px-8 py-4 text-lg font-bold text-navy-950 shadow-lg hover:bg-accent-400 motion-safe:animate-bounce-in">
           Începe planul →
         </button>
@@ -61,7 +61,7 @@ function Stepper({ current, onGo }: { current: number; onGo: (index: number) => 
           <li key={step.id}>
             <button type="button" onClick={() => onGo(index)} aria-current={index === current ? 'step' : undefined}
               className={`flex w-full flex-col items-center gap-1 rounded-xl py-1.5 text-xs font-semibold transition ${
-                index === current ? 'text-navy-900' : index < current ? 'text-emerald-700' : 'text-navy-400'}`}>
+                index === current ? 'text-navy-900' : index < current ? 'text-emerald-700' : 'text-navy-500'}`}>
               <span className={`grid h-9 w-9 place-items-center rounded-full text-base transition ${
                 index === current ? 'bg-accent-500 shadow-md motion-safe:scale-110' : index < current ? 'bg-emerald-100' : 'bg-navy-50'}`}>
                 {index < current ? '✓' : step.icon}

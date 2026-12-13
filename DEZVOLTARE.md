@@ -160,7 +160,7 @@ Pe pagina Google apare „continue to vasyzjgdmhljmsfxcjgr.supabase.co”; pentr
 - Testele care ar trimite emailuri („Am uitat parola”, linkul din email) simulează serverul de conturi (`mockAuth()` în
   `helpers.mjs`); schimbarea parolei se face de-adevăratelea, pe contul de test.
 - Unealta de test e Puppeteer 26: triplul clic (selectarea textului dintr-un câmp) se scrie `click({ count: 3 })`.
-- Ultimul rezultat: **87 trecute, 0 picate, 5 sărite** (10.12.2026, etapa 9a).
+- Ultimul rezultat: **95 trecute, 0 picate, 5 sărite** (14.12.2026, etapa 10a), local; pe GitHub rulează la fiecare publicare.
 - Limita Supabase de autentificări (~30 la 5 minute de pe aceeași adresă) poate face să pice un test cu cont la rulări
   repetate ale suitei complete; se poate mări din Authentication → Rate Limits.
 

@@ -1,0 +1,102 @@
+{
+  "id": "lesson-prize-prelungitoare",
+  "categoryId": "cat-incendii",
+  "slug": "prize-si-prelungitoare",
+  "title": "Prize și prelungitoare",
+  "summary": "Cum folosești prelungitoarele fără să supraîncarci priza, ce aparate merg direct în perete și ce faci dacă un aparat electric ia foc.",
+  "difficulty": "usor",
+  "durationMin": 6,
+  "tags": ["prelungitor", "priză", "electricitate", "prevenție"],
+  "chapters": [
+    {
+      "title": "Prelungitorul corect",
+      "blocks": [
+        {
+          "id": "prize-c1-intro",
+          "type": "text",
+          "variant": "normal",
+          "body": "Multe incendii din locuințe pornesc de la instalația electrică: prize supraîncărcate, prelungitoare legate unul de altul sau cabluri strivite. Vestea bună: aproape toate se pot preveni cu câteva obiceiuri simple."
+        },
+        {
+          "id": "prize-c1-inainte-dupa",
+          "type": "compare",
+          "title": "Aceeași cameră, două obiceiuri",
+          "before": "ilustratii/prelungitor-inainte.svg",
+          "beforeAlt": "Prelungitoare legate unul de altul, pline de ștechere, cu cabluri încâlcite sub covor și un radiator legat la prelungitor.",
+          "beforeLabel": "Periculos",
+          "after": "ilustratii/prelungitor-dupa.svg",
+          "afterAlt": "Un singur prelungitor cu întrerupător, puține ștechere, cablul pe lângă plintă; radiatorul e direct în priza din perete.",
+          "afterLabel": "Sigur",
+          "caption": "Trage glisorul și compară: un singur prelungitor (nu legat de altul), aparatele puternice direct în priza din perete, cablurile la vedere, nu sub covor."
+        },
+        {
+          "id": "prize-c1-sortare",
+          "type": "sort",
+          "instruction": "Aparatul acesta merge în prelungitor sau direct în priza din perete?",
+          "bins": ["Merge în prelungitor", "Direct în priza din perete"],
+          "items": [
+            { "text": "Încărcătorul de telefon", "bin": 0 },
+            { "text": "Veioza", "bin": 0 },
+            { "text": "Radiatorul electric", "bin": 1 },
+            { "text": "Fierbătorul", "bin": 1 },
+            { "text": "Routerul", "bin": 0 },
+            { "text": "Uscătorul de păr", "bin": 1 }
+          ],
+          "explanation": "Aparatele care încălzesc (radiator, fierbător, uscător, aragaz electric) consumă mult curent: legate la prelungitor, îl pot supraîncălzi. Ele merg direct în priza din perete; în prelungitor rămân aparatele mici."
+        }
+      ]
+    },
+    {
+      "title": "Semne de pericol",
+      "blocks": [
+        {
+          "id": "prize-c2-perechi",
+          "type": "match",
+          "instruction": "Potrivește fiecare semn cu ce înseamnă.",
+          "pairs": [
+            { "left": "Ștecherul e fierbinte", "right": "Priza sau aparatul e supraîncărcat" },
+            { "left": "Miros de plastic ars", "right": "Izolația unui cablu se topește" },
+            { "left": "Siguranța sare des", "right": "Circuitul are prea multe aparate" },
+            { "left": "Cablu turtit sub mobilă", "right": "Firele din interior se pot rupe și încălzi" }
+          ],
+          "explanation": "Toate sunt semne că ceva se încălzește prea tare. Scoate aparatul din priză (dacă poți în siguranță) și cere părerea unui electrician autorizat."
+        },
+        {
+          "id": "prize-c2-mini-scenariu",
+          "type": "choice",
+          "situation": "Fierbătorul din bucătărie scoate fum și o flacără mică iese de la bază. E încă în priză.",
+          "options": [
+            { "text": "Arunc o cană cu apă peste el", "isCorrect": false, "feedback": "Apa conduce curentul: te poți electrocuta, iar focul electric nu se stinge cu apă." },
+            { "text": "Opresc curentul de la tablou (sau scot ștecherul, dacă se poate în siguranță), apoi folosesc stingătorul", "isCorrect": true, "feedback": "Fără curent, focul nu mai e întreținut, iar stingătorul cu pulbere sau CO₂ e potrivit pentru aparate electrice." },
+            { "text": "Îl duc repede la chiuvetă", "isCorrect": false, "feedback": "Îl atingi cât e sub tensiune și în flăcări: te poți arde sau electrocuta, iar focul se poate întinde pe drum." }
+          ],
+          "explanation": "La un aparat electric în flăcări, întâi tai curentul, apoi stingi cu stingătorul (nu cu apă). Dacă focul nu se stinge în câteva secunde, ieși, închide ușa și sună la 112."
+        },
+        {
+          "id": "prize-c2-retine",
+          "type": "keyPoints",
+          "points": [
+            "Un singur prelungitor, niciodată legat de altul.",
+            "Aparatele care încălzesc merg direct în priza din perete.",
+            "Cablurile stau la vedere, nu sub covor sau mobilă.",
+            "Ștecher fierbinte sau miros de plastic ars = scoate aparatul din priză.",
+            "Focul electric nu se stinge cu apă: întâi tai curentul."
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Fii Pregătit — recomandări în caz de incendiu",
+      "url": "https://fiipregatit.ro/",
+      "publisher": "Departamentul pentru Situații de Urgență (DSU)"
+    },
+    {
+      "title": "Inspectoratul General pentru Situații de Urgență",
+      "url": "https://www.igsu.ro/",
+      "publisher": "IGSU"
+    }
+  ],
+  "updatedAt": "2026-12-14"
+}

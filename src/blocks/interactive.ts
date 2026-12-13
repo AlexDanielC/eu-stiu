@@ -14,6 +14,10 @@ export const INTERACTIVE_TYPES: Record<BlockType, boolean> = {
   trueFalse: true,
   hazards: true,
   annotated: false,
+  match: true,
+  sort: true,
+  compare: false,
+  choice: true,
 };
 
 /** Id-urile blocurilor interactive dintr-o lecție (cele care contează la terminare). */
