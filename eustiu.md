@@ -237,18 +237,16 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
 ## STARE PROIECT (jurnal pe etape)
 > Secțiune actualizată pe parcursul și la finalul fiecărei etape. Agentul o citește întâi, ca să știe ce s-a făcut și ce urmează.
 
-### Unde am rămas (actualizat 10.12.2026)
+### Unde am rămas (actualizat 14.12.2026)
 - **10.12.2026: ordinea s-a schimbat** (decizia 41): 9a → 9b → 10 → conținutul (8) la final. „Lacătul” s-a scos
-  (decizia 39). **Etapa 9a: codul e gata, verificat de autor local** (React Router 7, „Am uitat parola”, „Parolă
-  nouă”, „Schimbă parola”, confidențialitate + surse + „te pregătește, nu te certifică”, meniul nou, bug-urile de pe
-  telefon, șablonul emailului). **Publicat pe site (commit 4e5741e, 10.12.2026)**, fără suita completă de teste rulată după ultimele modificări.
-  **Oprit la Brevo (10.12.2026):** autorul nu a reușit să creeze contul Google dedicat (verificări de telefon eșuate).
-  **Data viitoare:** (1) Brevo — expeditorul NU trebuie să fie Gmail: orice adresă pe care autorul o poate deschide
-  (una existentă, Outlook.com etc.) merge; propune asta întâi; pașii: răspunsul din conversație, rezumați în
-  „Etapa 9a → Rămas de făcut”; (2) testul emailului real (local); (3) **suita completă de teste** (autorul a cerut-o
-  după Brevo); (4) commit + publicare pentru ce se schimbă la Brevo; (5) întrebare deschisă: adresa de contact pe pagina de confidențialitate.
-  Posibil rămase în Supabase câteva conturi de test `test.…@exemplu.ro` (două rulări de teste oprite la jumătate) —
-  se șterg din Authentication → Users. Detalii: „Etapa 9a” (mai jos).
+  (decizia 39).
+- **Etapa 9a ✅ terminată (14.12.2026):** React Router 7, „Am uitat parola”, „Parolă nouă”, „Schimbă parola”,
+  confidențialitate + surse + „te pregătește, nu te certifică”, meniul nou, bug-urile de pe telefon, emailurile prin
+  Brevo (resetare, „Parola a fost schimbată”, confirmarea ștergerii), contactul și „Cere ștergerea datelor”. Codul din
+  10.12 e publicat (commit 4e5741e); cel din 14.12 e în commit, se publică la finalul zilei, după suita completă.
+  Posibil rămase în Supabase câteva conturi de test `test.…@exemplu.ro` (rulări de teste oprite la jumătate pe
+  10.12) — se șterg din Authentication → Users. Detalii: „Etapa 9a” (mai jos).
+- **Următorul pas: Etapa 9b** — testele automat pe GitHub, accesibilitate (întâi `navy-600`), README final.
 - **Etapa 7b ✅ terminată (09.12.2026):** editorul de lecții (capitole, blocuri, imagini încărcate, puncte pe imagine) +
   conținut exemplu în toate categoriile (5 lecții și 9 scenarii noi, 4 insigne noi). Detalii: „Etapa 7b” (mai jos).
 - **Etapa 7a ✅ terminată (09.12.2026):** editorul admin — panoul `/admin`, editorul de categorii (insignă cu nume +
@@ -267,7 +265,7 @@ lecțiile terminate și completitudinea Planului de urgență. Formula se stabil
   intenționat** (desktop + telefon); **09.12.2026 (etapa 7b) — 79 trecute, 0 picate, 5 sărite**; **10.12.2026 (etapa 9a) — 87 trecute, 0 picate, 5 sărite**.
 - **Clip „cum a evoluat site-ul”** (cerut de autor, 09.12.2026): la finalul fiecărei etape, capturi în
   `Documents\eu-stiu-clip\` (în afara repo-ului); la final, capturi refăcute din fiecare versiune din istoricul git.
-- **Următorul pas: Etapa 9a — securitate și conturi** (în lucru), apoi 9b, 10 și la final conținutul (8).
+- **Următorul pas: Etapa 9b — calitate**, apoi 10 și la final conținutul (8).
 
 ### Cum reluăm data viitoare (pentru agent)
 1. Citește „Unde am rămas”, „Mod de lucru” și „De făcut / de verificat” de mai jos; pentru detalii tehnice, `DEZVOLTARE.md`.
@@ -906,14 +904,29 @@ mâine), deci e nevoie de bază de date online și conturi reale înainte de Pla
 - **Teste:** „Găsește pericolele” verifică acum că atingerea care închide îndemnul nu e o greșeală și că o atingere
   chiar în afara cercului perdelei o găsește; test nou pentru saltul la începutul capitolului.
 
-#### Rămas de făcut în 9a
-- **Brevo** (autorul, ghidat pas cu pas): o adresă de expeditor (nu neapărat Gmail — vezi „Unde am rămas”), contul
-  Brevo (Free), expeditorul confirmat (Senders → Add sender: „Eu Știu!”), cheia SMTP (SMTP & API → SMTP → Generate;
-  NU se trimite agentului), în Supabase Authentication → Emails → SMTP Settings: host `smtp-relay.brevo.com`, port
-  587, username = „Login” `…@smtp-brevo.com`, parola = cheia SMTP, sender name „Eu Știu!”, interval 60 s; apoi
-  Templates → Reset password: subiectul „Parolă nouă pentru contul tău „Eu Știu!”” + HTML-ul din
-  `supabase/email/resetare-parola.html`. Logo-ul din email apare doar după publicare (vine de pe site).
-- Verificarea autorului, local, apoi commit + publicare + emailul real.
+#### Brevo și emailurile (14.12.2026)
+- **Brevo Free** (300 emailuri/zi), expeditorul `contact.eustiu@gmail.com` (adresa de contact a proiectului, publică).
+  Brevo **rescrie expeditorul** în `contact.eustiu@<cont>.brevosend.com` (regulile Gmail pentru adrese @gmail.com):
+  poza de profil Google nu apare lângă nume; răspunsurile ajung tot la contact.eustiu@gmail.com. Gmail arată
+  „Dezabonează-te” (antet adăugat de Brevo). Domeniu propriu (ex. `eustiu.ro`) = varianta de mai târziu, dacă
+  proiectul continuă (decizia autorului: rămânem așa).
+- Supabase → Authentication → Emails: **SMTP** `smtp-relay.brevo.com:587` (login + cheia SMTP doar în Supabase),
+  interval 60 s; șabloane (toate în `supabase/email/`, același stil, cu logo):
+  - **Reset password** ← `resetare-parola.html` (fără fraza cu 112, la cererea autorului);
+  - **Security notifications → Password changed** ← `parola-schimbata.html` (anunț după orice schimbare de parolă);
+  - **Magic link** ← `confirmare-stergere.html` — site-ul folosește linkul magic DOAR pentru confirmarea ștergerii.
+- Linkurile din emailuri duc pe site-ul de pe care s-a făcut cererea (pe localhost → localhost).
+- Logo pentru conturi/profil: `Documents/eu-stiu-logo/` (1024 px, în afara proiectului).
+
+#### Contact și „Cere ștergerea datelor” (14.12.2026)
+- Finalul paginii de confidențialitate (`#stergere`, discret): adresa de contact + panoul „Cere ștergerea datelor”
+  (`src/components/DataDeletionRequest.tsx`): email + bifa „Înțeleg…” → `signInWithOtp` cu `shouldCreateUser: false`
+  și linkul spre `/stergere-date`; mesaj neutru pentru orice adresă (nu se află cine are cont).
+- **De ce nu șterge direct după adresă:** oricine ar putea șterge contul altcuiva. Linkul din email dovedește că adresa
+  e a ta; pagina `/stergere-date` (`DataDeletionPage.tsx`) verifică linkul (`verifyOtp` tip `email`), cere încă o bifă
+  și apoi șterge cu `delete_own_account`. Fără link valid nu șterge nimic.
+- Teste: „Ștergerea datelor: …” (cerere, link, ștergere reală, contul nu mai există). `mockAuth` folosește acum
+  priorități (mai multe pe aceeași pagină); `registerUser` întoarce `account.deleted` pentru testele care șterg singure.
 
 ### Etapa 7b — ✅ terminată (09.12.2026): Editorul de lecții, imagini, conținut exemplu
 

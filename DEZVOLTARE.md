@@ -66,7 +66,10 @@ Testarea site-ului publicat (PowerShell): `$env:E2E_URL="https://alexdanielc.git
 | Cheia publishable | `sb_publishable_…` (publică prin natura ei) | `src/config.ts` |
 | Regiune | Uniunea Europeană (la creare se alege „Europa”) | — |
 | Confirm email | **oprit** (decizia 40: emailul servește doar la „Am uitat parola”) | Authentication → Sign In / Providers → Email |
-| Șablonul „Reset password” | subiect + conținutul din `supabase/email/resetare-parola.html` (de pus în etapa 9a) | Authentication → Emails → Reset password |
+| SMTP (Brevo) | `smtp-relay.brevo.com`, port 587, login + cheia SMTP din Brevo (doar în Supabase), expeditor „Eu Știu!” `contact.eustiu@gmail.com`, interval 60 s | Authentication → Emails → SMTP Settings |
+| Șablonul „Reset password” | subiect + `supabase/email/resetare-parola.html` | Authentication → Emails → Templates |
+| Anunțul „Password changed” | activat; subiect + `supabase/email/parola-schimbata.html` | Authentication → Emails → Security notifications |
+| Șablonul „Magic link” | folosit doar pentru confirmarea ștergerii datelor; subiect + `supabase/email/confirmare-stergere.html` | Authentication → Emails → Templates |
 | Site URL | `https://alexdanielc.github.io/eu-stiu/` | Authentication → URL Configuration |
 | Redirect URLs | `https://alexdanielc.github.io/eu-stiu/**`, `http://localhost:5173/**` | Authentication → URL Configuration |
 | Google | activat (Client ID + Client secret din Google Cloud) | Authentication → Sign In / Providers → Google |
@@ -165,7 +168,7 @@ Pe pagina Google apare „continue to vasyzjgdmhljmsfxcjgr.supabase.co”; pentr
 
 | Ce | Când | Detalii |
 |---|---|---|
-| **Serviciu de email** | etapa 9a | **Ales: Brevo** (gratuit, ~300 emailuri/zi, de pe o adresă Gmail dedicată — pot ajunge în Spam; decizia 40). Doar pentru „Am uitat parola”; „Confirm email” rămâne **oprit**. Pași: contul Brevo → Supabase → Authentication → SMTP Settings (custom SMTP) → șablonul „Reset password” → adresa paginii „Parolă nouă” la Redirect URLs. |
+| **Serviciu de email** | etapa 9a | **Brevo ✅ configurat (14.12.2026)** (gratuit, 300 emailuri/zi; expeditorul apare ca `…@brevosend.com`, rescris de Brevo; decizia 40). Pentru „Am uitat parola”, „Parola a fost schimbată” și confirmarea ștergerii datelor; „Confirm email” rămâne **oprit**. Pași: contul Brevo → Supabase → Authentication → SMTP Settings (custom SMTP) → șablonul „Reset password” → adresa paginii „Parolă nouă” la Redirect URLs. |
 | Domeniu propriu (opțional) | mai târziu | Ex. `eustiu.ro` (~10–15 €/an): adresa site-ului, emailuri care nu ajung în Spam și numele „Eu Știu!” pe pagina Google. Necesită actualizarea adreselor din secțiunile 4 și 5. |
 | ~~React Router 7~~ | ✅ etapa 9a | Făcut pe 10.12.2026 (pachetul `react-router` 7). Rămân doar 2 alerte moderate în `@tailwindcss/typography` (unealtă de build, nu ajunge pe site). |
 | Testele automat pe GitHub | etapa 9b | Să ruleze la fiecare publicare (GitHub Actions). |

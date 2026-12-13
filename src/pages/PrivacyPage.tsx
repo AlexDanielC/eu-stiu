@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import { DataDeletionRequest } from '../components/DataDeletionRequest';
 import { useScrollToHash } from '../hooks/useScrollToHash';
 
 /** Data ultimei actualizări a textului (se schimbă la orice modificare a paginii). */
-const UPDATED = '10 decembrie 2026';
+const UPDATED = '14 decembrie 2026';
 
 type Mode = 'guest' | 'account' | 'google';
 
@@ -61,7 +62,7 @@ const QUESTIONS: Question[] = [
   { icon: '⏳', question: 'Cât timp le păstrați?',
     answer: <>Cât timp ai cont. Când îl ștergi, se șterg imediat și definitiv contul, progresul, insignele și planul. Datele de test (fără cont) rămân în browser până le ștergi tu (de exemplu, ștergând istoricul și datele browserului). Serverele păstrează pentru scurt timp jurnale tehnice (de exemplu, autentificările), pentru securitate.</> },
   { icon: '✋', question: 'Ce drepturi am?',
-    answer: <>Să vezi datele tale (sunt toate în <Link to="/cont" className="font-semibold text-accent-700 hover:underline">Contul meu</Link>, <Link to="/progres" className="font-semibold text-accent-700 hover:underline">Progresul meu</Link> și <Link to="/plan" className="font-semibold text-accent-700 hover:underline">Planul meu</Link>), să le modifici și să le ștergi oricând: planul cu „Șterge tot planul”, iar totul odată cu „Șterge contul și toate datele”, jos în Contul meu.</> },
+    answer: <>Să vezi datele tale (sunt toate în <Link to="/cont" className="font-semibold text-accent-700 hover:underline">Contul meu</Link>, <Link to="/progres" className="font-semibold text-accent-700 hover:underline">Progresul meu</Link> și <Link to="/plan" className="font-semibold text-accent-700 hover:underline">Planul meu</Link>), să le modifici și să le ștergi oricând: planul cu „Șterge tot planul”, iar totul odată cu „Șterge contul și toate datele”, jos în Contul meu. Nu mai poți intra în cont? Folosește „Cere ștergerea datelor”, la <a href="#stergere" className="font-semibold text-accent-700 hover:underline">finalul paginii</a>.</> },
   { icon: '🎓', question: 'Cine face „Eu Știu!”?',
     answer: <>E un proiect educațional, realizat la Universitatea de Vest din Timișoara. Nu e un serviciu oficial de urgență: în caz de urgență sună la <strong>112</strong>.</> },
 ];
@@ -216,6 +217,8 @@ export function PrivacyPage() {
       <p className="mt-10 rounded-2xl bg-accent-50 p-4 text-sm text-navy-900">
         <span aria-hidden="true">📄 </span>Dacă schimbăm ceva la felul în care folosim datele, actualizăm pagina asta și data de sus.
       </p>
+
+      <DataDeletionRequest />
     </div>
   );
 }

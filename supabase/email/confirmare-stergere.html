@@ -1,0 +1,82 @@
+<!--
+  Șablonul emailului „Cere ștergerea datelor” (Supabase → Authentication → Emails → Templates → Magic link).
+  Site-ul folosește linkul magic DOAR pentru confirmarea ștergerii datelor (pagina de confidențialitate).
+  Subiect: Confirmă ștergerea datelor din contul „Eu Știu!”
+  Linkul duce la /stergere-date, care îl verifică și mai cere o confirmare (vezi src/pages/DataDeletionPage.tsx).
+-->
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirmă ștergerea datelor din contul „Eu Știu!”</title>
+</head>
+<body style="margin:0;padding:0;background:#f6f8fb;font-family:Arial,Helvetica,sans-serif;color:#0b223d;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8fb;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:24px;border:1px solid #d6e2f0;">
+          <tr>
+            <td style="background:#0b223d;border-radius:24px 24px 0 0;padding:24px 28px;">
+              <table role="presentation" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="vertical-align:middle;padding-right:12px;">
+                    <img src="https://alexdanielc.github.io/eu-stiu/email/logo.png" width="44" height="44" alt="" style="display:block;border:0;border-radius:12px;">
+                  </td>
+                  <td style="vertical-align:middle;font-size:24px;font-weight:800;color:#ffffff;">
+                    Eu <span style="color:#fb923c;">Știu!</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px 28px 8px 28px;">
+              <h1 style="margin:0 0 12px 0;font-size:22px;line-height:1.3;color:#0b223d;">Confirmă ștergerea datelor 🗑️</h1>
+              <p style="margin:0 0 16px 0;font-size:16px;line-height:1.6;color:#173c66;">
+                Salut! Cineva (sperăm că tu) a cerut ștergerea contului „Eu Știu!” cu adresa
+                <strong style="color:#0b223d;">{{ .Email }}</strong>.
+              </p>
+              <p style="margin:0 0 24px 0;font-size:16px;line-height:1.6;color:#173c66;">
+                Apasă butonul de mai jos. Pe site mai confirmi o dată, apoi se șterg definitiv contul, progresul, insignele și Planul meu.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:0 28px 24px 28px;">
+              <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email"
+                style="display:inline-block;background:#be123c;color:#ffffff;font-size:17px;font-weight:bold;text-decoration:none;padding:15px 30px;border-radius:14px;">
+                Vreau să șterg datele
+              </a>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 28px 24px 28px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f9;border-radius:16px;">
+                <tr>
+                  <td style="padding:16px 18px;font-size:14px;line-height:1.6;color:#173c66;">
+                    ⏱️ Linkul merge <strong>o singură dată</strong>, timp de <strong>o oră</strong>.<br>
+                    🙅 Nu tu ai cerut? Ignoră emailul: nu se șterge nimic fără acest link.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 28px 28px 28px;font-size:13px;line-height:1.6;color:#2f5d93;">
+              Butonul nu merge? Copiază adresa de mai jos în browser:<br>
+              <span style="word-break:break-all;color:#173c66;">{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="border-top:1px solid #d6e2f0;padding:18px 28px;font-size:12px;line-height:1.6;color:#2f5d93;">
+              „Eu Știu!” · proiect educațional, Universitatea de Vest din Timișoara.<br>
+              Ai primit acest email pentru că s-a cerut ștergerea datelor pe site.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

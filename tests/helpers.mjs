@@ -194,8 +194,10 @@ export async function registerUser(session, name = 'Test Automat') {
   await session.page.click('form button[type=submit]');
   await session.page.waitForFunction(() => location.pathname.endsWith('/cont'));
   // La final, contul de test se șterge (altfel baza de date s-ar umple de conturi de test).
-  session.cleanups.push(() => deleteAccount(session, { email, password }));
-  return { email, password };
+  // Un test care șterge singur contul pune `deleted = true`, ca să nu mai fie căutat la final.
+  const account = { email, password, deleted: false };
+  session.cleanups.push(async () => { if (!account.deleted) await deleteAccount(session, { email, password }); });
+  return account;
 }
 
 /** Șterge contul din pagina „Contul meu” (se autentifică întâi, dacă e nevoie). */
@@ -339,10 +341,11 @@ export async function mockAuth(session, endpoint, handler) {
     if (request.method() !== 'OPTIONS' && url.pathname.endsWith(`/auth/v1/${endpoint}`)) {
       calls.push({ url, body: JSON.parse(request.postData() || '{}') });
       const { status = 200, body = {} } = handler(request);
-      void request.respond(json(body, status));
+      // Prioritățile lasă mai multe mockAuth pe aceeași pagină: răspunsul simulat câștigă în fața lui „continue”.
+      void request.respond(json(body, status), 1);
       return;
     }
-    void request.continue();
+    void request.continue(request.continueRequestOverrides(), 0);
   });
   return calls;
 }

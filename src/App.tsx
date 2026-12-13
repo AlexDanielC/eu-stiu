@@ -29,6 +29,7 @@ const LessonEditorPage = page('LessonEditorPage', () => import('./pages/admin/Le
 const CategoryEditorPage = page('CategoryEditorPage', () => import('./pages/admin/CategoryEditorPage'));
 const ForgotPasswordPage = page('ForgotPasswordPage', () => import('./pages/ForgotPasswordPage'));
 const NewPasswordPage = page('NewPasswordPage', () => import('./pages/NewPasswordPage'));
+const DataDeletionPage = page('DataDeletionPage', () => import('./pages/DataDeletionPage'));
 const PrivacyPage = page('PrivacyPage', () => import('./pages/PrivacyPage'));
 
 export function App() {
@@ -50,6 +51,7 @@ export function App() {
         <Route path="inregistrare" element={<RegisterPage />} />
         <Route path="am-uitat-parola" element={<ForgotPasswordPage />} />
         <Route path="parola-noua" element={<NewPasswordPage />} />
+        <Route path="stergere-date" element={<DataDeletionPage />} />
         <Route path="confidentialitate" element={<PrivacyPage />} />
         <Route path="plan" element={<PlanPage />} />
         <Route path="progres" element={<ProgressPage />} />

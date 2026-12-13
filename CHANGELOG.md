@@ -10,6 +10,20 @@ folosește site-ul (sau ce contează pentru datele lui) — nu fiecare fișier m
 
 ---
 
+## 14.12.2026 — Emailuri și ștergerea datelor
+*Etapa 9a*
+
+**Nou**
+- **Emailuri cu aspectul site-ului** (logo, culori): linkul pentru parola nouă, un anunț când parola contului a fost
+  schimbată (cu „Nu am fost eu”) și confirmarea ștergerii datelor.
+- **Contact:** adresa contact.eustiu@gmail.com, la finalul paginii de confidențialitate.
+- **„Cere ștergerea datelor”** (finalul paginii de confidențialitate), pentru cine nu mai poate intra în cont: primești
+  un link pe email, mai confirmi o dată, iar contul și toate datele lui se șterg definitiv.
+
+**Siguranță**
+- Ștergerea cerută din formular se face doar din linkul trimis pe adresa contului, după încă o confirmare: nimeni nu
+  poate șterge contul altcuiva știindu-i doar adresa. Răspunsul formularului e același pentru orice adresă.
+
 ## 10.12.2026 — Parole și confidențialitate
 *Etapa 9a*
 

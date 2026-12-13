@@ -34,6 +34,7 @@ const PAGES = [
   ['/am-uitat-parola', 'Am uitat parola'],
   ['/parola-noua', 'Linkul nu mai merge'],
   ['/confidentialitate', 'Datele tale, pe înțelesul tuturor'],
+  ['/stergere-date', 'Linkul nu mai merge'],
 ];
 
 /** Fiecare test primește { browser, url, viewport, name } și aruncă o eroare dacă ceva nu e în regulă. */
@@ -55,7 +56,7 @@ const TESTS = [
 
   ['Linkuri directe: fiecare rută are fișierul ei în dist/ (răspuns 200 pe GitHub Pages)', async () => {
     const routes = ['categorii', 'exerseaza', 'autentificare', 'inregistrare', 'cont', 'admin', 'progres', 'cautare',
-      'am-uitat-parola', 'parola-noua', 'confidentialitate',
+      'am-uitat-parola', 'parola-noua', 'confidentialitate', 'stergere-date',
       'categorii/incendii-si-casa', 'categorii/incendii-si-casa/exerseaza', 'categorii/cutremur/exerseaza',
       'categorii/incendii-si-casa/ulei-aprins-in-tigaie', 'categorii/incendii-si-casa/bucataria-si-stingatorul'];
     for (const route of routes) expect(existsSync(join(root, 'dist', `${route}.html`)), `lipsește dist/${route}.html`);
@@ -287,6 +288,55 @@ const TESTS = [
     await inputs[1].type('Mai-Noua-Parola-2026');
     await s.page.click('form button[type=submit]');
     await s.page.waitForFunction(() => location.pathname.endsWith('/cont'));
+    await s.close();
+  }],
+
+  ['Ștergerea datelor: cererea de la finalul paginii de confidențialitate, apoi linkul din email șterge contul', async ({ browser, url, viewport }) => {
+    const s = await openPage(browser, url, viewport);
+    const account = await registerUser(s);
+    const { email, password } = account;
+    const sessionJson = await s.page.evaluate(() => localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('sb-') && k.endsWith('-auth-token'))));
+    const otpCalls = await mockAuth(s, 'otp', () => ({ body: {} }));
+    // Ieșim din cont: cererea se face ca vizitator (cine nu mai poate intra în cont).
+    await s.go('/cont');
+    await clickText(s.page, /Ieși din cont/);
+    await s.page.waitForFunction(() => location.pathname.endsWith('/eu-stiu/'));
+    await s.go('/confidentialitate#stergere');
+    await s.page.waitForSelector('#stergere');
+    expect((await bodyText(s.page)).includes('contact.eustiu@gmail.com'), 'adresa de contact lipsește');
+    await clickText(s.page, /Cere ștergerea datelor/, '#stergere summary');
+    await (await s.page.$('#stergere-email')).type(email);
+    await clickText(s.page, /Trimite linkul de confirmare/);
+    await s.page.waitForSelector('#stergere-confirmare-eroare');
+    expect(otpCalls.length === 0, 'cererea pleacă fără bifa de confirmare');
+    await s.page.click('#stergere input[type=checkbox]');
+    await clickText(s.page, /Trimite linkul de confirmare/);
+    await s.page.waitForSelector('#stergere [role=status]');
+    const sent = otpCalls[0];
+    expect(sent?.body.email === email && sent.body.create_user === false, `cererea trimisă e greșită: ${JSON.stringify(sent?.body)}`);
+    expect(sent.url.searchParams.get('redirect_to')?.endsWith('/stergere-date'), `linkul din email nu duce la „Ștergerea datelor”: ${sent?.url}`);
+    await checkLayoutAndA11y(s.page);
+
+    // Linkul din email (simulat: serverul răspunde cu sesiunea contului) → încă o confirmare → ștergerea reală.
+    await mockAuth(s, 'verify', () => ({ body: JSON.parse(sessionJson) }));
+    await s.go('/stergere-date?token_hash=link-bun&type=email');
+    await s.page.waitForFunction(() => document.querySelector('h1')?.textContent?.includes('Ștergerea datelor'));
+    expect(!s.page.url().includes('token_hash'), 'codul din link rămâne în bara de adrese');
+    const button = await s.page.$('main button');
+    expect(await button.evaluate((el) => el.disabled), 'ștergerea pornește fără bifa „Înțeleg”');
+    await checkLayoutAndA11y(s.page);
+    await s.page.click('main input[type=checkbox]');
+    await button.click();
+    await s.page.waitForFunction(() => document.querySelector('h1')?.textContent?.includes('Datele au fost șterse'));
+    account.deleted = true;
+
+    // Contul nu mai există: autentificarea cu vechea parolă eșuează.
+    await s.go('/autentificare');
+    const inputs = await s.page.$$('form input');
+    await inputs[0].type(email);
+    await inputs[1].type(password);
+    await s.page.click('form button[type=submit]');
+    await s.page.waitForSelector('[role=alert]');
     await s.close();
   }],
 

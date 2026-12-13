@@ -53,6 +53,35 @@ function messageFor(error: AuthError): string {
   }
 }
 
+/** Adresa completă a unei pagini a site-ului (pentru linkurile din emailuri). */
+function pageUrl(path: string): string {
+  return new URL(import.meta.env.BASE_URL + path, window.location.origin).href;
+}
+
+/**
+ * Rezultatul unei cereri de email cu link: doar erorile care nu dezvăluie nimic despre cont (limita de emailuri,
+ * lipsa conexiunii) ajung la utilizator; orice altceva (de ex. „nu există cont”) primește același răspuns ca succesul.
+ */
+function neutralEmailResult(error: AuthError | null, what: string): { ok: true } | { ok: false; error: string } {
+  if (!error) return { ok: true };
+  if (error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit' || error.status === 429 || error.status === 0
+    || error.name === 'AuthRetryableFetchError') {
+    return { ok: false, error: messageFor(error) };
+  }
+  console.error(`${what} a eșuat:`, error);
+  return { ok: true };
+}
+
+/** Verifică linkul de unică folosință din email și deschide sesiunea (utilizatorul intră în cont). */
+async function verifyEmailLink(tokenHash: string, type: 'recovery' | 'email'): Promise<AuthResult> {
+  const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+  if (error || !data.user) {
+    return { ok: false, error: error && error.code !== 'otp_expired' && error.status !== 403 ? messageFor(error)
+      : 'Linkul a expirat sau a fost deja folosit. Cere unul nou.' };
+  }
+  return { ok: true, authUser: data.user };
+}
+
 export const authService = {
   async register(input: RegisterInput): Promise<AuthResult> {
     const { data, error } = await supabase.auth.signUp({
@@ -91,26 +120,30 @@ export const authService = {
    * Răspunsul e același și pentru o adresă fără cont, ca nimeni să nu poată afla cine are cont pe site.
    */
   async requestPasswordReset(emailInput: string): Promise<{ ok: true } | { ok: false; error: string }> {
-    const redirectTo = new URL(import.meta.env.BASE_URL + 'parola-noua', window.location.origin).href;
-    const { error } = await supabase.auth.resetPasswordForEmail(normalizeEmail(emailInput), { redirectTo });
-    if (!error) return { ok: true };
-    // Doar erorile care nu dezvăluie nimic despre cont ajung la utilizator.
-    if (error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit' || error.status === 429 || error.status === 0
-      || error.name === 'AuthRetryableFetchError') {
-      return { ok: false, error: messageFor(error) };
-    }
-    console.error('Cererea de resetare a parolei a eșuat:', error);
-    return { ok: true };
+    const { error } = await supabase.auth.resetPasswordForEmail(normalizeEmail(emailInput), { redirectTo: pageUrl('parola-noua') });
+    return neutralEmailResult(error, 'Cererea de resetare a parolei');
+  },
+
+  /**
+   * „Cere ștergerea datelor” (pagina de confidențialitate): un email cu linkul de confirmare spre pagina „Ștergerea
+   * datelor”. Nu creează conturi noi; răspunsul e același și pentru o adresă fără cont.
+   */
+  async requestDeletionLink(emailInput: string): Promise<{ ok: true } | { ok: false; error: string }> {
+    const { error } = await supabase.auth.signInWithOtp({
+      email: normalizeEmail(emailInput),
+      options: { shouldCreateUser: false, emailRedirectTo: pageUrl('stergere-date') },
+    });
+    return neutralEmailResult(error, 'Cererea de ștergere a datelor');
+  },
+
+  /** Linkul de confirmare a ștergerii: verifică codul și deschide sesiunea contului respectiv. */
+  async verifyDeletionLink(tokenHash: string): Promise<AuthResult> {
+    return verifyEmailLink(tokenHash, 'email');
   },
 
   /** Linkul din email: verifică codul de unică folosință și deschide sesiunea (utilizatorul intră în cont). */
   async verifyRecoveryLink(tokenHash: string): Promise<AuthResult> {
-    const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' });
-    if (error || !data.user) {
-      return { ok: false, error: error && error.code !== 'otp_expired' && error.status !== 403 ? messageFor(error)
-        : 'Linkul a expirat sau a fost deja folosit. Cere unul nou.' };
-    }
-    return { ok: true, authUser: data.user };
+    return verifyEmailLink(tokenHash, 'recovery');
   },
 
   /** Parola nouă pentru contul din sesiunea curentă. */

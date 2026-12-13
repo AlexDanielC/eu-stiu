@@ -16,6 +16,7 @@ export interface AuthContextValue {
   deleteAccount: () => Promise<ActionResult>;
   /** Linkul „Am uitat parola” din email: intră în cont cu codul din link. */
   openRecoveryLink: (tokenHash: string) => Promise<ActionResult>;
+  openDeletionLink: (tokenHash: string) => Promise<ActionResult>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
@@ -85,9 +86,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { ok: true };
   }, [applyAuthUser]);
 
+  const openDeletionLink = useCallback(async (tokenHash: string): Promise<ActionResult> => {
+    const result = await authService.verifyDeletionLink(tokenHash);
+    if (!result.ok) return result;
+    await applyAuthUser(result.authUser);
+    return { ok: true };
+  }, [applyAuthUser]);
+
   const value = useMemo(
-    () => ({ user, isAdmin: user?.role === 'admin', ready, register, login, logout, deleteAccount, openRecoveryLink }),
-    [user, ready, register, login, logout, deleteAccount, openRecoveryLink],
+    () => ({ user, isAdmin: user?.role === 'admin', ready, register, login, logout, deleteAccount, openRecoveryLink, openDeletionLink }),
+    [user, ready, register, login, logout, deleteAccount, openRecoveryLink, openDeletionLink],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
