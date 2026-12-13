@@ -181,7 +181,9 @@ const TESTS = [
     await (await s.page.$('form input[type=email]')).type('Cineva@Exemplu.ro');
     await clickText(s.page, /Am uitat parola/, 'main a');
     await s.page.waitForFunction(() => location.pathname.endsWith('/am-uitat-parola'));
-    await s.page.waitForSelector('form input[type=email]'); // pagina se descarcă la prima deschidere
+    // Pagina se descarcă la prima deschidere: așteptăm titlul ei (formularul de autentificare poate fi încă pe ecran).
+    await s.page.waitForFunction(() => document.querySelector('h1')?.textContent?.includes('Am uitat parola'));
+    await s.page.waitForSelector('form input[type=email]');
     const prefilled = await s.page.$eval('form input[type=email]', (el) => el.value);
     expect(prefilled === 'Cineva@Exemplu.ro', `adresa nu e preluată din autentificare („${prefilled}”)`);
 
