@@ -182,7 +182,7 @@ export function PrivacyPage() {
           ))}
         </ul>
         <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-navy-900">
-          <p className="font-semibold"><span aria-hidden="true">🎯 </span>„Eu Știu!” te pregătește, nu te certifică.</p>
+          <p className="font-semibold"><span aria-hidden="true">🛟 </span>„Eu Știu!” te pregătește, nu te certifică.</p>
           <p className="mt-1 text-sm leading-relaxed">
             Scenariile sunt inspirate din viața reală și te ajută să exersezi din timp ce ai face, ca într-o situație reală
             să reacționezi mai repede și mai calm. Ele <strong>nu înlocuiesc instruirea oficială</strong>: cursurile de prim

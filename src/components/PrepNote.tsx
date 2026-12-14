@@ -11,7 +11,7 @@ export function PrepNote({ variant }: { variant: 'band' | 'inline' }) {
   if (variant === 'inline') {
     return (
       <p className="flex gap-3 rounded-2xl border border-navy-100 bg-white p-4 text-sm leading-relaxed text-navy-800" role="note">
-        <span className="text-lg" aria-hidden="true">🎯</span>
+        <span className="text-lg" aria-hidden="true">🛟</span>
         <span>
           Ai exersat, iar asta te ajută să reacționezi mai calm. Într-o situație reală contează însă indicațiile
           autorităților: <strong className="font-semibold text-navy-900">„Eu Știu!” te pregătește, nu te certifică.</strong>
@@ -22,7 +22,7 @@ export function PrepNote({ variant }: { variant: 'band' | 'inline' }) {
   return (
     <aside className="mx-auto mt-10 flex max-w-6xl flex-col gap-3 px-4 sm:flex-row sm:items-center" aria-label="Despre informațiile de pe site">
       <div className="flex flex-1 items-start gap-3 rounded-2xl border border-navy-100 bg-white/70 p-4 sm:items-center">
-        <span className="text-xl" aria-hidden="true">🎯</span>
+        <span className="text-xl" aria-hidden="true">🛟</span>
         <p className="flex-1 text-sm leading-relaxed text-navy-800">
           <strong className="font-semibold text-navy-900">„Eu Știu!” te pregătește, nu te certifică.</strong>{' '}
           Lecțiile și scenariile pornesc de la informații din surse oficiale și te ajută să exersezi din timp; nu înlocuiesc
@@ -56,7 +56,7 @@ export function NotExpertsCard() {
       <ul className="grid gap-4 p-5 sm:grid-cols-3 md:p-6">
         {[
           ['📚', 'Din surse oficiale', 'Lecțiile și scenariile pornesc de la informațiile publicate de instituții precum Fii Pregătit (DSU), IGSU sau Poliția Română.'],
-          ['🎯', 'Pentru pregătire', 'Te ajută să te informezi și să exersezi din timp. Nu îți dau o calificare și nu înlocuiesc cursurile sau exercițiile oficiale.'],
+          ['🛟', 'Pentru pregătire', 'Te ajută să te informezi și să exersezi din timp. Nu îți dau o calificare și nu înlocuiesc cursurile sau exercițiile oficiale.'],
           ['🏛️', 'În realitate', 'Într-o situație reală contează indicațiile autorităților și ale dispecerilor 112, nu cele de pe un site.'],
         ].map(([icon, title, text]) => (
           <li key={title} className="flex gap-3">
